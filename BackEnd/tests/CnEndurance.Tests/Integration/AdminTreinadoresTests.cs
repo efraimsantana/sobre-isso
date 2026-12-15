@@ -227,6 +227,63 @@ public partial class AdminTreinadoresTests(AppFixture app)
         Assert.Contains("Nada encontrado para essa busca.", htmlAtleta);
     }
 
+    [Fact]
+    public async Task AlunosDoTreinador_SoAdmin_404ParaDemaisEParaNaoTreinador()
+    {
+        var treinador = await app.CriarUsuarioAsync(Roles.Coach);
+        var atleta = await app.CriarUsuarioAsync(Roles.Athlete);
+        await app.VincularAsync(treinador.Id, atleta.Id);
+        var url = $"{Url}/{treinador.Id}/alunos";
+
+        // Nem o próprio treinador nem o atleta dele acessam.
+        foreach (var usuario in new[] { treinador, atleta, await app.CriarUsuarioAsync(Roles.Coach) })
+        {
+            var client = await app.LoginAsync(usuario.Email!);
+            var resp = await client.GetAsync(url);
+            Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
+            Assert.DoesNotContain(atleta.Email!, await resp.Content.ReadAsStringAsync());
+        }
+
+        var (_, admin, _) = await AdminAsync();
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"{Url}/{atleta.Id}/alunos")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"{Url}/{Guid.NewGuid()}/alunos")).StatusCode);
+    }
+
+    [Fact]
+    public async Task AlunosDoTreinador_Admin_VeAtivosPendentesEEncerrados()
+    {
+        var treinador = await app.CriarUsuarioAsync(Roles.Coach);
+        var ativo = await app.CriarUsuarioAsync(Roles.Athlete);
+        var pendente = await app.CriarUsuarioAsync(Roles.Athlete);
+        var exAluno = await app.CriarUsuarioAsync(Roles.Athlete);
+        var recusado = await app.CriarUsuarioAsync(Roles.Athlete);
+        var deOutro = await app.CriarUsuarioAsync(Roles.Athlete);
+        await app.VincularAsync(treinador.Id, ativo.Id);
+        await app.VincularAsync(treinador.Id, pendente.Id, CoachingStatus.Pending);
+        await app.VincularAsync(treinador.Id, exAluno.Id, CoachingStatus.Ended);
+        await app.VincularAsync(treinador.Id, recusado.Id, CoachingStatus.Rejected);
+        await app.VincularAsync((await app.CriarUsuarioAsync(Roles.Coach)).Id, deOutro.Id);
+
+        var (_, client, _) = await AdminAsync();
+        var lista = await HtmlAsync(await client.GetAsync($"{Url}?aba=treinadores&busca={Uri.EscapeDataString(treinador.Email!)}"));
+        Assert.Contains($"href=\"{Url}/{treinador.Id}/alunos\"", lista);
+
+        var html = await HtmlAsync(await client.GetAsync($"{Url}/{treinador.Id}/alunos"));
+        Assert.Contains(treinador.Email!, html);
+        string Secao(string testId)
+        {
+            var i = html.IndexOf($"data-testid=\"{testId}\"", StringComparison.Ordinal);
+            Assert.True(i >= 0, testId);
+            var fim = html.IndexOf("data-testid=\"alunos-", i + 1, StringComparison.Ordinal);
+            return fim < 0 ? html[i..] : html[i..fim];
+        }
+        Assert.Contains(ativo.Email!, Secao("alunos-ativos"));
+        Assert.Contains(pendente.Email!, Secao("alunos-pendentes"));
+        Assert.Contains(exAluno.Email!, Secao("alunos-encerrados"));
+        Assert.DoesNotContain(recusado.Email!, html);
+        Assert.DoesNotContain(deOutro.Email!, html);
+    }
+
     [GeneratedRegex("name=\"request-verification-token\" content=\"([^\"]+)\"")]
     private static partial Regex MetaTokenRegex();
 }
