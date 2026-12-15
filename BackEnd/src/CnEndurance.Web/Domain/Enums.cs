@@ -47,6 +47,9 @@ public static class Roles
 {
     public const string Athlete = "Athlete";
     public const string Coach = "Coach";
+    /// <summary>Gestão do sistema (aprova treinadores). Concedido só pela configuração Admin:Emails; não é um "modo" de uso.</summary>
+    public const string Admin = "Admin";
+    /// <summary>Papéis de uso (modos Atleta/Treinador). Admin fica de fora.</summary>
     public static readonly string[] All = [Athlete, Coach];
 }
 

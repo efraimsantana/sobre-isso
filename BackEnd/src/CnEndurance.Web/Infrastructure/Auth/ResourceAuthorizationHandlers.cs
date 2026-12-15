@@ -102,6 +102,7 @@ public static class Policies
 {
     public const string Athlete = "Athlete";
     public const string Coach = "Coach";
+    public const string Admin = "Admin";
 }
 
 public static class AuthorizationServiceCollectionExtensions
@@ -116,7 +117,8 @@ public static class AuthorizationServiceCollectionExtensions
         services.AddScoped<IAuthorizationHandler, CoachOwnedAuthorizationHandler>();
         services.AddAuthorizationBuilder()
             .AddPolicy(Policies.Athlete, p => p.RequireRole(Roles.Athlete))
-            .AddPolicy(Policies.Coach, p => p.RequireRole(Roles.Coach));
+            .AddPolicy(Policies.Coach, p => p.RequireRole(Roles.Coach))
+            .AddPolicy(Policies.Admin, p => p.RequireRole(Roles.Admin));
         return services;
     }
 }

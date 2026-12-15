@@ -65,7 +65,7 @@ public class AthleteZones
     public Guid? AtualizadoPorId { get; set; }
 }
 
-/// <summary>Perfil de treinador (1:1 opcional). Cadastro livre, sem aprovação.</summary>
+/// <summary>Perfil de treinador (1:1 opcional). Criado quando um Admin aprova a <see cref="SolicitacaoTreinador"/>.</summary>
 public class CoachProfile
 {
     public Guid UserId { get; set; }

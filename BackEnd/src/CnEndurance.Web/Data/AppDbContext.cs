@@ -20,6 +20,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<AthleteProfile> AthleteProfiles => Set<AthleteProfile>();
     public DbSet<AthleteZones> AthleteZones => Set<AthleteZones>();
     public DbSet<CoachProfile> CoachProfiles => Set<CoachProfile>();
+    public DbSet<SolicitacaoTreinador> SolicitacoesTreinador => Set<SolicitacaoTreinador>();
     public DbSet<CoachingRelationship> CoachingRelationships => Set<CoachingRelationship>();
     public DbSet<AthleteGroup> AthleteGroups => Set<AthleteGroup>();
     public DbSet<AthleteGroupMember> AthleteGroupMembers => Set<AthleteGroupMember>();

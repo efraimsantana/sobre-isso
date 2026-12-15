@@ -68,6 +68,13 @@ namespace CnEndurance.Web.Data.Migrations
                             ConcurrencyStamp = "coach",
                             Name = "Coach",
                             NormalizedName = "COACH"
+                        },
+                        new
+                        {
+                            Id = new Guid("0193f000-0000-7000-8000-000000000003"),
+                            ConcurrencyStamp = "admin",
+                            Name = "Admin",
+                            NormalizedName = "ADMIN"
                         });
                 });
 
@@ -930,6 +937,82 @@ namespace CnEndurance.Web.Data.Migrations
                     b.ToTable("scheduled_workouts", (string)null);
                 });
 
+            modelBuilder.Entity("CnEndurance.Web.Domain.SolicitacaoTreinador", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Bio")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("bio");
+
+                    b.Property<string>("Cref")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("cref");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criado_em");
+
+                    b.Property<DateTime?>("DecididoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decidido_em");
+
+                    b.Property<Guid?>("DecididoPorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decidido_por_id");
+
+                    b.Property<string>("Especialidades")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("especialidades");
+
+                    b.Property<string>("Mensagem")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("mensagem");
+
+                    b.PrimitiveCollection<string[]>("Modalidades")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("modalidades");
+
+                    b.Property<string>("MotivoRecusa")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("motivo_recusa");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_solicitacoes_treinador");
+
+                    b.HasIndex("DecididoPorId")
+                        .HasDatabaseName("ix_solicitacoes_treinador_decidido_por_id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_solicitacoes_treinador_pendente")
+                        .HasFilter("status = 'Pendente'");
+
+                    b.HasIndex("Status", "CriadoEm")
+                        .HasDatabaseName("ix_solicitacoes_treinador_status_criado_em");
+
+                    b.ToTable("solicitacoes_treinador", (string)null);
+                });
+
             modelBuilder.Entity("CnEndurance.Web.Domain.TrainingPlan", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1520,7 +1603,8 @@ namespace CnEndurance.Web.Data.Migrations
 
                     b.Navigation("Athlete");
 
-                    b.Navigation("Resultado");
+                    b.Navigation("Resultado")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CnEndurance.Web.Domain.AthleteGroup", b =>
@@ -1738,6 +1822,26 @@ namespace CnEndurance.Web.Data.Migrations
                     b.Navigation("Athlete");
 
                     b.Navigation("Coach");
+                });
+
+            modelBuilder.Entity("CnEndurance.Web.Domain.SolicitacaoTreinador", b =>
+                {
+                    b.HasOne("CnEndurance.Web.Domain.ApplicationUser", "DecididoPor")
+                        .WithMany()
+                        .HasForeignKey("DecididoPorId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_solicitacoes_treinador_users_decidido_por_id");
+
+                    b.HasOne("CnEndurance.Web.Domain.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_solicitacoes_treinador_users_user_id");
+
+                    b.Navigation("DecididoPor");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("CnEndurance.Web.Domain.TrainingPlan", b =>

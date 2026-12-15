@@ -61,6 +61,10 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
         await Task.WhenAll(_postgres.DisposeAsync().AsTask(), _minio.DisposeAsync().AsTask());
     }
 
+    /// <summary>E-mails da configuração Admin:Emails nos testes (usados só por AdminBootstrapTests).</summary>
+    public const string AdminConfigEmail = "admin-config@teste.local";
+    public const string AdminConfigNaoConfirmadoEmail = "admin-config-nao-confirmado@teste.local";
+
     public StorageOptions StorageOptions() => new()
     {
         ServiceUrl = MinioUrl,
@@ -81,6 +85,8 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Storage:AccessKey", "minioadmin");
         builder.UseSetting("Storage:SecretKey", "minioadmin");
         builder.UseSetting("Serilog:MinimumLevel:Default", "Warning");
+        builder.UseSetting("Admin:Emails:0", AdminConfigEmail);
+        builder.UseSetting("Admin:Emails:1", AdminConfigNaoConfirmadoEmail);
 
         builder.ConfigureServices(services =>
         {

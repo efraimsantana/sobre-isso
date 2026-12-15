@@ -20,6 +20,8 @@ public interface ICurrentUser
     Tema Tema { get; }
     bool IsAthlete { get; }
     bool IsCoach { get; }
+    /// <summary>Papel de gestão (aprova treinadores). Independe do modo de uso.</summary>
+    bool IsAdmin { get; }
     /// <summary>Modo atual: cookie "cn_modo" quando tem os dois papéis; senão o único papel. Null se sem papel.</summary>
     ModoUso? Modo { get; }
     ClaimsPrincipal Principal { get; }
@@ -41,6 +43,7 @@ public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
         Enum.TryParse<Tema>(Principal.FindFirstValue(AppClaimsPrincipalFactory.TemaClaim), out var t) ? t : Tema.Escuro;
     public bool IsAthlete => Principal.IsInRole(Roles.Athlete);
     public bool IsCoach => Principal.IsInRole(Roles.Coach);
+    public bool IsAdmin => Principal.IsInRole(Roles.Admin);
 
     public ModoUso? Modo
     {
