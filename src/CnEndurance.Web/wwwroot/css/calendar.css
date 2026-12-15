@@ -1,0 +1,53 @@
+/* Calendário (FullCalendar) nos tokens --cn-* (§11). */
+#cn-calendar {
+  --fc-border-color: var(--cn-border);
+  --fc-page-bg-color: var(--cn-bg);
+  --fc-neutral-bg-color: var(--cn-surface-2);
+  --fc-neutral-text-color: var(--cn-text-muted);
+  --fc-list-event-hover-bg-color: var(--cn-surface-2);
+  --fc-today-bg-color: rgba(253, 86, 2, .10);
+  --fc-button-text-color: var(--cn-text);
+  --fc-button-bg-color: var(--cn-surface-2);
+  --fc-button-border-color: var(--cn-border);
+  --fc-button-hover-bg-color: var(--cn-surface);
+  --fc-button-hover-border-color: var(--cn-brand);
+  --fc-button-active-bg-color: var(--cn-brand);
+  --fc-button-active-border-color: var(--cn-brand);
+  --fc-event-border-color: transparent;
+  --fc-highlight-color: rgba(253, 86, 2, .15);
+  background: var(--cn-surface);
+  border-radius: var(--cn-radius);
+  padding: .5rem;
+}
+#cn-calendar .fc-toolbar-title { font-family: var(--cn-font-display); font-style: italic; font-weight: 800; font-size: 1.15rem; text-transform: capitalize; }
+#cn-calendar .fc-button { min-height: 36px; border-radius: 8px; font-weight: 600; text-transform: capitalize; }
+#cn-calendar .fc-button-primary:not(:disabled).fc-button-active,
+#cn-calendar .fc-button-primary:not(:disabled):active { color: var(--cn-on-brand); }
+#cn-calendar .fc-col-header-cell-cushion,
+#cn-calendar .fc-daygrid-day-number,
+#cn-calendar .fc-list-day-text,
+#cn-calendar .fc-list-day-side-text { color: var(--cn-text); text-decoration: none; text-transform: capitalize; }
+#cn-calendar .fc-day-today .fc-daygrid-day-number { color: var(--cn-brand-text); font-weight: 700; }
+#cn-calendar .fc-list-day-cushion { background: var(--cn-surface-2); }
+#cn-calendar .fc-event { cursor: pointer; border-radius: 6px; padding: 1px 3px; }
+#cn-calendar .fc-list-event td { background: transparent; }
+
+.cn-fc-ev { display: flex; align-items: center; gap: .25rem; min-width: 0; font-size: .8rem; line-height: 1.25; }
+.cn-fc-titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.fc-list .cn-fc-titulo { white-space: normal; }
+.cn-fc-status { font-weight: 700; }
+.cn-cal-dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; flex: 0 0 auto; margin-right: .25rem; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.cn-fc-conflito-ico { color: var(--cn-warning); }
+.fc-daygrid .cn-fc-conflito-ico { color: inherit; }
+.cn-fc-resumo { opacity: .75; }
+.fc-daygrid .cn-fc-resumo { background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(0,0,0,.18) 6px 8px) !important; }
+.cn-fc-completed .cn-fc-titulo,
+.cn-fc-skipped .cn-fc-titulo { text-decoration: none; }
+.cn-fc-skipped { opacity: .7; }
+.cn-fc-prova { font-weight: 700; box-shadow: 0 0 0 2px var(--cn-brand); }
+.cn-fc-prio { background: var(--cn-on-brand); color: var(--cn-brand); margin-left: auto; font-size: .65rem; }
+.fc-list .cn-fc-prova { box-shadow: none; }
+.fc-list .cn-fc-prova .cn-fc-titulo { color: var(--cn-brand-text); }
+
+.cn-cal-legenda { display: flex; flex-wrap: wrap; gap: .25rem .9rem; }
+.cn-cal-msg:empty { display: none; }

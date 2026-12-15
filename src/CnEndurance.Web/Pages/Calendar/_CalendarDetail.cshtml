@@ -1,0 +1,97 @@
+@model CnEndurance.Web.Features.Calendar.DetalheTreino
+@using CnEndurance.Web.Features.Calendar
+@using CnEndurance.Web.Features.Feedback
+@using CnEndurance.Web.Features.Prescription
+@*
+    Conteúdo do modal do treino no calendário (handler Detalhe). Quem chega aqui já pode ver ao menos o resumo.
+    Atleta: estrutura com zonas convertidas + Registrar / Ver execução.
+    Treinador que prescreveu: estrutura + editar / duplicar / excluir / ver execução.
+    Outro treinador: só resumo (tipo, duração/distância, status) — sem execução, fotos ou conversa.
+*@
+@{
+    var t = Model.Treino;
+    var hoje = Datas.Hoje();
+    var classeStatus = "cn-status-" + t.Status switch
+    {
+        WorkoutStatus.Completed => "completed",
+        WorkoutStatus.Partial => "partial",
+        WorkoutStatus.Skipped => "skipped",
+        _ => "planned",
+    };
+}
+<div class="modal-header" style="border-left:6px solid @TiposTreino.Cor(t.Tipo)">
+    <div>
+        <h2 class="modal-title h5 mb-0" id="cn-cal-modal-titulo">@t.Nome</h2>
+        <div class="small text-muted">
+            @Datas.Longa(t.Data) · @TiposTreino.Rotulo(t.Tipo)
+        </div>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+</div>
+<div class="modal-body">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-3 small">
+        <span><span class="cn-cal-dot" style="background:@Model.CorTreinador" aria-hidden="true"></span>@(Model.PodeEditar || (Model.Detalhes && !Model.EhAtleta) ? "Você" : Model.NomeTreinador)</span>
+        <span class="@classeStatus">@CalendarService.StatusIcone(t.Status) @CalendarService.StatusRotulo(t.Status)</span>
+        @if (Model.Estimativa is string e) { <span class="cn-num text-muted">@e</span> }
+        @if (!Model.Detalhes) { <span class="badge text-bg-secondary"><i class="bi bi-lock"></i> Somente leitura</span> }
+    </div>
+
+    @if (!Model.Detalhes)
+    {
+        <p class="small text-muted mb-0">Treino de @Model.NomeTreinador. Os detalhes, a execução e a conversa ficam só com quem prescreveu.</p>
+    }
+    else
+    {
+        @if (!string.IsNullOrWhiteSpace(t.NotaDoTreinador))
+        {
+            <div class="card cn-card-accent mb-3"><div class="card-body py-2 small"><i class="bi bi-chat-quote" aria-hidden="true"></i> @t.NotaDoTreinador</div></div>
+        }
+        @if (!string.IsNullOrWhiteSpace(t.Descricao)) { <p class="small">@t.Descricao</p> }
+        @if (Model.Estrutura is not null) { <partial name="_WorkoutStructure" model="Model.Estrutura" /> }
+    }
+</div>
+@if (Model.Detalhes)
+{
+    <div class="modal-footer flex-column align-items-stretch gap-2">
+        @if (Model.EhAtleta)
+        {
+            @if (Model.TemExecucao)
+            {
+                <a class="btn btn-outline-primary" href="@FeedbackRoutes.Detalhe(t.Id)"><i class="bi bi-clipboard-check"></i> Ver execução</a>
+            }
+            else if (t.Data <= hoje)
+            {
+                <a class="btn btn-primary btn-wide" href="@FeedbackRoutes.RegistrarTreino(t.Id)"><i class="bi bi-check2-circle"></i> Registrar treino</a>
+            }
+            else
+            {
+                <p class="small text-muted mb-0 text-center">Dá para registrar a partir do dia do treino.</p>
+            }
+        }
+        else
+        {
+            @if (Model.TemExecucao)
+            {
+                <a class="btn btn-outline-primary" href="@FeedbackRoutes.Detalhe(t.Id)"><i class="bi bi-clipboard-check"></i> Ver execução</a>
+            }
+            @if (Model.PodeEditar)
+            {
+                <a class="btn btn-primary" href="/treinos/@t.Id/editar"><i class="bi bi-pencil"></i> Editar</a>
+                <form method="post" asp-page="/Calendar/Index" asp-page-handler="Duplicar" class="d-flex gap-2">
+                    <input type="hidden" name="workoutId" value="@t.Id" />
+                    <label class="visually-hidden" for="dup-@t.Id">Data da cópia</label>
+                    <input id="dup-@t.Id" type="date" name="data" class="form-control" value="@Datas.Iso(t.Data.AddDays(7))" required />
+                    <button class="btn btn-outline-secondary text-nowrap" type="submit"><i class="bi bi-copy"></i> Duplicar</button>
+                </form>
+                <form method="post" asp-page="/Calendar/Index" asp-page-handler="Excluir" onsubmit="return confirm('Excluir este treino?')">
+                    <input type="hidden" name="workoutId" value="@t.Id" />
+                    <button class="btn btn-outline-danger w-100" type="submit"><i class="bi bi-trash"></i> Excluir</button>
+                </form>
+            }
+            else if (t.Status != WorkoutStatus.Planned)
+            {
+                <p class="small text-muted mb-0 text-center">Treino já registrado pelo atleta: não dá mais para alterar.</p>
+            }
+        }
+    </div>
+}
