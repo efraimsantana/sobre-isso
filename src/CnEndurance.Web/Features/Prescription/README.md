@@ -1,8 +1,69 @@
 # Features/Prescription
 
-Prescrever / enviar / customizar treinos (AssignmentBatch, desfazer).
+Prescrição de treinos (`ScheduledWorkout`), envio em massa (`AssignmentBatch`) e a **renderização da estrutura**
+de um treino para um atleta.
 
-- Serviços, regras e modelos da feature ficam aqui (namespace `CnEndurance.Web.Features.Prescription`).
-- Páginas Razor ficam em `Pages/Prescription/`.
-- Registre serviços em `PrescriptionFeature.AddPrescriptionFeature` (já chamado em Program.cs).
-- Veja docs/ARQUITETURA.md.
+## API pública — `IPrescriptionService` (scoped)
+
+Use estes métodos em vez de gravar `ScheduledWorkout` direto (Fase 3: copiar semana, aplicar plano, arrastar no
+calendário). Retornam `Resultado<T>` (Features/Catalog): `NaoEncontrado` = não existe **ou** sem permissão → 404;
+`Invalido` → mostrar `Erros`; `Avisos` = treinos de **outros** treinadores no mesmo dia (§4.7 d, não bloqueia).
+
+| Método | Regra |
+|---|---|
+| `PrescreverAsync(coachId, IReadOnlyList<RascunhoTreino>, OrigemLote?)` | **Núcleo.** Vínculo Active com TODOS os atletas (senão nada é gravado), modalidade/tipo (`IModalidades`), estrutura válida. Copia o conteúdo (snapshot). Com `OrigemLote` cria o `AssignmentBatch` (ex.: `AssignmentBatchOrigem.CopiaSemana`). `RascunhoTreino.PlanAssignmentId` liga a um plano |
+| `CriarAsync(coachId, RascunhoTreino)` | Treino avulso |
+| `CriarDoModeloAsync(coachId, templateId, athleteId, data, nota?)` | Modelo do próprio catálogo |
+| `PreVisualizarEnvioAsync(coachId, PedidoEnvio, unidade)` | Por atleta: `EstruturaView` com zonas convertidas + conflitos |
+| `EnviarAsync(coachId, PedidoEnvio)` | Modelo → atletas e **grupos** (só membros ativos) × datas (≤ 31) → lote |
+| `DesfazerLoteAsync(coachId, loteId)` | Remove só os `Planned` (de atletas ativos); sem restantes, apaga o lote |
+| `LotesRecentesAsync` / `ObterLoteAsync` | Tela do lote |
+| `ObterParaEdicaoAsync(coachId, workoutId)` | Só quem prescreveu, com vínculo ativo |
+| `CustomizarAsync(coachId, workoutId, ConteudoTreino, nota)` | Marca `Customizado=true` se o conteúdo mudou e veio de modelo/lote/plano |
+| `RemarcarAsync` / `DuplicarAsync` / `ExcluirAsync` | Só quem prescreveu; treino já registrado (Status ≠ Planned) não muda |
+| `ConflitosAsync(coachId, atletas, datas)` | Treinos de outros treinadores nos dias |
+| `ExpandirDestinatariosAsync(coachId, atletas, grupos)` | Atletas ativos de atletas+grupos; id alheio → null |
+| `ListarDoAtletaAsync(viewerId, athleteId, de, ate)` | Atleta ou treinador ativo (null = sem permissão). `TreinoListado.Proprio=false` → mostrar só resumo |
+
+Conteúdo: `ConteudoTreino.De(template | scheduledWorkout | trainingPlanItem)`.
+
+### Notificações (Fase 5)
+
+`IPrescriptionNotifier` é chamado depois de salvar: `TreinosPrescritosAsync`, `TreinoAlteradoAsync`,
+`TreinosRemovidosAsync`. Padrão = `NoOpPrescriptionNotifier` (`TryAddScoped`). A feature Notifications registra a sua
+com `services.AddScoped<IPrescriptionNotifier, ...>()`.
+
+## Renderização da estrutura (reutilizável)
+
+Para Calendar, Hoje, detalhe do treino e Feedback:
+
+```csharp
+// PageModel (depois de autorizar o acesso ao treino)
+var view = await structureViews.ParaTreinoAsync(treino, currentUser.Unidade); // IWorkoutStructureViewService
+// várias de uma vez: ParaTreinosAsync(treinos, unidade) → dicionário por Id
+```
+```cshtml
+<partial name="_WorkoutStructure" model="view" />   @* Pages/Shared/_WorkoutStructure.cshtml *@
+```
+
+- Zonas resolvidas com as zonas ATUAIS do atleta + modelo do treinador que prescreveu (`ZoneResolver`):
+  "Z4 · 4:27–4:44/km · 160–168 bpm"; unidade de quem vê (km/mi; tiros &lt; 1000 m ficam em metros).
+- Atleta sem referências → mostra só a zona e o aviso para o treinador preencher (`EstruturaView.AvisoSemZonas`).
+- Inclui observações e a estimativa ("≈ 8,5 km · 52:00").
+- Versão pura, sem banco: `WorkoutStructureRenderer.Montar(estrutura, zonas, modelo, unidade, paraAtleta)`.
+
+## Páginas (papel Coach)
+
+| Rota | |
+|---|---|
+| `/enviar` (`?modelo=`, `?atleta=`) | Modelo → atletas/grupos → datas → pré-visualização por atleta → enviar |
+| `/enviar/lote/{id}` | Treinos do envio e **desfazer** |
+| `/atletas/{athleteId}/treinos` (`?de=yyyy-MM-dd`) | Lista de 14 dias: próprios com estrutura e ações (editar, remarcar, duplicar, excluir); de outros treinadores só resumo |
+| `/atletas/{athleteId}/treinos/novo` (`?data=`, `?modelo=`) | Treino avulso (do zero ou de um modelo), aviso de conflito via htmx |
+| `/treinos/{id}/editar` | Customizar / remarcar / excluir |
+
+Sem vínculo ativo, treino de outro treinador → **404**. Atleta (sem papel Coach) → AccessDenied.
+
+**Integração:** a lista `/atletas` e a ficha do atleta (Coaching) devem linkar para `/atletas/{id}/treinos`,
+`/atletas/{id}/zonas` e `/enviar?atleta={id}`; o calendário (Fase 3) pode linkar "novo treino" para
+`/atletas/{id}/treinos/novo?data=yyyy-MM-dd` e "editar" para `/treinos/{id}/editar`.
