@@ -20,7 +20,7 @@ public class EditModel(
     [FromRoute] public Guid Id { get; set; }
     public ScheduledWorkout Treino { get; private set; } = null!;
 
-    protected override string UrlPassos() => Url.Page("/Prescription/Edit", "Passos", new { id = Id })!;
+    protected override string UrlPassos() => $"{Request.PathBase}{Request.Path}?handler=Passos";
 
     public async Task<IActionResult> OnGetAsync()
     {

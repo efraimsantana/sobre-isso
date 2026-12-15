@@ -22,7 +22,7 @@ public class NewModel(
     [FromRoute] public Guid AthleteId { get; set; }
     public IReadOnlyList<WorkoutTemplate> Modelos { get; private set; } = [];
 
-    protected override string UrlPassos() => Url.Page("/Prescription/New", "Passos", new { athleteId = AthleteId })!;
+    protected override string UrlPassos() => $"{Request.PathBase}{Request.Path}?handler=Passos";
 
     public async Task<IActionResult> OnGetAsync(string? data, Guid? modelo)
     {

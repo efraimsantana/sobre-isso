@@ -105,5 +105,5 @@ public class EditModel(ICatalogService catalog, IAthleteZonesService zonas, ICur
     private EstruturaView Previa(EstruturaTreino e) =>
         WorkoutStructureRenderer.Montar(e, null, _modelo, currentUser.Unidade, paraAtleta: false);
 
-    private string UrlPassos() => Url.Page("/Catalog/Edit", "Passos", new { id = Id })!;
+    private string UrlPassos() => $"{Request.PathBase}{Request.Path}?handler=Passos";
 }

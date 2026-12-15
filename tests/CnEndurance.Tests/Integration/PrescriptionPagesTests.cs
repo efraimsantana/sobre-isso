@@ -79,7 +79,11 @@ public partial class PrescriptionPagesTests(AppFixture app)
         Assert.Contains(nome, lista);
         var editar = await client.GetAsync($"/catalogo/treino/{modelo.Id}");
         Assert.Equal(HttpStatusCode.OK, editar.StatusCode);
-        Assert.Contains("Input.Passos[1].Passos[0].DuracaoValor", await editar.Content.ReadAsStringAsync());
+        var htmlEditar = await editar.Content.ReadAsStringAsync();
+        Assert.Contains("Input.Passos[1].Passos[0].DuracaoValor", htmlEditar);
+        Assert.Contains($"hx-post=\"/catalogo/treino/{modelo.Id}?handler=Passos\"", htmlEditar);
+        Assert.Contains("hx-post=\"/catalogo/treino?handler=Passos\"", await (await client.GetAsync("/catalogo/treino")).Content.ReadAsStringAsync());
+        Assert.Contains($"hx-post=\"/atletas/{atleta.Id}/treinos/novo?handler=Passos\"", await (await client.GetAsync($"/atletas/{atleta.Id}/treinos/novo")).Content.ReadAsStringAsync());
 
         // htmx: adicionar um passo dentro da repetição devolve só o editor.
         var campos = CamposTemplate(nome);
