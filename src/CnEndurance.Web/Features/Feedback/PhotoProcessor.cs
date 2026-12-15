@@ -43,18 +43,27 @@ public static class PhotoProcessor
     /// <summary>Decodifica, orienta, reduz e regrava sem metadados. Nulo se a imagem não puder ser lida.</summary>
     public static ProcessedPhoto? Processar(byte[] dados)
     {
+        if (Reencodar(dados, MaxLado, QualidadeJpeg) is not { } principal) return null;
+        using var reduzida = SKImage.FromEncodedData(principal.Jpeg);
+        var (mini, _, _) = Renderizar(reduzida, SKEncodedOrigin.TopLeft, MiniaturaLado, QualidadeMiniatura);
+        return new ProcessedPhoto(principal.Jpeg, principal.Largura, principal.Altura, mini);
+    }
+
+    /// <summary>
+    /// Núcleo compartilhado (fotos de treino e foto de perfil): decodifica, aplica a orientação EXIF, reduz para no
+    /// máximo <paramref name="maxLado"/> px e regrava em JPEG sem metadados. Nulo se a imagem não puder ser lida
+    /// ou passar de <paramref name="maxPixels"/>.
+    /// </summary>
+    public static (byte[] Jpeg, int Largura, int Altura)? Reencodar(byte[] dados, int maxLado, int qualidade, long maxPixels = MaxPixels)
+    {
         using var codec = SKCodec.Create(new SKMemoryStream(dados));
         if (codec is null) return null;
-        if ((long)codec.Info.Width * codec.Info.Height > MaxPixels) return null;
+        if ((long)codec.Info.Width * codec.Info.Height > maxPixels) return null;
 
         using var original = SKBitmap.Decode(codec);
         if (original is null) return null;
         using var imagem = SKImage.FromBitmap(original);
-
-        var (jpeg, w, h) = Renderizar(imagem, codec.EncodedOrigin, MaxLado, QualidadeJpeg);
-        using var reduzida = SKImage.FromEncodedData(jpeg);
-        var (mini, _, _) = Renderizar(reduzida, SKEncodedOrigin.TopLeft, MiniaturaLado, QualidadeMiniatura);
-        return new ProcessedPhoto(jpeg, w, h, mini);
+        return Renderizar(imagem, codec.EncodedOrigin, maxLado, qualidade);
     }
 
     private static (byte[] Jpeg, int W, int H) Renderizar(SKImage src, SKEncodedOrigin origem, int maxLado, int qualidade)

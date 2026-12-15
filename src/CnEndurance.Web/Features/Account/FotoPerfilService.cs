@@ -1,7 +1,7 @@
 using CnEndurance.Web.Data;
+using CnEndurance.Web.Features.Feedback;
 using CnEndurance.Web.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
-using SkiaSharp;
 
 namespace CnEndurance.Web.Features.Account;
 
@@ -86,60 +86,20 @@ public sealed class FotoPerfilService(AppDbContext db, IFileStorage storage, ILo
     }
 
     /// <summary>Reconhece JPEG, PNG e WebP pelos bytes iniciais (não confia no Content-Type do navegador).</summary>
-    public static (string Ext, string ContentType)? DetectarFormato(ReadOnlySpan<byte> h)
+    public static (string Ext, string ContentType)? DetectarFormato(ReadOnlySpan<byte> h) => PhotoProcessor.DetectarFormato(h) switch
     {
-        if (h.Length >= 3 && h[0] == 0xFF && h[1] == 0xD8 && h[2] == 0xFF) return ("jpg", "image/jpeg");
-        if (h.Length >= 8 && h[..8].SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A })) return ("png", "image/png");
-        if (h.Length >= 12 && h[..4].SequenceEqual("RIFF"u8) && h[8..12].SequenceEqual("WEBP"u8)) return ("webp", "image/webp");
-        return null;
-    }
+        PhotoFormat.Jpeg => ("jpg", "image/jpeg"),
+        PhotoFormat.Png => ("png", "image/png"),
+        PhotoFormat.WebP => ("webp", "image/webp"),
+        _ => null, // HEIC: o navegador converte antes; cru não é aceito na foto de perfil
+    };
 
     /// <summary>
     /// Decodifica, aplica a orientação EXIF, reduz para no máximo <see cref="LadoMaximo"/> px e regrava em JPEG
-    /// sem metadados (EXIF/GPS descartados). Nulo se a imagem não puder ser lida.
+    /// sem metadados (EXIF/GPS descartados) — mesmo processamento das fotos de treino (<see cref="PhotoProcessor"/>).
+    /// Nulo se a imagem não puder ser lida.
     /// </summary>
-    public static byte[]? Processar(byte[] dados)
-    {
-        using var codec = SKCodec.Create(new SKMemoryStream(dados));
-        if (codec is null) return null;
-        if ((long)codec.Info.Width * codec.Info.Height > MaxPixels) return null;
-        using var bitmap = SKBitmap.Decode(codec);
-        if (bitmap is null) return null;
-        using var imagem = SKImage.FromBitmap(bitmap);
-
-        var origem = codec.EncodedOrigin;
-        int sw = imagem.Width, sh = imagem.Height;
-        var girada = origem is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
-        var (ow, oh) = girada ? (sh, sw) : (sw, sh);
-        var escala = Math.Min(1.0, LadoMaximo / (double)Math.Max(ow, oh));
-        var tw = Math.Max(1, (int)Math.Round(ow * escala));
-        var th = Math.Max(1, (int)Math.Round(oh * escala));
-
-        using var surface = SKSurface.Create(new SKImageInfo(tw, th, SKColorType.Rgba8888, SKAlphaType.Premul));
-        var canvas = surface.Canvas;
-        canvas.Clear(SKColors.White); // transparência de PNG/WebP vira fundo branco no JPEG
-        canvas.Scale((float)tw / ow, (float)th / oh);
-        canvas.Concat(MatrizOrientacao(origem, sw, sh));
-        canvas.DrawImage(imagem, 0, 0, new SKSamplingOptions(SKCubicResampler.Mitchell));
-        canvas.Flush();
-
-        using var snapshot = surface.Snapshot();
-        using var data = snapshot.Encode(SKEncodedImageFormat.Jpeg, QualidadeJpeg);
-        return data?.ToArray();
-    }
-
-    /// <summary>Matriz que leva o pixel codificado à posição exibida (EXIF Orientation 1–8).</summary>
-    private static SKMatrix MatrizOrientacao(SKEncodedOrigin origem, int w, int h) => origem switch
-    {
-        SKEncodedOrigin.TopRight => new SKMatrix(-1, 0, w, 0, 1, 0, 0, 0, 1),
-        SKEncodedOrigin.BottomRight => new SKMatrix(-1, 0, w, 0, -1, h, 0, 0, 1),
-        SKEncodedOrigin.BottomLeft => new SKMatrix(1, 0, 0, 0, -1, h, 0, 0, 1),
-        SKEncodedOrigin.LeftTop => new SKMatrix(0, 1, 0, 1, 0, 0, 0, 0, 1),
-        SKEncodedOrigin.RightTop => new SKMatrix(0, -1, h, 1, 0, 0, 0, 0, 1),
-        SKEncodedOrigin.RightBottom => new SKMatrix(0, -1, h, -1, 0, w, 0, 0, 1),
-        SKEncodedOrigin.LeftBottom => new SKMatrix(0, 1, 0, -1, 0, w, 0, 0, 1),
-        _ => SKMatrix.Identity,
-    };
+    public static byte[]? Processar(byte[] dados) => PhotoProcessor.Reencodar(dados, LadoMaximo, QualidadeJpeg, MaxPixels)?.Jpeg;
 
     private async Task ApagarSilenciosoAsync(string key, CancellationToken ct)
     {
