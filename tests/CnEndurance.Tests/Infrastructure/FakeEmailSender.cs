@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Text.RegularExpressions;
 using CnEndurance.Web.Domain;
+using CnEndurance.Web.Infrastructure.Email;
 using Microsoft.AspNetCore.Identity;
 
 namespace CnEndurance.Tests.Infrastructure;
@@ -24,11 +25,13 @@ public sealed partial class FakeEmailSender : IEmailSender<ApplicationUser>, CnE
         return Task.CompletedTask;
     }
 
+    // Usa o mesmo template HTML de produção (que aplica HtmlEncode no href), para que os testes
+    // peguem links codificados duas vezes (regressão do commit 6a6cd27).
     public Task SendConfirmationLinkAsync(ApplicationUser user, string email, string confirmationLink) =>
-        SendEmailAsync(email, "confirmacao", $"<a href=\"{confirmationLink}\">x</a>");
+        SendEmailAsync(email, "confirmacao", EmailTemplates.Botao($"Olá, {user.Nome}!", "Confirme seu e-mail.", "Confirmar e-mail", confirmationLink));
 
     public Task SendPasswordResetLinkAsync(ApplicationUser user, string email, string resetLink) =>
-        SendEmailAsync(email, "reset", $"<a href=\"{resetLink}\">x</a>");
+        SendEmailAsync(email, "reset", EmailTemplates.Botao($"Olá, {user.Nome}!", "Redefina sua senha.", "Redefinir senha", resetLink));
 
     public Task SendPasswordResetCodeAsync(ApplicationUser user, string email, string resetCode) =>
         SendEmailAsync(email, "reset-code", resetCode);

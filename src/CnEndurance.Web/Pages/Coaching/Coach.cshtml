@@ -1,0 +1,41 @@
+@page "/treinadores/{id:guid}"
+@model CoachModel
+@{
+    ViewData["Title"] = Model.Treinador.Nome;
+}
+@section Head { <link rel="stylesheet" href="~/css/coaching.css" asp-append-version="true" /> }
+
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<a asp-page="/Coaching/Search" class="small text-muted text-decoration-none"><i class="bi bi-chevron-left" aria-hidden="true"></i> Buscar treinador</a>
+<div class="mt-2"></div>
+<partial name="_CoachCard" model="(Model.Treinador, Model.FotoUrl)" />
+
+@if (Model.StatusAtual == CoachingStatus.Active)
+{
+    <div class="alert alert-success"><i class="bi bi-check2-circle" aria-hidden="true"></i> Você já treina com @Model.Treinador.Nome.</div>
+}
+else if (Model.StatusAtual == CoachingStatus.Pending)
+{
+    <div class="alert alert-secondary"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Solicitação enviada. Aguardando resposta.</div>
+}
+else if (Model.PodeSolicitar)
+{
+    <div class="card">
+        <div class="card-body">
+            <h2 class="h5">Quero treinar com @Model.Treinador.Nome</h2>
+            <form method="post" novalidate>
+                <partial name="_SolicitacaoForm" for="Solicitacao" />
+                <button type="submit" class="btn btn-primary btn-wide">Enviar solicitação</button>
+            </form>
+        </div>
+    </div>
+}
+else if (!CurrentUser.IsAthlete)
+{
+    <p class="text-muted">Para pedir um treinador, <a href="/perfil#papel">ative o perfil de atleta</a>.</p>
+}
+else if (!Model.Treinador.AceitandoAlunos)
+{
+    <p class="text-muted">Este treinador não está aceitando novos alunos no momento.</p>
+}
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

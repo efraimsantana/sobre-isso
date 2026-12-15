@@ -1,0 +1,84 @@
+@page "/treinadores"
+@model CoachesModel
+@using CnEndurance.Web.Features.Coaching
+@{
+    ViewData["Title"] = "Meus treinadores";
+    string? Foto(string? key) => key is not null && Model.Fotos.TryGetValue(key, out var u) ? u : null;
+}
+@section Head { <link rel="stylesheet" href="~/css/coaching.css" asp-append-version="true" /> }
+@section Scripts { <script src="~/js/coaching.js" asp-append-version="true"></script> }
+
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h3 mb-0">Meus treinadores</h1>
+    <a asp-page="/Coaching/Search" class="btn btn-primary btn-sm"><i class="bi bi-search" aria-hidden="true"></i> Buscar</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        @if (Model.Ativos.Count == 0)
+        {
+            <p class="text-muted mb-2">Você ainda não tem treinador. Busque um ou abra o link de convite que ele te mandou.</p>
+            <a asp-page="/Coaching/Search" class="btn btn-outline-primary btn-wide">Buscar treinador</a>
+        }
+        @foreach (var v in Model.Ativos)
+        {
+            <div class="cn-list-item">
+                <partial name="_Avatar" model="new AvatarModel(v.OutroNome, Foto(v.OutroFotoKey), 44, v.Cor)" />
+                <div class="cn-grow">
+                    <a class="cn-titulo d-block text-truncate" asp-page="/Coaching/Coach" asp-route-id="@v.OutroId">@v.OutroNome</a>
+                    <div class="small text-muted">
+                        @if (v.Foco is not null) { <span>Foco: @v.Foco · </span> }
+                        desde @((v.RespondidoEm ?? v.SolicitadoEm).ToLocalTime().ToString("dd/MM/yyyy"))
+                    </div>
+                </div>
+                <form method="post" asp-page-handler="Encerrar" asp-route-id="@v.Id" data-cn-confirm="Encerrar o vínculo com @v.OutroNome? Ele deixa de ver seus dados.">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Encerrar</button>
+                </form>
+            </div>
+        }
+    </div>
+</div>
+
+@if (Model.Pendentes.Count > 0)
+{
+    <h2 class="cn-section-title">Aguardando resposta</h2>
+    <div class="card mb-3">
+        <div class="card-body">
+            @foreach (var v in Model.Pendentes)
+            {
+                <div class="cn-list-item">
+                    <partial name="_Avatar" model="new AvatarModel(v.OutroNome, Foto(v.OutroFotoKey), 40, v.Cor)" />
+                    <div class="cn-grow">
+                        <a class="cn-titulo d-block text-truncate" asp-page="/Coaching/Coach" asp-route-id="@v.OutroId">@v.OutroNome</a>
+                        <div class="small text-muted">Enviada em @v.SolicitadoEm.ToLocalTime().ToString("dd/MM/yyyy")@(v.Foco is null ? "" : $" · Foco: {v.Foco}")</div>
+                    </div>
+                    <form method="post" asp-page-handler="Cancelar" asp-route-id="@v.Id">
+                        <button type="submit" class="btn btn-sm btn-link text-muted">Cancelar</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@if (Model.Historico.Count > 0)
+{
+    <details class="mb-3">
+        <summary class="cn-section-title d-inline">Histórico</summary>
+        <div class="card mt-2">
+            <div class="card-body">
+                @foreach (var v in Model.Historico)
+                {
+                    <div class="cn-list-item">
+                        <div class="cn-grow">
+                            <span class="d-block text-truncate">@v.OutroNome</span>
+                            <div class="small text-muted">@VinculoRegras.Rotulo(v.Status) · @((v.EncerradoEm ?? v.RespondidoEm ?? v.SolicitadoEm).ToLocalTime().ToString("dd/MM/yyyy"))</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </details>
+}

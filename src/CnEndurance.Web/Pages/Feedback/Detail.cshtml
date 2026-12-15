@@ -1,0 +1,154 @@
+@page "/treinos/{id:guid}/execucao"
+@model CnEndurance.Web.Pages.Feedback.DetailModel
+@using CnEndurance.Web.Features.Feedback
+@using CnEndurance.Web.Features.Load
+@{
+    var d = Model.Detalhe;
+    var w = d.Workout;
+    var e = d.Execution;
+    var unidade = CurrentUser.Unidade;
+    var st = FeedbackUi.Status(w.Status);
+    ViewData["Title"] = w.Nome;
+}
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+
+<div class="card cn-card-accent mb-3">
+    <div class="card-body">
+        <div class="small text-muted">
+            @w.Data.ToString("dddd, dd/MM") · @FeedbackUi.NomeTipo(w.Tipo)
+            · <span class="cn-fb-dot" style="background:@d.TreinadorCor"></span> @d.TreinadorNome
+            @if (!d.SouAtleta) { <span>· atleta: <strong>@d.AtletaNome</strong></span> }
+        </div>
+        <h1 class="h4 mb-1">@w.Nome</h1>
+        <div class="mb-2 @st.Classe"><i class="bi @st.Icone" aria-hidden="true"></i> @st.Texto</div>
+        <details>
+            <summary class="small text-muted">Treino prescrito</summary>
+            <div class="mt-2"><partial name="_FeedbackWorkoutStructure" model="w" /></div>
+        </details>
+    </div>
+</div>
+
+<section class="card mb-3" aria-labelledby="execucao">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 id="execucao" class="h6 text-uppercase text-muted m-0">Execução</h2>
+            @if (d.SouAtleta)
+            {
+                <a class="btn btn-sm btn-outline-primary" href="@FeedbackRoutes.RegistrarTreino(w.Id)">
+                    @(w.Status == WorkoutStatus.Planned ? "Registrar" : "Editar registro")
+                </a>
+            }
+        </div>
+        @if (e is null)
+        {
+            <p class="text-muted mb-0">
+                @(w.Status == WorkoutStatus.Skipped ? "Treino marcado como não realizado." : "Ainda não registrado.")
+            </p>
+        }
+        else
+        {
+            <div class="cn-fb-metrics mb-3">
+                @if (e.DistanciaRealM is int dist && dist > 0)
+                {
+                    <div class="cn-fb-metric"><div class="lbl">Distância</div><div class="val">@UnitFormatter.FormatarDistancia(dist, unidade)</div></div>
+                }
+                @if (e.DuracaoRealSeg is int dur)
+                {
+                    <div class="cn-fb-metric"><div class="lbl">Tempo</div><div class="val">@UnitFormatter.FormatarDuracao(dur)</div></div>
+                }
+                @if (e.PaceMedioSegKm is int pace)
+                {
+                    <div class="cn-fb-metric"><div class="lbl">Pace médio</div><div class="val">@UnitFormatter.FormatarRitmo(w.Modalidade, pace, unidade)</div></div>
+                }
+                @if (e.FcMedia is int fc)
+                {
+                    <div class="cn-fb-metric"><div class="lbl">FC média</div><div class="val">@fc bpm</div></div>
+                }
+                <div class="cn-fb-metric"><div class="lbl">RPE</div><div class="val">@e.Rpe <span class="small text-muted fst-normal fw-normal">@FeedbackUi.RotuloRpe(e.Rpe)</span></div></div>
+                <div class="cn-fb-metric"><div class="lbl">Sensação</div><div class="val" title="@FeedbackUi.RotuloSensacao(e.Sensacao)">@FeedbackUi.Emoji(e.Sensacao)</div></div>
+                <div class="cn-fb-metric"><div class="lbl">Carga (sRPE)</div><div class="val">@e.CargaSrpe</div></div>
+                @foreach (var m in MetricasModalidade.Para(w.Modalidade).Where(m => e.MetricasEspecificas.ContainsKey(m.Chave)))
+                {
+                    <div class="cn-fb-metric"><div class="lbl">@m.Rotulo</div><div class="val">@e.MetricasEspecificas[m.Chave].ToString("0.#", UnitFormatter.Cultura) @m.Unidade</div></div>
+                }
+            </div>
+            @if (e.TeveDor)
+            {
+                <div class="alert alert-danger py-2" role="note">
+                    <i class="bi bi-bandaid" aria-hidden="true"></i> Dor relatada: <strong>@e.DorLocal</strong>
+                    @if (e.DorIntensidade is int di) { <span>· intensidade @di/10</span> }
+                </div>
+            }
+            @if (!string.IsNullOrWhiteSpace(e.Comentario)) { <p class="mb-2" style="white-space: pre-line">@e.Comentario</p> }
+            @if (e.LinkAtividadeExterna is { } link)
+            {
+                <a href="@link" target="_blank" rel="noopener noreferrer" class="small"><i class="bi bi-box-arrow-up-right"></i> Ver atividade</a>
+            }
+        }
+    </div>
+</section>
+
+<section id="fotos" class="card mb-3" aria-labelledby="fotos-titulo">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 id="fotos-titulo" class="h6 text-uppercase text-muted m-0">Fotos</h2>
+            @if (d.SouAtleta && d.Fotos.Count < WorkoutPhoto.MaxPorTreino)
+            {
+                <a class="btn btn-sm btn-outline-primary" href="@(FeedbackRoutes.RegistrarTreino(w.Id))#fotos"><i class="bi bi-camera"></i> Adicionar</a>
+            }
+        </div>
+        @if (d.Fotos.Count == 0) { <p class="text-muted small mb-0">Sem fotos.</p> }
+        <partial name="_FeedbackPhotos" model="d.Fotos" />
+    </div>
+</section>
+
+<section id="avaliacao" class="card mb-3" aria-labelledby="avaliacao-titulo">
+    <div class="card-body">
+        <h2 id="avaliacao-titulo" class="h6 text-uppercase text-muted">Avaliação do treinador</h2>
+        @if (d.Review is { } rv)
+        {
+            <div class="mb-2" aria-label="Nota @rv.Nota de 5">
+                @for (var i = 1; i <= 5; i++) { <i class="bi @(i <= rv.Nota ? "bi-star-fill text-brand" : "bi-star text-muted")" aria-hidden="true"></i> }
+            </div>
+            @if (!string.IsNullOrWhiteSpace(rv.ComentarioAvaliacao)) { <p class="mb-2" style="white-space: pre-line">@rv.ComentarioAvaliacao</p> }
+        }
+        else if (!d.PodeAvaliar)
+        {
+            <p class="text-muted small mb-0">
+                @(d.SouAtleta ? "Seu treinador ainda não avaliou." : "A avaliação abre depois que o atleta registrar o treino.")
+            </p>
+        }
+        @if (d.PodeAvaliar)
+        {
+            <form method="post" asp-page-handler="Avaliar" class="mt-2">
+                <fieldset>
+                    <legend class="form-label">@(d.Review is null ? "Dê uma nota" : "Alterar avaliação")</legend>
+                    <div class="cn-fb-stars" role="radiogroup">
+                        @for (var i = 5; i >= 1; i--)
+                        {
+                            <input type="radio" name="nota" id="nota-@i" value="@i" checked="@(d.Review?.Nota == i)" required />
+                            <label for="nota-@i" title="@i de 5"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">@i</span></label>
+                        }
+                    </div>
+                </fieldset>
+                <label for="cn-fb-av" class="form-label mt-2">Comentário</label>
+                <textarea id="cn-fb-av" name="comentario" class="form-control mb-2" rows="2" maxlength="2000">@d.Review?.ComentarioAvaliacao</textarea>
+                <button type="submit" class="btn btn-primary">Salvar avaliação</button>
+            </form>
+        }
+    </div>
+</section>
+
+<section id="conversa" class="card mb-3" aria-labelledby="conversa-titulo">
+    <div class="card-body">
+        <h2 id="conversa-titulo" class="h6 text-uppercase text-muted">Conversa</h2>
+        <partial name="_FeedbackConversation" model="Model.Conversa" />
+    </div>
+</section>
+
+@if (!d.SouAtleta)
+{
+    <a class="small" href="@LoadRoutes.CargaDoAtleta(w.AthleteId)"><i class="bi bi-graph-up"></i> Carga de @d.AtletaNome</a>
+}
+
+@section Head { <link rel="stylesheet" href="~/css/feedback.css" asp-append-version="true" /> }

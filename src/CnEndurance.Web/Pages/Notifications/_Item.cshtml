@@ -1,0 +1,29 @@
+@using CnEndurance.Web.Features.Notifications
+@model Notification
+@{
+    var lida = Model.LidaEm is not null;
+}
+<li id="notif-@Model.Id" class="card mb-2 cn-notif @(lida ? "opacity-75" : "cn-card-accent")">
+    <div class="card-body d-flex gap-3 py-2 px-3">
+        <i class="bi @NotificationTypes.Icone(Model.Tipo) fs-4 @(lida ? "text-muted" : "text-brand")" aria-hidden="true"></i>
+        <form method="post" asp-page="/Notifications/Index" asp-page-handler="Abrir" asp-route-id="@Model.Id" class="flex-grow-1 m-0">
+            <button type="submit" class="btn btn-link text-start text-reset text-decoration-none p-0 w-100 border-0" style="min-height:auto">
+                <span class="d-flex justify-content-between gap-2">
+                    <span class="@(lida ? "" : "fw-semibold")">@Model.Titulo</span>
+                    <small class="text-muted text-nowrap">@TempoRelativo.Formatar(Model.CriadoEm, DateTime.UtcNow)</small>
+                </span>
+                @if (!string.IsNullOrEmpty(Model.Mensagem))
+                {
+                    <span class="d-block small text-muted fw-normal">@Model.Mensagem</span>
+                }
+            </button>
+        </form>
+        @if (!lida)
+        {
+            <button type="button" class="btn btn-link text-muted p-0 align-self-center" title="Marcar como lida" aria-label="Marcar como lida"
+                    hx-post="/notificacoes?handler=Lida&id=@Model.Id" hx-target="#notif-@Model.Id" hx-swap="outerHTML">
+                <i class="bi bi-check2" aria-hidden="true"></i>
+            </button>
+        }
+    </div>
+</li>

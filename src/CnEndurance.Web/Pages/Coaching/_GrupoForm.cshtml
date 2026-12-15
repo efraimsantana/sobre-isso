@@ -1,0 +1,16 @@
+@model CnEndurance.Web.Pages.Coaching.GrupoInput
+<div class="row g-2 mb-3">
+    <div class="col-9">
+        <label asp-for="Nome" class="form-label"></label>
+        <input asp-for="Nome" class="form-control" placeholder="Ex.: Turma da manhã, Maratona SP" maxlength="80" />
+        <span asp-validation-for="Nome" class="text-danger small"></span>
+    </div>
+    <div class="col-3">
+        <label asp-for="Cor" class="form-label"></label>
+        <input asp-for="Cor" type="color" class="form-control form-control-color w-100" />
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Descricao" class="form-label"></label>
+    <input asp-for="Descricao" class="form-control" maxlength="500" />
+</div>
