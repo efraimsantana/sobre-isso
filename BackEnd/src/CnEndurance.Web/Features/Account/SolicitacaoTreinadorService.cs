@@ -60,6 +60,19 @@ public sealed record TreinadorItem(
     Guid Id, string Nome, string? Email, string? FotoPerfilKey, string? Cref, List<Modalidade> Modalidades,
     bool AceitandoAlunos, int AtletasAtivos, int SolicitacoesPendentesDeAtletas, DateTime? AprovadoEm, string? AprovadoPorNome);
 
+/// <summary>
+/// Atleta de um treinador na tela do admin (/admin/treinadores/{id}/alunos). Só dados de cadastro e do
+/// vínculo; treinos e dados de saúde não entram.
+/// </summary>
+public sealed record AlunoItem(
+    Guid AtletaId, string Nome, string? Email, string? FotoPerfilKey, CoachingStatus Status, CoachingOrigem Origem,
+    List<Modalidade> Modalidades, string? Foco, DateTime SolicitadoEm, DateTime? RespondidoEm, DateTime? EncerradoEm);
+
+/// <summary>Treinador e seus atletas: ativos, pedidos pendentes e ex-alunos (vínculos encerrados).</summary>
+public sealed record AlunosDoTreinador(
+    Guid TreinadorId, string Nome, string? Email, string? FotoPerfilKey,
+    IReadOnlyList<AlunoItem> Ativos, IReadOnlyList<AlunoItem> Pendentes, IReadOnlyList<AlunoItem> Encerrados);
+
 /// <summary>Página de resultados (1-based).</summary>
 public sealed record Pagina<T>(IReadOnlyList<T> Itens, int PaginaAtual, int TotalPaginas);
 
@@ -299,6 +312,38 @@ public sealed class SolicitacaoTreinadorService(
             s.Id, s.UserId, s.User.Nome, s.User.Email, s.User.FotoPerfilKey, s.CriadoEm,
             s.Bio, s.Cref, s.Modalidades, s.Especialidades, s.Mensagem,
             s.Status, s.DecididoEm, s.DecididoPor == null ? null : s.DecididoPor.Nome, s.MotivoRecusa));
+
+    /// <summary>
+    /// Atletas do treinador para o admin: vínculos ativos, pendentes e encerrados (Ended). Recusados e
+    /// cancelados ficam de fora. Nulo se o usuário não existe ou não é treinador.
+    /// </summary>
+    public async Task<AlunosDoTreinador?> AlunosAsync(Guid coachId, CancellationToken ct = default)
+    {
+        var coachRoleId = db.Roles.Where(r => r.NormalizedName == Roles.Coach.ToUpperInvariant()).Select(r => r.Id);
+        var treinador = await db.Users.AsNoTracking()
+            .Where(u => u.Id == coachId && db.UserRoles.Any(ur => ur.UserId == u.Id && coachRoleId.Contains(ur.RoleId)))
+            .Select(u => new { u.Id, u.Nome, u.Email, u.FotoPerfilKey })
+            .SingleOrDefaultAsync(ct);
+        if (treinador is null) return null;
+
+        var alunos = await db.CoachingRelationships.AsNoTracking()
+            .Where(r => r.CoachId == coachId
+                && (r.Status == CoachingStatus.Active || r.Status == CoachingStatus.Pending || r.Status == CoachingStatus.Ended))
+            .OrderBy(r => r.Athlete.Nome).ThenBy(r => r.AthleteId).ThenByDescending(r => r.SolicitadoEm)
+            .Select(r => new AlunoItem(r.AthleteId, r.Athlete.Nome, r.Athlete.Email, r.Athlete.FotoPerfilKey, r.Status, r.Origem,
+                r.Modalidades, r.Foco, r.SolicitadoEm, r.RespondidoEm, r.EncerradoEm))
+            .ToListAsync(ct);
+
+        var ativos = alunos.Where(a => a.Status == CoachingStatus.Active).ToList();
+        var pendentes = alunos.Where(a => a.Status == CoachingStatus.Pending).ToList();
+        // Ex-aluno que voltou (ativo/pendente) não se repete; de vários vínculos encerrados, só o mais recente.
+        var correntes = ativos.Concat(pendentes).Select(a => a.AtletaId).ToHashSet();
+        var encerrados = alunos.Where(a => a.Status == CoachingStatus.Ended && !correntes.Contains(a.AtletaId))
+            .GroupBy(a => a.AtletaId)
+            .Select(g => g.OrderByDescending(a => a.EncerradoEm ?? a.SolicitadoEm).First())
+            .ToList();
+        return new(treinador.Id, treinador.Nome, treinador.Email, treinador.FotoPerfilKey, ativos, pendentes, encerrados);
+    }
 
     private static string Padrao(string busca) => "%" + CoachingQueries.EscaparLike(busca.Trim()) + "%";
 

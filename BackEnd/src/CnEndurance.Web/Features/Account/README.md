@@ -17,3 +17,4 @@ Cadastro, login, perfis, consentimento LGPD e aprovação de treinadores.
   - Avisos (in-app, push e e-mail) via `ISolicitacaoTreinadorNotifier`. O link do aprovado (`/perfil?handler=AtualizarPapeis`) faz `RefreshSignInAsync` e entra no modo Treinador.
 - **Admin** vem só da configuração `Admin:Emails` (`AdminBootstrapper`): concedido a contas com e-mail confirmado no startup, na confirmação de e-mail e no login. Tirar o e-mail da configuração não remove o papel.
 - Treinadores criados antes da aprovação continuam ativos (aparecem como "Anterior à aprovação" na lista do admin).
+- Em `/admin/treinadores/{id}/alunos` (botão "Ver alunos" na aba Treinadores) o admin vê os atletas do treinador: ativos, pedidos pendentes e ex-alunos (vínculos encerrados; recusados/cancelados não entram). Só cadastro e vínculo — sem treinos nem dados de saúde. 404 para quem não é Admin e para id que não é treinador.

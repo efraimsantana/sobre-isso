@@ -133,6 +133,9 @@ else
                                 <span class="text-muted"> · </span>
                                 <span title="Pedidos de atletas aguardando resposta"><i class="bi bi-hourglass-split text-muted" aria-hidden="true"></i> @c.SolicitacoesPendentesDeAtletas @(c.SolicitacoesPendentesDeAtletas == 1 ? "pedido pendente" : "pedidos pendentes")</span>
                             </div>
+                            <a href="@AppRoutes.AdminAlunosTreinador(c.Id)" class="btn btn-sm btn-outline-secondary mt-2" data-testid="ver-alunos">
+                                <i class="bi bi-people" aria-hidden="true"></i> Ver alunos
+                            </a>
                             <div class="small text-muted mt-1">
                                 @if (c.AprovadoEm is DateTime ap)
                                 {

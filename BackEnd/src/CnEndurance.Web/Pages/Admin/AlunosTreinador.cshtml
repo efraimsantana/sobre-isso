@@ -1,0 +1,71 @@
+@page "/admin/treinadores/{id:guid}/alunos"
+@model AlunosTreinadorModel
+@using CnEndurance.Web.Features.Account
+@using CnEndurance.Web.Features.Coaching
+@{
+    var d = Model.Dados;
+    ViewData["Title"] = $"Administração · Alunos de {d.Nome}";
+    (string Titulo, string Vazio, IReadOnlyList<AlunoItem> Itens, string TestId)[] secoes =
+    [
+        ("Atletas ativos", "Nenhum atleta ativo.", d.Ativos, "alunos-ativos"),
+        ("Pedidos pendentes", "Nenhum pedido aguardando resposta.", d.Pendentes, "alunos-pendentes"),
+        ("Ex-alunos", "Nenhum vínculo encerrado.", d.Encerrados, "alunos-encerrados"),
+    ];
+}
+@section Head { <link rel="stylesheet" href="~/css/coaching.css" asp-append-version="true" /> }
+
+<a href="@AppRoutes.AdminTreinadores?aba=@TreinadoresModel.AbaTreinadores" class="btn btn-sm btn-link px-0 mb-2">
+    <i class="bi bi-chevron-left" aria-hidden="true"></i> Treinadores
+</a>
+
+<div class="d-flex align-items-center gap-3 mb-3">
+    <partial name="/Pages/Coaching/_Avatar.cshtml" model="new AvatarModel(d.Nome, Model.Foto(d.FotoPerfilKey), 48)" />
+    <div style="min-width:0">
+        <h1 class="h3 mb-0 text-truncate">@d.Nome</h1>
+        @if (d.Email is not null) { <div class="small text-muted text-break">@d.Email</div> }
+    </div>
+</div>
+
+<p class="small text-muted mb-3">Só dados de cadastro e do vínculo; treinos e dados de saúde dos atletas não aparecem aqui.</p>
+
+@foreach (var s in secoes)
+{
+    <h2 class="cn-section-title">@s.Titulo <span class="text-muted fw-normal">(@s.Itens.Count)</span></h2>
+    <div class="card mb-3" data-testid="@s.TestId">
+        <div class="card-body py-1">
+            @if (s.Itens.Count == 0)
+            {
+                <p class="text-muted my-3">@s.Vazio</p>
+            }
+            @foreach (var a in s.Itens)
+            {
+                <div class="cn-list-item align-items-start">
+                    <partial name="/Pages/Coaching/_Avatar.cshtml" model="new AvatarModel(a.Nome, Model.Foto(a.FotoPerfilKey), 40)" />
+                    <div class="cn-grow">
+                        <span class="cn-titulo text-truncate">@a.Nome</span>
+                        @if (a.Email is not null) { <div class="small text-muted text-break">@a.Email</div> }
+                        <div class="d-flex gap-1 flex-wrap mt-1">
+                            @foreach (var m in a.Modalidades) { <span class="cn-tag">@TreinadoresModel.NomeModalidade(m)</span> }
+                            @if (!string.IsNullOrWhiteSpace(a.Foco)) { <span class="cn-tag">@a.Foco</span> }
+                            <span class="cn-tag">@AlunosTreinadorModel.NomeOrigem(a.Origem)</span>
+                        </div>
+                        <div class="small text-muted mt-1">
+                            @switch (a.Status)
+                            {
+                                case CoachingStatus.Active:
+                                    <span>Aluno desde @((a.RespondidoEm ?? a.SolicitadoEm).ToLocalTime().ToString("dd/MM/yyyy"))</span>
+                                    break;
+                                case CoachingStatus.Pending:
+                                    <span>Pedido em @a.SolicitadoEm.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                                    break;
+                                default:
+                                    <span>Encerrado em @((a.EncerradoEm ?? a.RespondidoEm ?? a.SolicitadoEm).ToLocalTime().ToString("dd/MM/yyyy"))</span>
+                                    break;
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
