@@ -307,6 +307,8 @@ FullCalendar tematizado pelos tokens: fundo de superfície com cantos de 12px, t
 - **Alertas** (`.alert-*`): fundo em tinta de status, borda da mesma cor, texto do corpo; o ícone inicial leva a cor do status.
 - **Notificações:** a não lida sobe para superfície 2 com borda forte, título em negrito e um ponto laranja de 8px (com "Não lida" para leitor de tela); a lida recua para o fundo e texto suave. O ícone só ganha cor quando o tipo tem sentido de status (alerta de carga em âmbar; treino registrado e vínculo aceito em verde).
 - **Painel do treinador:** ícones de seção em texto suave; o de alertas vira âmbar quando há alerta aberto. Nenhum ícone de seção usa o laranja.
+- **Voltar** (`.cn-voltar`): chevron e texto Meta em cinza suave, nunca laranja, com 44px de toque sem empurrar o título. Subpáginas do atleta (treinos, zonas, carga, calendário, provas) voltam para a ficha do atleta e se chamam "Seção de Nome".
+- **Ícone de ação repetida** (`.cn-icone-toque`): o "+" de cada dia e afins ficam em cinza suave com 44px de toque; repetidos numa lista, não usam o laranja.
 
 ## Do's and Don'ts
 
