@@ -11,6 +11,8 @@ public static class AccountFeature
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<FotoPerfilService>();
         services.AddScoped<PerfilService>();
+        services.AddScoped<ISolicitacaoTreinadorNotifier, SolicitacaoTreinadorNotifier>();
+        services.AddScoped<SolicitacaoTreinadorService>();
         services.Configure<AdminOptions>(configuration.GetSection(AdminOptions.Section));
         services.AddScoped<AdminBootstrapper>();
         services.AddHostedService<AdminBootstrapHostedService>();
