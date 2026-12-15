@@ -3,12 +3,14 @@
 @{
     ViewData["Title"] = "Notificações";
 }
-<div class="d-flex align-items-center justify-content-between mb-3">
+@* No celular o botão encurta para "Marcar todas" e nunca quebra linha; se ainda assim faltar espaço, desce inteiro
+   para baixo do título em vez de apertá-lo. O nome acessível é sempre o completo. *@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
     <h1 class="h3 mb-0">Notificações</h1>
     @if (Model.NaoLidas > 0)
     {
         <form method="post" asp-page-handler="Todas" class="m-0">
-            <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-check2-all" aria-hidden="true"></i> Marcar todas como lidas</button>
+            <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap" aria-label="Marcar todas como lidas"><i class="bi bi-check2-all" aria-hidden="true"></i> Marcar todas<span class="d-none d-sm-inline">como lidas</span></button>
         </form>
     }
 </div>
