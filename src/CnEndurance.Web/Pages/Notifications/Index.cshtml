@@ -32,7 +32,9 @@
         <div class="card-body text-center py-5">
             <i class="bi bi-bell-slash display-5 text-muted" aria-hidden="true"></i>
             <p class="mt-3 mb-0">Nada por aqui ainda.</p>
-            <p class="text-muted small mb-0">Quando chegar treino novo ou recado do treinador, aparece aqui.</p>
+            <p class="text-muted small mb-0">@(CurrentUser.Modo == ModoUso.Treinador
+                ? "Quando um atleta registrar treino, comentar, pedir vínculo ou tiver alerta de carga, aparece aqui."
+                : "Quando chegar treino novo ou recado do treinador, aparece aqui.")</p>
         </div>
     </div>
 }
