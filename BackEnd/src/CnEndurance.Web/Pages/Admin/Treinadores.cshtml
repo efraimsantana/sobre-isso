@@ -97,4 +97,57 @@ else
         </div>
         <partial name="_Paginacao" model="(Model.Link(aba, Model.Busca, h.PaginaAtual - 1), Model.Link(aba, Model.Busca, h.PaginaAtual + 1), h.PaginaAtual, h.TotalPaginas)" />
     }
+
+    @if (aba == TreinadoresModel.AbaTreinadores && Model.Treinadores is { } t)
+    {
+        <p class="small text-muted mb-2">Só dados de cadastro e contagens; treinos e dados de saúde dos atletas não aparecem aqui.</p>
+        <div class="card">
+            <div class="card-body py-1">
+                @if (t.Itens.Count == 0)
+                {
+                    <p class="text-muted my-3">@(string.IsNullOrWhiteSpace(Model.Busca) ? "Nenhum treinador cadastrado." : "Nada encontrado para essa busca.")</p>
+                }
+                @foreach (var c in t.Itens)
+                {
+                    <div class="cn-list-item align-items-start">
+                        <partial name="/Pages/Coaching/_Avatar.cshtml" model="new AvatarModel(c.Nome, Model.Foto(c.FotoPerfilKey), 40)" />
+                        <div class="cn-grow">
+                            <div class="d-flex justify-content-between gap-2 flex-wrap">
+                                <span class="cn-titulo text-truncate">@c.Nome</span>
+                                @if (c.AceitandoAlunos)
+                                {
+                                    <span class="badge text-bg-success"><i class="bi bi-person-check" aria-hidden="true"></i> Aceitando alunos</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-secondary"><i class="bi bi-person-dash" aria-hidden="true"></i> Não aceita alunos</span>
+                                }
+                            </div>
+                            @if (c.Email is not null) { <div class="small text-muted text-break">@c.Email</div> }
+                            <div class="d-flex gap-1 flex-wrap mt-1">
+                                <span class="cn-tag">CREF @(c.Cref ?? "não informado")</span>
+                                @foreach (var m in c.Modalidades) { <span class="cn-tag">@TreinadoresModel.NomeModalidade(m)</span> }
+                            </div>
+                            <div class="small mt-1">
+                                <span title="Atletas com vínculo ativo"><i class="bi bi-people text-muted" aria-hidden="true"></i> @c.AtletasAtivos @(c.AtletasAtivos == 1 ? "atleta ativo" : "atletas ativos")</span>
+                                <span class="text-muted"> · </span>
+                                <span title="Pedidos de atletas aguardando resposta"><i class="bi bi-hourglass-split text-muted" aria-hidden="true"></i> @c.SolicitacoesPendentesDeAtletas @(c.SolicitacoesPendentesDeAtletas == 1 ? "pedido pendente" : "pedidos pendentes")</span>
+                            </div>
+                            <div class="small text-muted mt-1">
+                                @if (c.AprovadoEm is DateTime ap)
+                                {
+                                    <span>Aprovado por @(c.AprovadoPorNome ?? "—") em @ap.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                                }
+                                else
+                                {
+                                    <span>Anterior à aprovação</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <partial name="_Paginacao" model="(Model.Link(aba, Model.Busca, t.PaginaAtual - 1), Model.Link(aba, Model.Busca, t.PaginaAtual + 1), t.PaginaAtual, t.TotalPaginas)" />
+    }
 }
