@@ -1,0 +1,51 @@
+@page "/termos"
+@using CnEndurance.Web.Features.Account
+@{
+    ViewData["Title"] = "Termos de uso";
+}
+<article class="cn-legal">
+    <h1 class="h3">Termos de uso</h1>
+    <p class="text-muted small">Versão @AccountConstants.TermosVersaoAtual</p>
+    <partial name="_RascunhoJuridico" model="AccountConstants.TermosVersaoAtual" />
+
+    <h2 class="h5 mt-4">1. O serviço</h2>
+    <p>O CN Endurance conecta atletas e treinadores de endurance: o treinador prescreve treinos e o atleta registra como foi.
+        Ao criar uma conta você concorda com estes termos e com a <a href="/privacidade/politica">política de privacidade</a>.</p>
+
+    <h2 class="h5 mt-4">2. Conta</h2>
+    <ul>
+        <li>Use dados verdadeiros e mantenha sua senha em segredo. Você responde pelo que for feito com a sua conta.</li>
+        <li>Qualquer pessoa pode ativar o perfil de treinador. O CN Endurance <strong>não verifica</strong> formação nem registro profissional (CREF); essa informação é declarada pelo próprio treinador.</li>
+    </ul>
+
+    <h2 class="h5 mt-4">3. Treino e saúde</h2>
+    <ul>
+        <li>O CN Endurance é uma ferramenta. A prescrição é responsabilidade do treinador, e a decisão de treinar é sua.</li>
+        <li>Alertas de carga e dor são <strong>apoio à decisão, não diagnóstico</strong>. Sentiu algo fora do normal? Pare e procure um profissional de saúde.</li>
+        <li>Recomendamos avaliação médica antes de iniciar ou intensificar treinos.</li>
+    </ul>
+
+    <h2 class="h5 mt-4">4. Conduta</h2>
+    <p>Não é permitido: publicar conteúdo ilegal, ofensivo ou de terceiros sem autorização; se passar por outra pessoa;
+        tentar acessar dados de outros usuários; sobrecarregar ou atacar o serviço. Perfis podem ser denunciados e contas podem ser suspensas.</p>
+
+    <h2 class="h5 mt-4">5. Conteúdo</h2>
+    <p>O que você envia (treinos, comentários, fotos) continua seu. Você nos autoriza a armazenar e exibir esse conteúdo apenas para prestar o serviço
+        às pessoas com quem você tem vínculo.</p>
+
+    <h2 class="h5 mt-4">6. Disponibilidade</h2>
+    <p>Trabalhamos para manter o serviço no ar, mas podem ocorrer interrupções. O app funciona parcialmente sem internet (treinos da semana já abertos).
+        [Definir limitação de responsabilidade.]</p>
+
+    <h2 class="h5 mt-4">7. Encerramento</h2>
+    <p>Você pode excluir sua conta quando quiser em <a href="/privacidade">Privacidade</a>. Podemos encerrar contas que violem estes termos.</p>
+
+    <h2 class="h5 mt-4">8. Preço</h2>
+    <p>[Gratuito durante o período de lançamento / definir condições comerciais.]</p>
+
+    <h2 class="h5 mt-4">9. Lei e foro</h2>
+    <p>Estes termos seguem as leis do Brasil. Foro: [comarca], ressalvado o direito do consumidor de usar o foro do seu domicílio.</p>
+
+    <h2 class="h5 mt-4">10. Contato</h2>
+    <p>[contato@dominio]</p>
+</article>

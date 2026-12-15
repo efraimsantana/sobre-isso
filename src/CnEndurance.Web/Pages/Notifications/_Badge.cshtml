@@ -1,0 +1,5 @@
+@model int
+@* Badge de não lidas da navegação. Atualizado por htmx (a cada 60 s e no evento cn:notificacoes). *@
+<span id="cn-notif-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill cn-num @(Model > 0 ? "" : "d-none")"
+      style="background: var(--cn-brand); color: var(--cn-on-brand); font-size: .65rem;"
+      hx-get="/notificacoes?handler=Contador" hx-trigger="every 60s, cn:notificacoes from:body" hx-swap="outerHTML">@(Model > 99 ? "99+" : Model.ToString())<span class="visually-hidden"> não lidas</span></span>
