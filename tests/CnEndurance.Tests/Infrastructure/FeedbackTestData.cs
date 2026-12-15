@@ -56,6 +56,13 @@ public static partial class TestData
         return WebUtility.HtmlDecode(m.Groups[1].Value);
     }
 
+    /// <summary>POST num handler nomeado (?handler=X) com o token antiforgery obtido no GET da página.</summary>
+    public static async Task<HttpResponseMessage> PostHandlerAsync(this HttpClient client, string pageUrl, string handler, Dictionary<string, string> campos)
+    {
+        campos["__RequestVerificationToken"] = await client.AntiforgeryTokenAsync(pageUrl);
+        return await client.PostAsync($"{pageUrl}?handler={handler}", new FormUrlEncodedContent(campos));
+    }
+
     /// <summary>JPEG sólido gerado com SkiaSharp.</summary>
     public static byte[] Jpeg(int largura = 800, int altura = 600)
     {
