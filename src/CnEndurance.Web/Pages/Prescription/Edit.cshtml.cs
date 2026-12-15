@@ -38,9 +38,9 @@ public class EditModel(
         if (LerFormulario() is { } lido)
         {
             var (data, conteudo) = lido;
-            var r = await prescricao.CustomizarAsync(Usuario.Id, Id, conteudo, Input.Nota);
+            // Conteúdo e data numa só operação: o atleta recebe uma única notificação "Treino alterado".
+            var r = await prescricao.CustomizarAsync(Usuario.Id, Id, conteudo, Input.Nota, data);
             if (r.Status == ResultadoStatus.NaoEncontrado) return NotFound();
-            if (r.Ok && data != Treino.Data) r = await prescricao.RemarcarAsync(Usuario.Id, Id, data);
             if (r.Ok)
             {
                 StatusMessage = "Treino atualizado.";

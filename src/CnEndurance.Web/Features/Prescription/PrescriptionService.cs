@@ -55,8 +55,12 @@ public interface IPrescriptionService
     /// <summary>Treino que o treinador pode editar (prescreveu e tem vínculo ativo); senão null.</summary>
     Task<ScheduledWorkout?> ObterParaEdicaoAsync(Guid coachId, Guid workoutId, CancellationToken ct = default);
 
-    /// <summary>Customiza a cópia de um atleta (conteúdo e nota). Marca Customizado quando o conteúdo muda e veio de modelo/lote/plano.</summary>
-    Task<Resultado<ScheduledWorkout>> CustomizarAsync(Guid coachId, Guid workoutId, ConteudoTreino conteudo, string? nota, CancellationToken ct = default);
+    /// <summary>
+    /// Customiza a cópia de um atleta (conteúdo e nota). Marca Customizado quando o conteúdo muda e veio de modelo/lote/plano.
+    /// Com <paramref name="novaData"/> também remarca na mesma operação (uma única notificação "Treino alterado").
+    /// </summary>
+    Task<Resultado<ScheduledWorkout>> CustomizarAsync(Guid coachId, Guid workoutId, ConteudoTreino conteudo, string? nota,
+        DateOnly? novaData = null, CancellationToken ct = default);
 
     /// <summary>Muda a data (ex.: arrastar no calendário).</summary>
     Task<Resultado<ScheduledWorkout>> RemarcarAsync(Guid coachId, Guid workoutId, DateOnly novaData, CancellationToken ct = default);
@@ -305,7 +309,8 @@ public sealed class PrescriptionService(
         return w is not null && await access.CanEditWorkoutAsync(coachId, w, ct) ? w : null;
     }
 
-    public async Task<Resultado<ScheduledWorkout>> CustomizarAsync(Guid coachId, Guid workoutId, ConteudoTreino conteudo, string? nota, CancellationToken ct = default)
+    public async Task<Resultado<ScheduledWorkout>> CustomizarAsync(Guid coachId, Guid workoutId, ConteudoTreino conteudo, string? nota,
+        DateOnly? novaData = null, CancellationToken ct = default)
     {
         var w = await ObterParaEdicaoAsync(coachId, workoutId, ct);
         if (w is null) return Resultado<ScheduledWorkout>.NaoEncontrado();
@@ -317,6 +322,11 @@ public sealed class PrescriptionService(
         AplicarConteudo(w, conteudo);
         w.NotaDoTreinador = Limpar(nota);
         if (mudou && (w.TemplateId ?? w.AssignmentBatchId ?? w.PlanAssignmentId) is not null) w.Customizado = true;
+        if (novaData is DateOnly d && d != w.Data)
+        {
+            w.Ordem = await ProximaOrdemAsync(w.AthleteId, d, ct);
+            w.Data = d;
+        }
         w.AtualizadoEm = DateTime.UtcNow;
         await db.SaveChangesAsync(ct);
         await notifier.TreinoAlteradoAsync(coachId, w, ct);
