@@ -52,14 +52,14 @@ No MVP (corrida):
 | Notificações | **Web Push (VAPID)** via pacote `WebPush` + e-mail de fallback | No iOS funciona só com o app instalado (iOS 16.4+) |
 | Jobs agendados | `BackgroundService` simples (lembretes diários, recálculo de carga) | Evita dependência extra no MVP; Hangfire/Quartz se crescer |
 | Código | Um projeto web organizado por **features** (vertical slices) + projeto de testes | Simples para começar; dá para extrair camadas depois |
-| Infraestrutura | **Docker Compose** em dev e produção: app + PostgreSQL + MinIO (+ Mailpit em dev, proxy HTTPS em produção) | Ambiente idêntico em todo lugar; deploy em qualquer VPS |
+| Infraestrutura | **Docker Compose** em dev (PostgreSQL + MinIO + Mailpit); produção no **Dokploy** com serviços separados (app, PostgreSQL, MinIO) e HTTPS pelo Traefik | Mesmas imagens em dev e produção; deploy em qualquer VPS com Dokploy |
 
 ### Estrutura de pastas proposta
 
 ```
 CnEndurance.sln
 docker-compose.yml           # dev: postgres + minio + mailpit (app roda via dotnet watch)
-docker-compose.prod.yml      # produção: app + postgres + minio + caddy (HTTPS)
+.env.prod.example            # variáveis da app em produção (Dokploy) — ver docs/DEPLOY.md
 .env.example                 # toda a configuração por ambiente (o .env real fica fora do git) — ver 3.2
 design/brand/                # logo e ícones-fonte (SVG) — ver seção 11
 src/
@@ -192,13 +192,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 ### 3.3 Produção
 
-`docker-compose.prod.yml` numa VPS (ex.: Hetzner, DigitalOcean, Contabo, Oracle Cloud):
+**Dokploy** numa VPS (ex.: Hetzner, DigitalOcean, Contabo, Oracle Cloud), um serviço por peça (detalhes em `docs/DEPLOY.md`):
 
 - **app**: imagem construída pelo `Dockerfile` multi-stage (`sdk:10.0` → `aspnet:10.0`), usuário não-root, migrations aplicadas no start ou em job separado.
-- **postgres** e **minio** com volumes persistentes, **sem portas expostas** para a internet (só rede interna do compose).
-- **caddy** como proxy reverso com **HTTPS automático** (Let's Encrypt) — obrigatório para PWA. Opcional: subdomínio separado para o MinIO se as URLs pré-assinadas forem servidas direto dele.
-- **Backups**: `pg_dump` diário + `mc mirror` do bucket para um destino externo (outro bucket/provedor), retenção de 7–30 dias. Testar restauração.
-- Deploy: GitHub Actions → build da imagem → push para registry → `docker compose pull && up -d` na VPS.
+- **postgres** e **minio** como serviços próprios com volumes persistentes, **sem portas expostas** para a internet (só rede interna do Dokploy; o MinIO publica só a API S3 no domínio das fotos).
+- **Traefik** do Dokploy como proxy reverso com **HTTPS automático** (Let's Encrypt) — obrigatório para PWA. Subdomínio separado para o MinIO, que serve as URLs pré-assinadas.
+- **Backups**: backup diário do Postgres pelo Dokploy + `mc mirror` do bucket para um destino externo (outro bucket/provedor), retenção de 7–30 dias. Testar restauração.
+- Deploy: GitHub Actions → build da imagem → push para registry → deploy pela API do Dokploy.
 
 > ⚠️ **Atenção ao MinIO:** a edição comunitária mudou de modelo de distribuição em 2025 (menos recursos no console e imagens oficiais sem atualização regular). Recomendações: **fixar a tag da imagem**, acompanhar atualizações de segurança, e — como o código fala apenas S3 via `IFileStorage` — manter a porta aberta para trocar por **Cloudflare R2, AWS S3, Garage ou SeaweedFS** só mudando configuração.
 
@@ -429,7 +429,7 @@ Ao encerrar um vínculo, o treinador **perde todo o acesso** aos dados do atleta
 - **Link de convite** abre direto no app instalado (dentro do `scope` do manifest); se não estiver logado, leva ao cadastro e conclui a solicitação depois.
 - **iOS — limitações**: instalação só pelo Safari ("Adicionar à Tela de Início"); push só com app instalado e iOS ≥ 16.4, pedido a partir de um toque; sem *background sync*; cache pode ser limpo após semanas sem uso.
 - Android: `beforeinstallprompt` para botão "Instalar".
-- HTTPS obrigatório (dev: `dotnet dev-certs https --trust`; produção: Caddy).
+- HTTPS obrigatório (dev: `dotnet dev-certs https --trust`; produção: Traefik do Dokploy).
 
 ---
 
@@ -490,9 +490,9 @@ Ao encerrar um vínculo, o treinador **perde todo o acesso** aos dados do atleta
 ### Fase 6 — LGPD e produção (≈1,5 semana)
 - [x] Exportar dados (JSON + ZIP de fotos) e excluir conta (inclui apagar objetos no MinIO)
 - [x] Política de privacidade e termos; registro de consentimento
-- [x] `docker-compose.prod.yml` com Caddy (HTTPS), usuário MinIO restrito, portas internas fechadas
-- [x] Backups automáticos (`pg_dump` + `mc mirror`) e teste de restauração (roteiro em docs/DEPLOY.md §5; executar mensalmente)
-- [x] CI/CD (GitHub Actions → registry → VPS), rate limiting, monitoramento (OpenTelemetry; Sentry fora do MVP)
+- [x] Produção no Dokploy (HTTPS pelo Traefik), usuário MinIO restrito, portas internas fechadas
+- [x] Backups automáticos (Postgres pelo Dokploy + `mc mirror` das fotos) e teste de restauração (roteiro em docs/DEPLOY.md §4; executar mensalmente)
+- [x] CI/CD (GitHub Actions → registry → Dokploy), rate limiting, monitoramento (OpenTelemetry; Sentry fora do MVP)
 
 **Estimativa do MVP (fases 0–6): 11–13 semanas** para uma pessoa em tempo parcial-alto.
 

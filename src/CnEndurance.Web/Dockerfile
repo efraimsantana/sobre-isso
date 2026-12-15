@@ -13,7 +13,7 @@ ENV ASPNETCORE_URLS=http://+:8080 \
     ASPNETCORE_ENVIRONMENT=Production \
     DOTNET_RUNNING_IN_CONTAINER=true \
     UseHttpsRedirection=false
-# HTTPS fica no proxy (Caddy) em produção.
+# HTTPS fica no proxy (Traefik do Dokploy) em produção.
 COPY --from=build /app/publish .
 # Usuário não-root (já existe na imagem oficial do .NET 8+).
 USER $APP_UID

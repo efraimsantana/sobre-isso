@@ -1,4 +1,4 @@
-# CI/CD do CN Endurance: build + testes → imagem no GHCR → deploy opcional na VPS por SSH. Ver docs/DEPLOY.md.
+# CI/CD do CN Endurance: build + testes → imagem no GHCR → deploy opcional no Dokploy (API). Ver docs/DEPLOY.md.
 name: ci
 
 on:
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
-        description: "Fazer deploy na VPS depois do build?"
+        description: "Fazer deploy no Dokploy depois do build? (só master: o Dokploy usa a tag latest)"
         type: boolean
         default: false
 
@@ -85,28 +85,21 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # Deploy manual: Actions → ci → "Run workflow" com deploy=true. O environment "production" pode exigir aprovação.
+  # Deploy manual: Actions → ci → "Run workflow" no master com deploy=true. O environment "production" pode exigir
+  # aprovação. O Dokploy baixa de novo a imagem configurada na app (ghcr.io/<owner>/cnendurance-web:latest) e reinicia.
   deploy:
     needs: image
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment: production
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - name: Deploy via SSH
+      - name: Deploy no Dokploy
         env:
-          SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
-          SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
-          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-          TAG: ${{ needs.image.outputs.tag }}
+          DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          DOKPLOY_APPLICATION_ID: ${{ secrets.DOKPLOY_APPLICATION_ID }}
         run: |
-          mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" "set -e; cd '$DEPLOY_PATH' && git pull --ff-only && \
-            sed -i 's/^APP_TAG=.*/APP_TAG=$TAG/' .env.prod && \
-            docker compose -f docker-compose.prod.yml --env-file .env.prod pull app && \
-            docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --remove-orphans && \
-            docker image prune -f"
+          curl --fail-with-body -sS -X POST "${DOKPLOY_URL%/}/api/application.deploy" \
+            -H "Content-Type: application/json" -H "x-api-key: $DOKPLOY_API_KEY" \
+            -d "{\"applicationId\": \"$DOKPLOY_APPLICATION_ID\"}"

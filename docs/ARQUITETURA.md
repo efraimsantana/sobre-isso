@@ -116,5 +116,5 @@ servidor); `returnUrl` validado com `Url.IsLocalUrl`. Corrigidos: endpoint de We
 - "Aplicar alterações do modelo aos treinos futuros não customizados" (§4.7 a, opcional) — não implementado.
 - HEIC: o servidor não decodifica HEIC cru (o navegador converte para JPEG antes do envio).
 - Sentry (opcional); hoje há OpenTelemetry via OTLP e logs Serilog.
-- Rate limiting por IP depende do `X-Forwarded-For` repassado pelo Caddy; a app não deve ficar exposta sem o proxy.
-- Teste de restauração do backup: roteiro em `docs/DEPLOY.md` §5 (executar mensalmente).
+- Rate limiting por IP depende do `X-Forwarded-For` repassado pelo proxy (Traefik do Dokploy); a app não deve ficar exposta sem ele.
+- Teste de restauração do backup: roteiro em `docs/DEPLOY.md` §4 (executar mensalmente).

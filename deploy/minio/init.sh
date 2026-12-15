@@ -1,15 +1,22 @@
 #!/bin/sh
 # Inicializa o MinIO de produção (idempotente): bucket privado + usuário da app com política só do bucket.
-# Roda no container pgsty/mc (sem sed/jq: a política é gerada aqui mesmo).
+# Precisa só do cliente `mc`. Exemplos (ver docs/DEPLOY.md):
+#   - no terminal do serviço MinIO no Dokploy: MINIO_URL=http://localhost:9000 sh init.sh
+#   - de qualquer máquina com Docker:
+#       docker run --rm -v "$PWD/deploy/minio:/deploy:ro" -e MINIO_URL=https://s3.exemplo.com.br -e MINIO_ROOT_USER \
+#         -e MINIO_ROOT_PASSWORD -e MINIO_BUCKET -e MINIO_APP_ACCESS_KEY -e MINIO_APP_SECRET_KEY \
+#         --entrypoint sh minio/mc /deploy/init.sh
 set -eu
-: "${MINIO_ROOT_USER:?}" "${MINIO_ROOT_PASSWORD:?}" "${MINIO_BUCKET:?}" "${MINIO_APP_ACCESS_KEY:?}" "${MINIO_APP_SECRET_KEY:?}"
+: "${MINIO_URL:?}" "${MINIO_ROOT_USER:?}" "${MINIO_ROOT_PASSWORD:?}" "${MINIO_APP_ACCESS_KEY:?}" "${MINIO_APP_SECRET_KEY:?}"
+MINIO_BUCKET="${MINIO_BUCKET:-workout-photos}"
 
-mc alias set local http://minio:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null
-mc mb --ignore-existing "local/$MINIO_BUCKET"
-mc anonymous set none "local/$MINIO_BUCKET"
+mc alias set cn "$MINIO_URL" "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null
+mc mb --ignore-existing "cn/$MINIO_BUCKET"
+mc anonymous set none "cn/$MINIO_BUCKET"
 
 # Política mínima: listar o bucket (health check) e ler/gravar/apagar objetos dele. Nada de admin nem outros buckets.
-cat > /tmp/cnendurance-app.json <<JSON
+POLICY="$(mktemp)"
+cat > "$POLICY" <<JSON
 {
   "Version": "2012-10-17",
   "Statement": [
@@ -18,7 +25,8 @@ cat > /tmp/cnendurance-app.json <<JSON
   ]
 }
 JSON
-mc admin policy create local cnendurance-app /tmp/cnendurance-app.json
-mc admin user add local "$MINIO_APP_ACCESS_KEY" "$MINIO_APP_SECRET_KEY"
-mc admin policy attach local cnendurance-app --user "$MINIO_APP_ACCESS_KEY" 2>/dev/null || true # já anexada
+mc admin policy create cn cnendurance-app "$POLICY"
+rm -f "$POLICY"
+mc admin user add cn "$MINIO_APP_ACCESS_KEY" "$MINIO_APP_SECRET_KEY"
+mc admin policy attach cn cnendurance-app --user "$MINIO_APP_ACCESS_KEY" 2>/dev/null || true # já anexada
 echo "MinIO pronto: bucket $MINIO_BUCKET privado, usuário da app com política cnendurance-app."

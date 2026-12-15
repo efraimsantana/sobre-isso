@@ -9,7 +9,7 @@ Documentos de referência (leia o relevante antes de mexer):
 - `PLANO.md` — plano do produto; o código cita seções dele (ex.: "§4.7", "§5", "Fase 4").
 - `Features/<X>/README.md` — regras de negócio, páginas e pontos de integração de cada feature.
 - `PRODUCT.md` e `DESIGN.md` — produto e sistema visual ("A Planilha de Pista"); tokens também em `.impeccable/design.json`.
-- `docs/DEPLOY.md` — produção (Caddy, `docker-compose.prod.yml`, backup/restore), CI em `.github/workflows/ci.yml`.
+- `docs/DEPLOY.md` — produção no Dokploy (serviços separados: app, Postgres, MinIO; variáveis em `.env.prod.example`), backups, CI em `.github/workflows/ci.yml`.
 
 ## Comandos
 
