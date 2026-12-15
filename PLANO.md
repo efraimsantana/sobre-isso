@@ -53,7 +53,7 @@ Aplicação web instalável no celular (Android e iOS) **sem passar pelas lojas*
 SobreIsso.sln
 docker-compose.yml           # dev: postgres + minio + mailpit (app roda via dotnet watch)
 docker-compose.prod.yml      # produção: app + postgres + minio + caddy (HTTPS)
-.env.example                 # senhas e chaves (o .env real fica fora do git)
+.env.example                 # toda a configuração por ambiente (o .env real fica fora do git) — ver 3.2
 design/brand/                # logo e ícones-fonte (SVG) — ver seção 11
 src/
   SobreIsso.Web/
@@ -147,20 +147,39 @@ dotnet watch --project src/SobreIsso.Web
 
 ### 3.2 Configuração da aplicação
 
-```jsonc
-// appsettings.Development.json (segredos via user-secrets ou .env, nunca no git)
-{
-  "ConnectionStrings": { "Default": "Host=localhost;Port=5432;Database=sobreisso;Username=sobreisso;Password=dev_password" },
-  "Storage": {
-    "ServiceUrl": "http://localhost:9000",
-    "Bucket": "workout-photos",
-    "AccessKey": "...", "SecretKey": "...",
-    "ForcePathStyle": true,                 // obrigatório para MinIO
-    "PresignedUrlMinutes": 15
-  }
-}
+Toda configuração que muda por ambiente (conexões, URLs, senhas e chaves) vem de **variáveis de ambiente definidas num arquivo `.env`** na raiz do repositório. **Não há `appsettings.Development.json` / `appsettings.Production.json`**: o `appsettings.json` guarda só padrões sem segredo (logging, `AllowedHosts`).
+
+```dotenv
+# .env.example — copiar para .env e ajustar (o .env real fica fora do git)
+
+# Docker Compose (postgres / minio)
+POSTGRES_PASSWORD=dev_password
+MINIO_ROOT_USER=minioadmin
+MINIO_ROOT_PASSWORD=minioadmin
+
+# Aplicação — "__" separa as seções da configuração do .NET
+ASPNETCORE_ENVIRONMENT=Development
+ConnectionStrings__Default=Host=localhost;Port=5432;Database=sobreisso;Username=sobreisso;Password=${POSTGRES_PASSWORD}
+Storage__ServiceUrl=http://localhost:9000
+Storage__Bucket=workout-photos
+Storage__AccessKey=${MINIO_ROOT_USER}        # produção: usuário próprio do app, não o root
+Storage__SecretKey=${MINIO_ROOT_PASSWORD}
+Storage__ForcePathStyle=true                 # obrigatório para MinIO
+Storage__PresignedUrlMinutes=15
 ```
 
+Como o `.env` é carregado:
+
+- **Docker Compose** lê o `.env` da raiz automaticamente para interpolar `${...}` no `docker-compose*.yml`; em produção o serviço `app` recebe as variáveis com `env_file: .env` (trocando `localhost` pelos nomes dos serviços: `Host=postgres`, `http://minio:9000`).
+- **App rodando no host (`dotnet watch`)**: o pacote **`DotNetEnv`** carrega o `.env` no início do `Program.cs`, antes do builder, e o provider padrão de variáveis de ambiente do .NET faz o resto. Variáveis já definidas no processo têm prioridade sobre o arquivo:
+
+```csharp
+DotNetEnv.Env.TraversePath().NoClobber().Load();   // procura o .env subindo as pastas; não sobrescreve o que já existe
+var builder = WebApplication.CreateBuilder(args);
+```
+
+- As seções são lidas com *Options* tipadas e validadas no start (`AddOptions<StorageOptions>().BindConfiguration("Storage").ValidateDataAnnotations().ValidateOnStart()`): uma variável faltando derruba a aplicação logo na subida, sem erro escondido em tempo de execução.
+- `.env` no `.gitignore` e no `.dockerignore`; só o `.env.example` (sem segredos reais) vai para o git.
 - Fotos nunca ficam públicas: o app gera **URL pré-assinada** de curta duração **depois** de checar a permissão do usuário.
 - Em produção usar um usuário MinIO próprio do app (política só de leitura/escrita no bucket), não o root.
 
@@ -398,6 +417,7 @@ Ao encerrar um vínculo, o treinador **perde todo o acesso** aos dados do atleta
 ### Fase 0 — Fundação e Docker (≈1 semana)
 - [ ] Solution, projeto Razor Pages .NET 10, projeto de testes
 - [ ] `docker-compose.yml` (PostgreSQL 17, MinIO + criação do bucket, Mailpit) e `.env.example`
+- [ ] Configuração via `.env` (`DotNetEnv` no `Program.cs`, `env_file` no compose de produção) e *Options* validadas no start — sem `appsettings.{Ambiente}.json`
 - [ ] EF Core + Npgsql, convenção *snake_case* (`EFCore.NamingConventions`), primeira migration
 - [ ] `IFileStorage` com implementação S3/MinIO (`AWSSDK.S3`, path-style) + URL pré-assinada
 - [ ] Identity com cookies, roles Athlete/Coach, confirmação de e-mail via Mailpit
