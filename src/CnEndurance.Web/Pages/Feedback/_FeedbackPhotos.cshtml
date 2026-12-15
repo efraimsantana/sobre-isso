@@ -1,0 +1,22 @@
+@model IReadOnlyList<CnEndurance.Web.Features.Feedback.PhotoView>
+@* Grade de fotos. URLs já pré-assinadas pelo PhotoService (após checar CanViewWorkoutDetailsAsync). *@
+@if (Model.Count > 0)
+{
+    <div class="cn-fb-photos">
+        @foreach (var f in Model)
+        {
+            <figure class="cn-fb-photo m-0">
+                <a href="@f.Url" target="_blank" rel="noopener" aria-label="Abrir foto em tamanho real">
+                    <img src="@f.MiniaturaUrl" alt="Foto do treino" loading="lazy" width="@f.Largura" height="@f.Altura" />
+                </a>
+                @if (f.PodeExcluir)
+                {
+                    <form method="post" asp-page-handler="ExcluirFoto" asp-route-fotoId="@f.Id" class="cn-fb-photo-del"
+                          onsubmit="return confirm('Excluir esta foto?');">
+                        <button type="submit" class="btn btn-sm btn-dark" aria-label="Excluir foto"><i class="bi bi-trash"></i></button>
+                    </form>
+                }
+            </figure>
+        }
+    </div>
+}
