@@ -9,7 +9,6 @@ PWA de prescrição de treinos de endurance (MVP: corrida). .NET 10 · Razor Pag
 | Pasta | Conteúdo |
 |---|---|
 | `BackEnd/` | solução .NET (`CnEndurance.sln`): `src/CnEndurance.Web` (back e front juntos: Razor Pages + htmx) e `tests/` |
-| `deploy/` | script de inicialização do MinIO de produção |
 | `design/`, `docs/` | marca/ícones e documentação |
 | `scripts/` | utilitários locais (ex.: expor via Tailscale) |
 | `docker-compose.yml` | serviços de dev (Postgres, MinIO, Mailpit) e a app opcional (`--profile app`) |

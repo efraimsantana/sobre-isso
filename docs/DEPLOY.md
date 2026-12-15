@@ -15,7 +15,6 @@ internet ──443──► Traefik ──► app (imagem GHCR, porta 8080, não
 |---|---|
 | `.env.prod.example` | variáveis da app (cole em Dokploy → app → Environment) |
 | `BackEnd/src/CnEndurance.Web/Dockerfile` | imagem da app (contexto `BackEnd/`, publicada no GHCR pelo CI) |
-| `deploy/minio/init.sh` | bucket privado + usuário da app com política **só do bucket** (idempotente, só precisa de `mc`) |
 | `.github/workflows/ci.yml` | build + testes → imagem no GHCR |
 
 ## 1. Serviços no Dokploy (uma vez)
@@ -29,8 +28,14 @@ Crie um projeto (ex.: `cnendurance`) e, dentro dele:
 2. **MinIO** (Template MinIO, ou Application com imagem de tag fixa, ex. `pgsty/minio`, e volume em `/data`):
    defina `MINIO_ROOT_USER`/`MINIO_ROOT_PASSWORD`. Domínio público para a API S3 (porta 9000), ex.
    `arquivos.cnendurance.com.br` → é o `Storage__PublicUrl`. Console web: deixe sem domínio ou desligue
-   (`MINIO_BROWSER=off`). Depois rode `deploy/minio/init.sh` (veja o cabeçalho do script) para criar o bucket e o
-   usuário da app — a app **nunca** usa o root.
+   (`MINIO_BROWSER=off`). Depois, no terminal do serviço MinIO, crie o bucket privado e um usuário só para a app
+   (a app **nunca** usa o root):
+   ```sh
+   mc alias set cn http://localhost:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD"
+   mc mb --ignore-existing cn/workout-photos && mc anonymous set none cn/workout-photos
+   mc admin user add cn cnendurance-app <segredo-da-app>
+   mc admin policy attach cn readwrite --user cnendurance-app   # ou uma política restrita ao bucket
+   ```
 3. **App** (Create Service → Application → Provider **Docker**): imagem `ghcr.io/<owner>/cnendurance-web:latest`
    (imagem privada: cadastre o GHCR em Settings → Registry com um PAT `read:packages`).
    - **Environment**: copie `.env.prod.example` e preencha (hosts = App Names do Postgres e do MinIO).
