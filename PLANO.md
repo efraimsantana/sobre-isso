@@ -197,7 +197,6 @@ var builder = WebApplication.CreateBuilder(args);
 - **app**: imagem construída pelo `Dockerfile` multi-stage (`sdk:10.0` → `aspnet:10.0`), usuário não-root, migrations aplicadas no start ou em job separado.
 - **postgres** e **minio** como serviços próprios com volumes persistentes, **sem portas expostas** para a internet (só rede interna do Dokploy; o MinIO publica só a API S3 no domínio das fotos).
 - **Traefik** do Dokploy como proxy reverso com **HTTPS automático** (Let's Encrypt) — obrigatório para PWA. Subdomínio separado para o MinIO, que serve as URLs pré-assinadas.
-- **Backups**: backup diário do Postgres pelo Dokploy + `mc mirror` do bucket para um destino externo (outro bucket/provedor), retenção de 7–30 dias. Testar restauração.
 - Deploy: GitHub Actions → build da imagem → push para registry → deploy pela API do Dokploy.
 
 > ⚠️ **Atenção ao MinIO:** a edição comunitária mudou de modelo de distribuição em 2025 (menos recursos no console e imagens oficiais sem atualização regular). Recomendações: **fixar a tag da imagem**, acompanhar atualizações de segurança, e — como o código fala apenas S3 via `IFileStorage` — manter a porta aberta para trocar por **Cloudflare R2, AWS S3, Garage ou SeaweedFS** só mudando configuração.
@@ -491,7 +490,6 @@ Ao encerrar um vínculo, o treinador **perde todo o acesso** aos dados do atleta
 - [x] Exportar dados (JSON + ZIP de fotos) e excluir conta (inclui apagar objetos no MinIO)
 - [x] Política de privacidade e termos; registro de consentimento
 - [x] Produção no Dokploy (HTTPS pelo Traefik), usuário MinIO restrito, portas internas fechadas
-- [x] Backups automáticos (Postgres pelo Dokploy + `mc mirror` das fotos) e teste de restauração (roteiro em docs/DEPLOY.md §4; executar mensalmente)
 - [x] CI/CD (GitHub Actions → registry → Dokploy), rate limiting, monitoramento (OpenTelemetry; Sentry fora do MVP)
 
 **Estimativa do MVP (fases 0–6): 11–13 semanas** para uma pessoa em tempo parcial-alto.

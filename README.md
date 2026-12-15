@@ -4,13 +4,22 @@ PWA de prescrição de treinos de endurance (MVP: corrida). .NET 10 · Razor Pag
 
 - Plano do produto: [PLANO.md](PLANO.md)
 - Arquitetura e convenções para desenvolver: [docs/ARQUITETURA.md](docs/ARQUITETURA.md)
+- Produção: **https://www.cnendurance.com.br** — deploy em [docs/DEPLOY.md](docs/DEPLOY.md)
+
+| Pasta | Conteúdo |
+|---|---|
+| `BackEnd/` | solução .NET (`CnEndurance.sln`): `src/CnEndurance.Web` (back e front juntos: Razor Pages + htmx) e `tests/` |
+| `deploy/` | script de inicialização do MinIO de produção |
+| `design/`, `docs/` | marca/ícones e documentação |
+| `scripts/` | utilitários locais (ex.: expor via Tailscale) |
+| `docker-compose.yml` | serviços de dev (Postgres, MinIO, Mailpit) e a app opcional (`--profile app`) |
 
 ```bash
 cp .env.example .env
 docker compose up -d
-dotnet ef database update --project src/CnEndurance.Web
-dotnet watch --project src/CnEndurance.Web
-dotnet test
+dotnet ef database update --project BackEnd/src/CnEndurance.Web
+dotnet watch --project BackEnd/src/CnEndurance.Web
+dotnet test BackEnd/CnEndurance.sln
 ```
 
 ## Usuários de teste (desenvolvimento)

@@ -146,7 +146,8 @@ try
     app.UseAuthorization();
     app.UseRateLimiter();
 
-    app.MapHealthChecks("/health", new() { ResponseWriter = HealthResponse.WriteAsync }).AllowAnonymous();
+    // Resposta mínima ("Healthy"/"Unhealthy", 200/503): sem expor componentes nem detalhes da aplicação.
+    app.MapHealthChecks("/health").AllowAnonymous();
     app.MapStaticAssets();
     app.MapRazorPages().WithStaticAssets();
 

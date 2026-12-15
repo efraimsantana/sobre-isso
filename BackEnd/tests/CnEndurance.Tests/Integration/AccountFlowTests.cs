@@ -117,8 +117,6 @@ public class AccountFlowTests(AppFixture app)
         var resp = await app.CreateBrowser().GetAsync("/health");
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         var body = await resp.Content.ReadAsStringAsync();
-        Assert.Contains("\"status\":\"Healthy\"", body);
-        Assert.Contains("\"postgres\":\"Healthy\"", body);
-        Assert.Contains("\"storage\":\"Healthy\"", body);
+        Assert.Equal("Healthy", body);
     }
 }

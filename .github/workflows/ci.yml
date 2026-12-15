@@ -1,4 +1,4 @@
-# CI/CD do CN Endurance: build + testes → imagem no GHCR → deploy opcional no Dokploy (API). Ver docs/DEPLOY.md.
+# CI do CN Endurance: build + testes → imagem no GHCR. O deploy é feito no painel do Dokploy (ver docs/DEPLOY.md).
 name: ci
 
 on:
@@ -7,11 +7,6 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
-    inputs:
-      deploy:
-        description: "Fazer deploy no Dokploy depois do build? (só master: o Dokploy usa a tag latest)"
-        type: boolean
-        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -25,6 +20,9 @@ jobs:
   build-test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: BackEnd
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -42,7 +40,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: TestResults/
+          path: BackEnd/TestResults/
 
   image:
     needs: build-test
@@ -77,29 +75,10 @@ jobs:
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }}
       - uses: docker/build-push-action@v6
         with:
-          context: .
-          file: src/CnEndurance.Web/Dockerfile
+          context: BackEnd
+          file: BackEnd/src/CnEndurance.Web/Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-  # Deploy manual: Actions → ci → "Run workflow" no master com deploy=true. O environment "production" pode exigir
-  # aprovação. O Dokploy baixa de novo a imagem configurada na app (ghcr.io/<owner>/cnendurance-web:latest) e reinicia.
-  deploy:
-    needs: image
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
-    environment: production
-    timeout-minutes: 10
-    steps:
-      - name: Deploy no Dokploy
-        env:
-          DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
-          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
-          DOKPLOY_APPLICATION_ID: ${{ secrets.DOKPLOY_APPLICATION_ID }}
-        run: |
-          curl --fail-with-body -sS -X POST "${DOKPLOY_URL%/}/api/application.deploy" \
-            -H "Content-Type: application/json" -H "x-api-key: $DOKPLOY_API_KEY" \
-            -d "{\"applicationId\": \"$DOKPLOY_APPLICATION_ID\"}"

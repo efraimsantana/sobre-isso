@@ -34,7 +34,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $Raiz      = Split-Path -Parent $PSScriptRoot
-$Projeto   = Join-Path $Raiz 'src/CnEndurance.Web'
+$Projeto   = Join-Path $Raiz 'BackEnd/src/CnEndurance.Web'
 $EnvFile   = Join-Path $Raiz '.env'
 $LogDir    = Join-Path $Raiz 'logs'
 $PidFile   = Join-Path $LogDir 'app-tailscale.pid'

@@ -8,7 +8,4 @@
 .git/
 .env
 tests/
-design/
-docs/
 *.md
-docker-compose*.yml

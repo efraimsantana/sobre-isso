@@ -1,5 +1,5 @@
-# Imagem da aplicação (multi-stage). Build a partir da raiz do repositório:
-#   docker build -f src/CnEndurance.Web/Dockerfile -t cnendurance-web .
+# Imagem da aplicação (multi-stage). Build com BackEnd/ como contexto:
+#   docker build -f src/CnEndurance.Web/Dockerfile -t cnendurance-web .   (a partir de BackEnd/)
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY src/CnEndurance.Web/CnEndurance.Web.csproj src/CnEndurance.Web/

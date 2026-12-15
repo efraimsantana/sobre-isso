@@ -9,30 +9,30 @@ Documentos de referência (leia o relevante antes de mexer):
 - `PLANO.md` — plano do produto; o código cita seções dele (ex.: "§4.7", "§5", "Fase 4").
 - `Features/<X>/README.md` — regras de negócio, páginas e pontos de integração de cada feature.
 - `PRODUCT.md` e `DESIGN.md` — produto e sistema visual ("A Planilha de Pista"); tokens também em `.impeccable/design.json`.
-- `docs/DEPLOY.md` — produção no Dokploy (serviços separados: app, Postgres, MinIO; variáveis em `.env.prod.example`), backups, CI em `.github/workflows/ci.yml`.
+- `docs/DEPLOY.md` — produção no Dokploy em **https://www.cnendurance.com.br** (serviços separados: app, Postgres, MinIO; variáveis em `.env.prod.example`); CI (build + testes + imagem no GHCR) em `.github/workflows/ci.yml`.
 
 ## Comandos
 
 ```bash
 cp .env.example .env
 docker compose up -d                                    # postgres, minio (+ bucket workout-photos), mailpit
-dotnet ef database update --project src/CnEndurance.Web
-dotnet watch --project src/CnEndurance.Web              # https://localhost:5001 · /health
-dotnet build CnEndurance.sln
-dotnet test                                             # unitários + integração (exige Docker: Testcontainers)
-dotnet test tests/CnEndurance.Tests --filter "FullyQualifiedName~LoadCalculatorTests"   # uma classe
-dotnet test tests/CnEndurance.Tests --filter "FullyQualifiedName~Unit"                  # só unitários (sem Docker)
-dotnet ef migrations add <Feature>_<Descricao> --project src/CnEndurance.Web -o Data/Migrations
+dotnet ef database update --project BackEnd/src/CnEndurance.Web
+dotnet watch --project BackEnd/src/CnEndurance.Web              # https://localhost:5001 · /health
+dotnet build BackEnd/CnEndurance.sln
+dotnet test BackEnd/CnEndurance.sln                     # unitários + integração (exige Docker: Testcontainers)
+dotnet test BackEnd/tests/CnEndurance.Tests --filter "FullyQualifiedName~LoadCalculatorTests"   # uma classe
+dotnet test BackEnd/tests/CnEndurance.Tests --filter "FullyQualifiedName~Unit"                  # só unitários (sem Docker)
+dotnet ef migrations add <Feature>_<Descricao> --project BackEnd/src/CnEndurance.Web -o Data/Migrations
 ```
 
-- E2E (Playwright, `tests/CnEndurance.E2E`) fica pulado por padrão (`[E2EFact]`); roda com `CN_E2E=1` — ver o README do projeto para instalar o Chromium.
+- E2E (Playwright, `BackEnd/tests/CnEndurance.E2E`) fica pulado por padrão (`[E2EFact]`); roda com `CN_E2E=1` — ver o README do projeto para instalar o Chromium.
 - Mailpit (e-mails de dev): http://localhost:8025 · console MinIO: http://localhost:9001.
 - Em `Development`, `DevSeeder` cria `treinador@teste.local` / `atleta@teste.local` (senha `Teste@12345`), já vinculados. Desliga com `DevSeed__Enabled=false`.
 - Não há linter/formatter configurado além do build.
 
 ## Arquitetura
 
-Um único projeto web (`src/CnEndurance.Web`), organizado por feature:
+Um único projeto web (`BackEnd/src/CnEndurance.Web`, back e front juntos: Razor Pages + htmx), organizado por feature:
 
 - `Domain/` — entidades, enums, tipos jsonb. `Units/UnitFormatter` concentra **toda** formatação/leitura de distância, pace, duração e velocidade; `Zones/ZoneResolver` traduz zona ("Z4") em faixa de pace/FC do atleta.
 - `Data/` — `AppDbContext`, uma configuração por entidade em `Configurations/`, migrations. snake_case (EFCore.NamingConventions), enums como texto, jsonb via `HasJsonb()` com `DomainJson.Options`.

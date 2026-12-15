@@ -63,9 +63,9 @@ além de chamar `NotifyAsync`.
    ```
 2. Configurar (user-secrets em dev, variáveis de ambiente em produção):
    ```bash
-   dotnet user-secrets set Notifications:Vapid:PublicKey  "<pública>"  --project src/CnEndurance.Web
-   dotnet user-secrets set Notifications:Vapid:PrivateKey "<privada>"  --project src/CnEndurance.Web
-   dotnet user-secrets set Notifications:Vapid:Subject    "mailto:voce@dominio" --project src/CnEndurance.Web
+   dotnet user-secrets set Notifications:Vapid:PublicKey  "<pública>"  --project BackEnd/src/CnEndurance.Web
+   dotnet user-secrets set Notifications:Vapid:PrivateKey "<privada>"  --project BackEnd/src/CnEndurance.Web
+   dotnet user-secrets set Notifications:Vapid:Subject    "mailto:voce@dominio" --project BackEnd/src/CnEndurance.Web
    # produção: Notifications__Vapid__PublicKey / __PrivateKey / __Subject
    ```
    Trocar as chaves invalida as inscrições existentes (os aparelhos precisam ativar de novo).

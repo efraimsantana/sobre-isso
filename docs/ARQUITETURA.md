@@ -7,8 +7,8 @@ Plano completo: [`PLANO.md`](../PLANO.md). Este documento diz **onde fica cada c
 ```bash
 cp .env.example .env                       # ajuste portas se precisar (ex.: MAILPIT_SMTP_PORT)
 docker compose up -d                       # postgres 17, minio (+ bucket privado workout-photos), mailpit
-dotnet ef database update --project src/CnEndurance.Web
-dotnet watch --project src/CnEndurance.Web # https://localhost:5001 (perfil "http": http://localhost:5000)
+dotnet ef database update --project BackEnd/src/CnEndurance.Web
+dotnet watch --project BackEnd/src/CnEndurance.Web # https://localhost:5001 (perfil "http": http://localhost:5000)
 dotnet test                                # unitários + integração (Testcontainers: precisa do Docker)
 ```
 
@@ -20,14 +20,14 @@ dotnet test                                # unitários + integração (Testcont
 | App em container (opcional) | `docker compose --profile app up -d --build` → http://localhost:8088 |
 
 Se a porta SMTP 1025 já estiver ocupada na sua máquina: `MAILPIT_SMTP_PORT=1026` no `.env` **e**
-`dotnet user-secrets set Email:Smtp:Port 1026 --project src/CnEndurance.Web`.
+`dotnet user-secrets set Email:Smtp:Port 1026 --project BackEnd/src/CnEndurance.Web`.
 
 > Imagens Docker com tag fixa. `minio/minio`/`minio/mc` saíram do Docker Hub; usamos o fork `pgsty/minio` e `pgsty/mc` (mesma API S3).
 
 ## Estrutura
 
 ```
-src/CnEndurance.Web/
+BackEnd/src/CnEndurance.Web/
   Domain/            entidades (§4), enums, tipos jsonb (Json.cs), TiposTreino, CodigoConvite
     Units/           UnitFormatter — TODA formatação/leitura de distância, pace, duração, velocidade
     Zones/           ZoneResolver — "Z4" → "Z4 · 4:35–4:50/km · 162–171 bpm"
@@ -42,7 +42,7 @@ src/CnEndurance.Web/
   Pages/             Razor Pages (raiz). Páginas de uma feature em Pages/<X>/
     Shared/          _Layout, _BottomNav, _ModeSwitcher, _EmConstrucao, _StatusMessage
   wwwroot/           css/site.css (tokens --cn-*), css/fonts.css, fonts/, icons/, img/, lib/ (bootstrap, bootstrap-icons, htmx, jquery-validation), manifest.webmanifest, sw.js
-tests/CnEndurance.Tests/
+BackEnd/tests/CnEndurance.Tests/
   Unit/              testes puros
   Integration/       testes com AppFixture (WebApplicationFactory + Postgres + MinIO reais)
   Infrastructure/    AppFixture, FakeEmailSender, TestData (criar usuário, vincular, login com antiforgery)
@@ -80,7 +80,7 @@ tests/CnEndurance.Tests/
 - Nomes em **snake_case** (EFCore.NamingConventions); enums gravados como **texto**; jsonb via `HasJsonb()` (`Data/JsonbConversion.cs`) com `DomainJson.Options` (camelCase).
 - A migration `Initial` já cria **todas** as entidades da §4 — a maioria das features não precisa de migration.
 - Precisa alterar o modelo? Edite a entidade + sua configuração e gere a migration com **prefixo da feature**:
-  `dotnet ef migrations add Coaching_AddMotivoRecusa --project src/CnEndurance.Web -o Data/Migrations`
+  `dotnet ef migrations add Coaching_AddMotivoRecusa --project BackEnd/src/CnEndurance.Web -o Data/Migrations`
   Se duas branches gerarem migrations, quem mergear depois regenera a sua sobre a mais recente (`migrations remove` + `add`) para o snapshot ficar consistente.
 - Papéis `Athlete`/`Coach` são semeados pela migration (`ApplicationRoleConfiguration`).
 - `Database:MigrateOnStartup=true` aplica migrations ao subir (usado nos testes e no container).
@@ -101,7 +101,7 @@ Pequenos e frequentes, mensagem em pt-BR no formato `feat(<feature>): ...`, `fix
 **Estado (fechamento do MVP, dez/2026):** Fases 0–6 do roadmap (PLANO.md §8) implementadas na branch `mvp`.
 `dotnet test` cobre unitários + integração (Testcontainers) com testes de acesso indevido por feature (§9). O fluxo
 completo no navegador (convite → vínculo → prescrição por zona → execução com foto → avaliação, viewport de celular)
-está em `tests/CnEndurance.E2E` (Playwright; roda só com `CN_E2E=1` — ver o README do projeto).
+está em `BackEnd/tests/CnEndurance.E2E` (Playwright; roda só com `CN_E2E=1` — ver o README do projeto).
 
 Revisão de segurança do fechamento (todo o `src/`): autorização por recurso com 404 em páginas, handlers htmx e
 JSON; URLs pré-assinadas só depois de `CanViewWorkoutDetailsAsync`; exportação só do próprio usuário; exclusão apaga
@@ -117,4 +117,3 @@ servidor); `returnUrl` validado com `Url.IsLocalUrl`. Corrigidos: endpoint de We
 - HEIC: o servidor não decodifica HEIC cru (o navegador converte para JPEG antes do envio).
 - Sentry (opcional); hoje há OpenTelemetry via OTLP e logs Serilog.
 - Rate limiting por IP depende do `X-Forwarded-For` repassado pelo proxy (Traefik do Dokploy); a app não deve ficar exposta sem ele.
-- Teste de restauração do backup: roteiro em `docs/DEPLOY.md` §4 (executar mensalmente).

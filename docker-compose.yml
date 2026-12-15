@@ -1,7 +1,7 @@
 # Ambiente de desenvolvimento: só os serviços. A aplicação roda no host com `dotnet watch`.
 #   docker compose up -d
-#   dotnet ef database update --project src/CnEndurance.Web
-#   dotnet watch --project src/CnEndurance.Web
+#   dotnet ef database update --project BackEnd/src/CnEndurance.Web
+#   dotnet watch --project BackEnd/src/CnEndurance.Web
 #
 # Imagens com tag fixa. As imagens oficiais minio/minio e minio/mc saíram do Docker Hub (2025);
 # usamos o fork comunitário pgsty/minio + pgsty/mc (mesma API S3). Ver PLANO.md §3.3.
@@ -65,7 +65,7 @@ services:
   app:
     profiles: ["app"]
     build:
-      context: .
+      context: ./BackEnd
       dockerfile: src/CnEndurance.Web/Dockerfile
     depends_on:
       postgres: { condition: service_healthy }

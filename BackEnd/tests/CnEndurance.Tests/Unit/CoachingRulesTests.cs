@@ -81,7 +81,7 @@ public class CoachingRulesTests
     [Fact]
     public void QrCode_GeraSvg()
     {
-        var svg = ConviteService.QrSvg("https://app.cnendurance.com.br/convite/ABCD2345");
+        var svg = ConviteService.QrSvg("https://www.cnendurance.com.br/convite/ABCD2345");
         Assert.StartsWith("<svg", svg.TrimStart());
         Assert.Contains("viewBox", svg);
     }
