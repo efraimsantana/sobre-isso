@@ -157,6 +157,12 @@ public sealed class PrivacyService(
             .Where(r => r.CoachId == userId)
             .Select(r => new { r.ScheduledWorkoutId, r.Nota, r.ComentarioAvaliacao, r.CriadoEm }).ToListAsync(ct);
 
+        // Pedidos para ser treinador. Do admin que decidiu, nada (nem id nem nome).
+        var solicitacoesTreinador = await db.SolicitacoesTreinador.AsNoTracking().Where(x => x.UserId == userId)
+            .OrderBy(x => x.CriadoEm)
+            .Select(x => new { x.Id, x.Bio, x.Cref, x.Modalidades, x.Especialidades, x.Mensagem, x.Status, x.CriadoEm, x.DecididoEm, x.MotivoRecusa })
+            .ToListAsync(ct);
+
         var notificacoes = await db.Notifications.AsNoTracking().Where(n => n.UserId == userId)
             .OrderBy(n => n.CriadoEm)
             .Select(n => new { n.Tipo, n.Titulo, n.Mensagem, n.Url, n.CriadoEm, n.LidaEm }).ToListAsync(ct);
@@ -189,6 +195,7 @@ public sealed class PrivacyService(
             PerfilAtleta = athleteProfile,
             Zonas = zonas,
             PerfilTreinador = coachProfile,
+            SolicitacoesTreinador = solicitacoesTreinador,
             Vinculos = vinculos,
             Treinos = treinos,
             ProvasEObjetivos = provas,
@@ -261,6 +268,10 @@ public sealed class PrivacyService(
             await db.PlanAssignments.Where(x => x.AthleteId == userId).ExecuteDeleteAsync(ct);
             await db.AthleteProfiles.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
             await db.CoachProfiles.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
+            // Pedidos para ser treinador: os dele somem; nos que ele decidiu como admin, a decisão fica sem autor.
+            await db.SolicitacoesTreinador.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
+            await db.SolicitacoesTreinador.Where(x => x.DecididoPorId == userId)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.DecididoPorId, (Guid?)null), ct);
             await db.AthleteZones.Where(x => x.AtualizadoPorId == userId)
                 .ExecuteUpdateAsync(s => s.SetProperty(z => z.AtualizadoPorId, (Guid?)null), ct);
 
