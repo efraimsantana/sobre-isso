@@ -120,7 +120,7 @@ else
         {
             <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="/enviar/lote/@l.Lote.Id">
                 <span>
-                    <span class="fw-semibold">@(l.NomeModelo ?? "Treino")</span>
+                    <span class="fw-semibold">@l.Titulo</span>
                     <span class="small text-muted d-block">@l.Lote.CriadoEm.ToLocalTime().ToString("dd/MM HH:mm") · @l.Treinos treino(s)</span>
                 </span>
                 <i class="bi bi-chevron-right"></i>

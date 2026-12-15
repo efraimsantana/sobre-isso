@@ -59,6 +59,25 @@ public sealed record DesfazerResultado(int Removidos, int Mantidos);
 /// <param name="TemExecucao">O atleta já registrou a execução (detalhe em FeedbackRoutes.Detalhe, só para o treinador que prescreveu).</param>
 public sealed record TreinoListado(ScheduledWorkout Treino, bool Proprio, string NomeTreinador, string CorTreinador, bool TemExecucao = false);
 
-public sealed record LoteResumo(AssignmentBatch Lote, string? NomeModelo, int Treinos, int Planejados);
+public sealed record LoteResumo(AssignmentBatch Lote, string? NomeModelo, int Treinos, int Planejados)
+{
+    public string Titulo => LoteTitulo.De(Lote, NomeModelo);
+}
 
-public sealed record LoteDetalhe(AssignmentBatch Lote, string? NomeModelo, IReadOnlyList<(ScheduledWorkout Treino, string NomeAtleta)> Treinos);
+public sealed record LoteDetalhe(AssignmentBatch Lote, string? NomeModelo, IReadOnlyList<(ScheduledWorkout Treino, string NomeAtleta)> Treinos)
+{
+    /// <summary>"Cópia de semana 12/05–18/05" (semana de destino) para cópias; nome do modelo para envios.</summary>
+    public string Titulo => LoteTitulo.De(Lote, NomeModelo, Treinos.Count > 0 ? Treinos.Min(t => t.Treino.Data) : null);
+}
+
+/// <summary>Título de um lote conforme a origem (envio de modelo ou cópia de semana).</summary>
+public static class LoteTitulo
+{
+    public static string De(AssignmentBatch lote, string? nomeModelo, DateOnly? primeiraData = null)
+    {
+        if (lote.Origem != AssignmentBatchOrigem.CopiaSemana) return nomeModelo ?? "Envio";
+        if (primeiraData is not DateOnly d) return "Cópia de semana";
+        var inicio = Datas.InicioDaSemana(d);
+        return $"Cópia de semana {inicio:dd/MM}–{inicio.AddDays(6):dd/MM}";
+    }
+}

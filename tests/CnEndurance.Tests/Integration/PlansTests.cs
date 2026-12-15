@@ -231,5 +231,11 @@ public class PlansTests(AppFixture app)
             new() { ["Destino"] = semana.AddDays(7).ToString("yyyy-MM-dd") });
         Assert.Equal(HttpStatusCode.Redirect, copiar.StatusCode);
         Assert.StartsWith("/enviar/lote/", copiar.Headers.Location!.OriginalString);
+
+        // Página do lote identifica a cópia (e a semana de destino), não "Envio".
+        var destino = semana.AddDays(7);
+        var lote = System.Net.WebUtility.HtmlDecode(await (await client.GetAsync(copiar.Headers.Location!.OriginalString)).Content.ReadAsStringAsync());
+        Assert.Contains($"Cópia de semana {destino:dd/MM}–{destino.AddDays(6):dd/MM}", lote);
+        Assert.Contains("Desfazer cópia", lote);
     }
 }
