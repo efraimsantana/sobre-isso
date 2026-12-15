@@ -66,7 +66,7 @@ typography:
   label:
     fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
     fontSize: "0.8rem"
-    fontWeight: 400
+    fontWeight: 600
     lineHeight: 1.5
     letterSpacing: "0.06em"
   chip:
@@ -200,7 +200,8 @@ Ambas são servidas localmente em `wwwroot/fonts` (woff2, latin e latin-ext) par
 - **Métrica** (Saira itálico 700, 1,35rem, tabular): valores de execução (`.cn-fb-metric .val`), sob um rótulo em caixa-alta de 0,75rem.
 - **Title** (Inter 600, 1rem): nome de item em listas, rótulo de passo do treino, botões.
 - **Body** (Inter 400, 1rem, altura de linha 1,5): texto de interface e comentários.
-- **Label** (Inter 400, 0,8rem, caixa-alta, tracking 0,06em, texto suave): `.cn-section-title`, cabeçalhos de seção.
+- **Label** (Inter 600, 0,8rem, caixa-alta, tracking 0,06em, texto suave): `.cn-section-title`, cabeçalhos de seção, mesmo quando o elemento é um `h2` (não herda o Saira itálico dos títulos).
+- **Datas por extenso** ("Terça-feira, 15 de dezembro"): só a primeira letra em maiúscula, com `.cn-cap`; nunca `text-capitalize`, que gera "15 De Dezembro".
 
 ### Named Rules
 **The Número Tabular Rule.** Todo pace, tempo, distância ou contagem usa `font-variant-numeric: tabular-nums` (`.cn-num`, `.cn-pace`), para os valores alinharem em coluna.
@@ -231,7 +232,7 @@ O sistema é plano. Não há sombras de elevação; a profundidade vem de três 
 
 Cantos suaves e consistentes: 12px em cartões, botões, campos, fotos e QR code; 16px na navegação inferior flutuante do desktop; 8px em células da grade do plano e botões do calendário; 6px em eventos do calendário e itens do plano; pílula (999px) em chips de zona e tags.
 
-Destaque por **barra lateral de 4px** à esquerda: laranja CN no treino em destaque e nas repetições do editor de passos, âmbar ou vermelho nos alertas de carga, a cor do tipo nos itens do plano. Passos aninhados do treino usam uma linha de 2px laranja.
+Destaque por **barra lateral de 4px** à esquerda: laranja CN no treino em destaque e nas repetições do editor de passos, âmbar ou vermelho nos alertas de carga, a cor do tipo (`.cn-tipo-bar` com `style="--cn-tipo: …"`) em cartões de treino, itens do plano e cabeçalho do detalhe. Passos aninhados do treino usam uma linha de 2px laranja.
 
 O único ornamento é a **faixa diagonal** (`.cn-stripes`, listras a -60° em laranja), inspirada nos traços de velocidade do logo, para cabeçalhos e login, com moderação.
 
@@ -242,7 +243,9 @@ Largos, firmes, legíveis com o polegar.
 - **Primário** (`.btn-primary`): fundo laranja CN, texto preto, peso 600, cantos de 12px, altura mínima de 44px. Hover #FF6A1F, pressionado #E14C00; desabilitado mantém as cores com a opacidade do Bootstrap.
 - **Contorno** (`.btn-outline-primary`): borda laranja, texto laranja (claro: #C2410C); no hover enche de laranja com texto preto.
 - **Secundário** (`.btn-outline-secondary`): ações neutras (cancelar, filtros, trocar foto, marcar como lida, resolver alerta), texto do corpo e borda forte. **Perigo** (`.btn-outline-danger`): excluir, encerrar vínculo, em `--cn-danger-text` com borda de tinta.
-- **Escolha segmentada** (`.btn-check` + `.btn-outline-primary`: unidade, tema, origem): opções neutras; a marcada ganha tinta laranja, borda laranja e texto laranja. Assim a escolha não compete com o botão primário da tela.
+- **Escolha segmentada** (`.btn-check` + `.btn-outline-primary`: unidade, tema, origem; ou links num grupo `.cn-seg` com `.active`/`aria-current`: período da carga, filtro de grupo, modo Atleta/Treinador): opções neutras; a marcada ganha tinta laranja, borda laranja e texto laranja. Assim a escolha não compete com o botão primário da tela.
+- **Só ícone** (`.cn-btn-icone`): quadrado de 44px, sempre com `title` e texto para leitor de tela.
+- **Alinhamento:** todo `.btn` é `inline-flex` centralizado com 0,375rem entre ícone e texto, para o rótulo não grudar no topo da altura mínima de 44px.
 - **Foco:** anel laranja a 35%.
 
 ### Cards
@@ -263,13 +266,13 @@ Campos em superfície 2, borda de 1px, cantos de 12px, altura mínima de 44px. N
 A lista de passos (`_WorkoutStructure`) é o coração do app: cada passo tem rótulo em peso 600, duração alinhada à direita, e abaixo o alvo resolvido (chip de zona + pace/FC do atleta) em texto suave de 0,9rem. Repetições aninham com recuo e linha laranja de 2px. O editor equivalente (`.cn-step-edit`) usa caixas em superfície 2 com cantos de 12px, e as repetições ganham a barra laranja de 4px.
 
 ### Signature: calendário
-FullCalendar tematizado pelos tokens: fundo de superfície com cantos de 12px, título do mês em Saira itálico 800, hoje em laranja a 10%, botão ativo laranja com texto preto. Eventos com a cor do tipo, cantos de 6px, ícone de status (✓ ◐ ✕) e ponto da cor do treinador. Treinos de outro treinador aparecem esmaecidos e hachurados (somente leitura). No celular usa a lista semanal, sem coluna de horário e com o texto quebrando em vez de vazar.
+FullCalendar tematizado pelos tokens: fundo de superfície com cantos de 12px, título do mês em Saira itálico 800 (só a primeira letra em maiúscula: "Dezembro de 2026"), hoje em tinta laranja, botões de 44px e a vista ativa (Mês/Semana/Lista) como escolha segmentada, em tinta laranja. Provas e metas são repintadas pelos tokens do tema (`.cn-fc-prova-alvo`, `.cn-fc-meta`). Eventos com a cor do tipo, cantos de 6px, ícone de status (✓ ◐ ✕) e ponto da cor do treinador. Treinos de outro treinador aparecem esmaecidos e hachurados (somente leitura). No celular usa a lista semanal, sem coluna de horário e com o texto quebrando em vez de vazar.
 
 ### Outros recorrentes
 - **Métricas** (`.cn-fb-metrics`): grade automática de blocos com rótulo em caixa-alta e valor em Saira.
 - **Conversa** (`.cn-fb-chat`): balões de 12px em superfície 2; os próprios em laranja misturado a 18% com a superfície, alinhados à direita.
 - **Fotos** (`.cn-fb-photos`): grade quadrada de 96px mínimos, cantos de 12px.
-- **Gráfico de carga:** SVG com barras em laranja CN (a semana atual em laranja a 65%), planejado em contorno tracejado de texto suave.
+- **Gráfico de carga:** SVG com barras em laranja CN (a semana atual em laranja a 65%), planejado em contorno tracejado de texto suave. O viewBox tem largura fixa (408) em qualquer período, para o eixo ficar legível; no máximo ~7 datas no eixo e, sem dados no período, uma frase no lugar do máximo.
 - **Alerta de carga:** cartão com barra lateral de 4px em âmbar (atenção) ou vermelho (dor).
 - **Alertas** (`.alert-*`): fundo em tinta de status, borda da mesma cor, texto do corpo; o ícone inicial leva a cor do status.
 - **Notificações:** a não lida sobe para superfície 2 com borda forte, título em negrito e um ponto laranja de 8px (com "Não lida" para leitor de tela); a lida recua para o fundo e texto suave. O ícone só ganha cor quando o tipo tem sentido de status (alerta de carga em âmbar; treino registrado e vínculo aceito em verde).
