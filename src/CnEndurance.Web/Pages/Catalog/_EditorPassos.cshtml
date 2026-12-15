@@ -39,9 +39,9 @@
             var c = string.IsNullOrEmpty(caminhoPai) ? $"{i}" : $"{caminhoPai}.{i}";
             var numero = string.Join(".", c.Split('.').Select(x => int.Parse(x) + 1));
             <div class="cn-step-edit @(p.Tipo == TipoPasso.Repeticao ? "cn-step-repeat" : "")">
-                <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <span class="badge text-bg-secondary cn-num">@numero</span>
-                    <select class="form-select form-select-sm" id="@Id(n + ".Tipo")" name="@(n).Tipo" aria-label="Tipo do passo @numero"
+                    <select class="form-select form-select-sm cn-step-tipo" id="@Id(n + ".Tipo")" name="@(n).Tipo" aria-label="Tipo do passo @numero"
                             hx-post="@url" hx-trigger="change" hx-vals='{"acao":"atualizar"}'>
                         @foreach (var t in RotulosPasso.TiposEditor)
                         {
@@ -51,11 +51,11 @@
                         }
                     </select>
                     <div class="btn-group btn-group-sm ms-auto" role="group" aria-label="Ações do passo @numero">
-                        <button type="button" class="btn btn-outline-secondary" title="Subir" aria-label="Subir passo @numero" disabled="@(i == 0)"
+                        <button type="button" class="btn btn-outline-secondary cn-btn-icone" title="Subir" aria-label="Subir passo @numero" disabled="@(i == 0)"
                                 hx-post="@url" hx-vals='{"acao":"subir","caminho":"@c"}'><i class="bi bi-arrow-up"></i></button>
-                        <button type="button" class="btn btn-outline-secondary" title="Descer" aria-label="Descer passo @numero" disabled="@(i == passos.Count - 1)"
+                        <button type="button" class="btn btn-outline-secondary cn-btn-icone" title="Descer" aria-label="Descer passo @numero" disabled="@(i == passos.Count - 1)"
                                 hx-post="@url" hx-vals='{"acao":"descer","caminho":"@c"}'><i class="bi bi-arrow-down"></i></button>
-                        <button type="button" class="btn btn-outline-danger" title="Remover" aria-label="Remover passo @numero"
+                        <button type="button" class="btn btn-outline-danger cn-btn-icone" title="Remover" aria-label="Remover passo @numero"
                                 hx-post="@url" hx-vals='{"acao":"remover","caminho":"@c"}'><i class="bi bi-trash"></i></button>
                     </div>
                 </div>
@@ -175,7 +175,9 @@
         .cn-step-repeat { border-left: 4px solid var(--cn-brand); }
         .cn-step-children { padding-left: .5rem; }
         .cn-step-children .cn-step-edit { background: var(--cn-surface); }
-        .cn-step-edit .form-select-sm, .cn-step-edit .form-control-sm { min-height: 38px; }
-        .cn-step-edit .btn-group-sm .btn { min-height: 38px; min-width: 38px; }
+        .cn-step-edit .form-select-sm, .cn-step-edit .form-control-sm { min-height: var(--cn-touch); }
+        .cn-step-edit .btn-group-sm .btn { min-height: var(--cn-touch); min-width: var(--cn-touch); }
+        /* Nome do tipo inteiro ("Desaquecimento"); sem espaço, os botões do passo descem para a linha de baixo. */
+        .cn-step-tipo { flex: 1 1 10rem; width: auto; }
     </style>
 </div>

@@ -298,8 +298,8 @@ a:not(.btn):focus-visible, summary:focus-visible {
 /* 320px: escolhas segmentadas ("Concluído · Parcial · Não fiz", "Sistema · Claro · Escuro") não cabem com ícone;
    o texto já diz a opção, então o ícone sai e o respiro lateral encolhe. */
 @media (max-width: 359.98px) {
-  .btn-group > .btn .bi { display: none; }
-  .btn-group > .btn { padding-inline: .5rem; }
+  .btn-group > .btn:not(.cn-btn-icone) .bi { display: none; }
+  .btn-group > .btn:not(.cn-btn-icone) { padding-inline: .5rem; }
   /* Tabela de zonas: pace e FC não quebram (o "bpm" sozinho numa linha não se lê), então a tabela encolhe. */
   .cn-tabela-zonas { font-size: var(--cn-fs-meta); }
   .cn-tabela-zonas > :not(caption) > * > * { padding-inline: .25rem; }
