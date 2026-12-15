@@ -19,7 +19,9 @@ Execução, fotos, conversa e avaliação do treinador (PLANO §4.3, §5, Fase 4
 Os binários nativos do SkiaSharp (Windows/Linux) **não decodificam HEIC/HEIF**. Na prática o navegador converte antes do envio (o Safari do iPhone decodifica HEIC no canvas). Se um HEIC chegar cru, a foto é rejeitada com mensagem amigável (`PhotoProcessor.MensagemHeic`). Para aceitar HEIC no servidor seria preciso libheif (ex.: Magick.NET) — fora do MVP.
 
 ## Pontos de integração
-- **Notificações (Fase 5):** `IFeedbackNotifier` (padrão no-op, registrado com `TryAdd`). A feature Notifications registra a sua implementação: execução registrada → treinador que prescreveu; comentário → a outra parte; avaliação → atleta. Url: `FeedbackRoutes.Detalhe(id)`.
+- **Notificações:** `FeedbackNotifier` (implementa `IFeedbackNotifier` sobre `INotificationService`, chamado depois do SaveChanges, melhor esforço): execução registrada → treinador que prescreveu (`TreinoRegistrado`); comentário → a outra parte (`Comentario`); avaliação → atleta (`Avaliacao`). Url: `FeedbackRoutes.Detalhe(id)`.
+- **Rate limiting:** a página `/registrar/{id}` (upload de fotos e registro) usa `[EnableRateLimiting(RateLimitPolicies.Upload)]` (só POST).
+- **Exclusão de conta (Privacy):** apaga as chaves das linhas `WorkoutPhoto` (foto + miniatura) e também o prefixo `PhotoService.Prefixo(atleta)` (objetos órfãos).
 - **Estrutura do treino (Fase 2):** `Pages/Feedback/_FeedbackWorkoutStructure.cshtml` é uma versão simples (sem ZoneResolver). Trocar pelas chamadas a `Pages/Shared/_WorkoutStructure.cshtml` na integração e apagar o arquivo.
 - **Calendário / Hoje / detalhe do treino:** linkar "Registrar treino" para `FeedbackRoutes.RegistrarTreino(id)` e "Ver execução" para `FeedbackRoutes.Detalhe(id)`.
 - **Painel do treinador:** "treinos aguardando avaliação" = treinos do treinador com `Execution != null && Review == null` (link `FeedbackRoutes.Detalhe`).

@@ -19,7 +19,7 @@ Carga de treino (sRPE), volume planejado × realizado e alertas (PLANO §4.7 c, 
 
 ## Pontos de integração
 - **Painel do treinador:** `ILoadAlertService.OpenForCoachAsync(coachId, 5)` + `<partial name="/Pages/Load/_LoadAlertsPanel.cshtml" model="new LoadAlertsPanelVm(alertas, true)" />`; contador: `CountOpenForCoachAsync`.
-- **Notificações (Fase 5):** `ILoadAlertNotifier.AlertCreatedAsync(alert)` (padrão no-op, `TryAdd`) é chamado depois de gravar cada alerta. Url sugerida: `LoadRoutes.CargaDoAtleta(alert.AthleteId)`.
+- **Notificações:** `LoadAlertNotifier` (implementa `ILoadAlertNotifier`) é chamado depois do SaveChanges com os alertas novos e faz um `NotifyManyAsync` (`AlertaCarga`) para todos os treinadores do mesmo alerta. Url: `LoadRoutes.CargaDoAtleta(athleteId)`.
 - **Ficha do atleta (Coaching):** linkar `LoadRoutes.CargaDoAtleta(id)`; perfil do atleta: linkar `LoadRoutes.MeuProgresso`.
 
 ## Pendências

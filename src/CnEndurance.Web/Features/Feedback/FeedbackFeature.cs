@@ -13,8 +13,7 @@ public static class FeedbackFeature
         services.AddScoped<PhotoService>();
         services.AddScoped<WorkoutFeedbackService>();
         services.AddScoped<RegisterListService>();
-        // Ponto de integração: Notifications substitui por uma implementação real (ver IFeedbackNotifier).
-        services.TryAddScoped<IFeedbackNotifier, NoOpFeedbackNotifier>();
+        services.AddScoped<IFeedbackNotifier, FeedbackNotifier>(); // INotificationService (feature Notifications)
         return services;
     }
 }

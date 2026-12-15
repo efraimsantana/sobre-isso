@@ -7,19 +7,13 @@ using Microsoft.Extensions.Options;
 namespace CnEndurance.Web.Features.Load;
 
 /// <summary>
-/// PONTO DE INTEGRAÇÃO com Notifications (Fase 5): chamado depois que cada <see cref="LoadAlert"/> é gravado
-/// (um por treinador ativo). A implementação padrão não faz nada; a feature Notifications deve registrar a sua
-/// (services.Replace / AddScoped depois de AddLoadFeature) criando Notification + Web Push para alert.CoachId,
-/// com Url = <see cref="LoadRoutes.CargaDoAtleta"/>(alert.AthleteId).
+/// Notificação dos alertas gravados (chamado depois do SaveChanges). Implementação: <see cref="LoadAlertNotifier"/>
+/// (Notification + Web Push via INotificationService, um NotifyManyAsync para os treinadores do mesmo alerta).
 /// </summary>
 public interface ILoadAlertNotifier
 {
     Task AlertCreatedAsync(LoadAlert alert, CancellationToken ct = default);
-}
-
-public sealed class NoOpLoadAlertNotifier : ILoadAlertNotifier
-{
-    public Task AlertCreatedAsync(LoadAlert alert, CancellationToken ct = default) => Task.CompletedTask;
+    Task AlertsCreatedAsync(IReadOnlyCollection<LoadAlert> alerts, CancellationToken ct = default);
 }
 
 public sealed record LoadAlertView(Guid Id, Guid AthleteId, string AthleteNome, LoadAlertTipo Tipo, string Detalhe, DateTime CriadoEm, DateTime? ResolvidoEm)
@@ -123,7 +117,7 @@ public sealed class LoadAlertService(
         }
         if (novos.Count == 0) return [];
         await db.SaveChangesAsync(ct);
-        foreach (var a in novos) await notifier.AlertCreatedAsync(a, ct);
+        await notifier.AlertsCreatedAsync(novos, ct);
         return novos;
     }
 

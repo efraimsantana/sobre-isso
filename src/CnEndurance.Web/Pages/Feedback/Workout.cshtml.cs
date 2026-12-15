@@ -7,12 +7,15 @@ using CnEndurance.Web.Infrastructure.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.RateLimiting;
+using CnEndurance.Web.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
 namespace CnEndurance.Web.Pages.Feedback;
 
 /// <summary>/registrar/{id} — formulário de execução + fotos. Só o atleta dono (outros: 404).</summary>
 [Authorize(Policy = Policies.Athlete)]
+[EnableRateLimiting(RateLimitPolicies.Upload)] // POSTs desta página (fotos e registro); GET não é limitado
 [RequestSizeLimit(UploadLimiteBytes)]
 [RequestFormLimits(MultipartBodyLengthLimit = UploadLimiteBytes)]
 public class WorkoutModel(AppDbContext db, ICoachingAccess access, ExecutionService execucoes, PhotoService fotos, ICurrentUser me) : PageModel

@@ -405,4 +405,62 @@ public class FeedbackTests(AppFixture app)
         var atleta = await app.LoginAsync(c.Atleta.Email!);
         Assert.Contains("Melhor ainda.", await atleta.GetStringAsync(FeedbackRoutes.Detalhe(c.Treino.Id)));
     }
+
+    // ---------- Integração com Notifications e Privacy ----------
+
+    private Task<List<Notification>> NotificacoesAsync(Guid userId, string tipo) =>
+        app.WithScopeAsync(sp => sp.GetRequiredService<AppDbContext>().Notifications.AsNoTracking()
+            .Where(n => n.UserId == userId && n.Tipo == tipo).ToListAsync());
+
+    [Fact]
+    public async Task Notifica_Registro_Comentario_Avaliacao_EAlerta()
+    {
+        var c = await CenarioAsync();
+        var atleta = await app.LoginAsync(c.Atleta.Email!);
+        await atleta.PostFormAsync(FeedbackRoutes.RegistrarTreino(c.Treino.Id), FormRegistro(dor: true));
+
+        var registro = Assert.Single(await NotificacoesAsync(c.CoachA.Id, CnEndurance.Web.Features.Notifications.NotificationTypes.TreinoRegistrado));
+        Assert.Equal(FeedbackRoutes.Detalhe(c.Treino.Id), registro.Url);
+        Assert.Empty(await NotificacoesAsync(c.CoachB.Id, CnEndurance.Web.Features.Notifications.NotificationTypes.TreinoRegistrado));
+
+        // Dor → alerta para os dois treinadores ativos.
+        foreach (var coach in new[] { c.CoachA, c.CoachB })
+        {
+            var alerta = Assert.Single(await NotificacoesAsync(coach.Id, CnEndurance.Web.Features.Notifications.NotificationTypes.AlertaCarga));
+            Assert.Contains("Panturrilha", alerta.Mensagem);
+            Assert.Equal(CnEndurance.Web.Features.Load.LoadRoutes.CargaDoAtleta(c.Atleta.Id), alerta.Url);
+        }
+
+        await app.WithScopeAsync(async sp =>
+        {
+            var svc = sp.GetRequiredService<WorkoutFeedbackService>();
+            Assert.True((await svc.AddCommentAsync(c.Atleta.Id, c.Treino.Id, "Doeu no fim.")).Ok);
+            Assert.True((await svc.AddCommentAsync(c.CoachA.Id, c.Treino.Id, "Vamos reduzir amanhã.")).Ok);
+            Assert.True((await svc.SaveReviewAsync(c.CoachA.Id, c.Treino.Id, 4, "Bom controle.")).Ok);
+        });
+        Assert.Contains(await NotificacoesAsync(c.CoachA.Id, CnEndurance.Web.Features.Notifications.NotificationTypes.Comentario), n => n.Mensagem == "Doeu no fim.");
+        Assert.Contains(await NotificacoesAsync(c.Atleta.Id, CnEndurance.Web.Features.Notifications.NotificationTypes.Comentario), n => n.Mensagem == "Vamos reduzir amanhã.");
+        Assert.Contains(await NotificacoesAsync(c.Atleta.Id, CnEndurance.Web.Features.Notifications.NotificationTypes.Avaliacao), n => n.Mensagem.Contains("4/5"));
+        Assert.Empty(await NotificacoesAsync(c.CoachB.Id, CnEndurance.Web.Features.Notifications.NotificationTypes.Comentario));
+    }
+
+    [Fact]
+    public async Task ExclusaoDeConta_ApagaFotosEMiniaturas_DoPrefixoDoAtleta()
+    {
+        var c = await CenarioAsync();
+        var storage = app.Services.GetRequiredService<IFileStorage>();
+        await app.WithScopeAsync(sp => sp.GetRequiredService<PhotoService>().AddAsync(c.Atleta.Id, c.Treino.Id, [Upload(TestData.Jpeg(300, 200))]));
+        var foto = await app.WithScopeAsync(sp => sp.GetRequiredService<AppDbContext>().WorkoutPhotos.AsNoTracking().SingleAsync(p => p.ScheduledWorkoutId == c.Treino.Id));
+        // Objeto órfão no prefixo do atleta (ex.: upload que não chegou a gravar a linha no banco).
+        var orfao = $"{PhotoService.Prefixo(c.Atleta.Id)}{c.Treino.Id:N}/orfao.jpg";
+        await storage.UploadAsync(orfao, new MemoryStream(TestData.Jpeg(10, 10)), "image/jpeg");
+        Assert.True(await storage.ExistsAsync(foto.ChaveMiniatura));
+
+        await app.WithScopeAsync(sp => sp.GetRequiredService<CnEndurance.Web.Features.Privacy.IPrivacyService>().DeleteAccountAsync(c.Atleta.Id));
+
+        Assert.False(await storage.ExistsAsync(foto.ChaveArquivo));
+        Assert.False(await storage.ExistsAsync(foto.ChaveMiniatura));
+        Assert.False(await storage.ExistsAsync(orfao));
+        await app.WithDbAsync(async db => Assert.False(await db.WorkoutPhotos.AnyAsync(p => p.Id == foto.Id)));
+    }
 }

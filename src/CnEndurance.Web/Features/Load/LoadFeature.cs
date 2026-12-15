@@ -14,8 +14,7 @@ public static class LoadFeature
         services.AddScoped<LoadClock>();
         services.AddScoped<ILoadService, LoadService>();
         services.AddScoped<ILoadAlertService, LoadAlertService>();
-        // Ponto de integração: Notifications substitui por uma implementação real (ver ILoadAlertNotifier).
-        services.TryAddScoped<ILoadAlertNotifier, NoOpLoadAlertNotifier>();
+        services.AddScoped<ILoadAlertNotifier, LoadAlertNotifier>(); // INotificationService (feature Notifications)
         services.AddSingleton<LoadAlertBackgroundService>();
         services.AddHostedService(sp => sp.GetRequiredService<LoadAlertBackgroundService>());
         return services;

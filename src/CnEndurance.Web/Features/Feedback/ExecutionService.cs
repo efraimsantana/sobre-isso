@@ -34,23 +34,14 @@ public sealed record FeedbackResult(bool Ok, bool NotFound, IReadOnlyDictionary<
 }
 
 /// <summary>
-/// PONTO DE INTEGRAÇÃO com Notifications (Fase 5). Implementação padrão não faz nada; a feature Notifications
-/// registra a sua depois de AddFeedbackFeature. Sugestões:
-/// execução registrada → treinador que prescreveu; comentário → a outra parte; avaliação → atleta.
-/// Url: <see cref="FeedbackRoutes.Detalhe"/>(workout.Id).
+/// Notificações do Feedback, chamadas DEPOIS do SaveChanges. Implementação: <see cref="FeedbackNotifier"/>
+/// (execução → treinador que prescreveu; comentário → a outra parte; avaliação → atleta).
 /// </summary>
 public interface IFeedbackNotifier
 {
     Task ExecutionRegisteredAsync(ScheduledWorkout workout, CancellationToken ct = default);
     Task CommentAddedAsync(ScheduledWorkout workout, WorkoutComment comment, CancellationToken ct = default);
     Task ReviewSavedAsync(ScheduledWorkout workout, CoachReview review, CancellationToken ct = default);
-}
-
-public sealed class NoOpFeedbackNotifier : IFeedbackNotifier
-{
-    public Task ExecutionRegisteredAsync(ScheduledWorkout workout, CancellationToken ct = default) => Task.CompletedTask;
-    public Task CommentAddedAsync(ScheduledWorkout workout, WorkoutComment comment, CancellationToken ct = default) => Task.CompletedTask;
-    public Task ReviewSavedAsync(ScheduledWorkout workout, CoachReview review, CancellationToken ct = default) => Task.CompletedTask;
 }
 
 /// <summary>Registro da execução pelo atleta dono (§4.3, §5).</summary>
