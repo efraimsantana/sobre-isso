@@ -11,6 +11,15 @@ cd "$(dirname "$0")/../.."
 ENV_FILE="${ENV_FILE:-.env.prod}"
 set -a; . "./$ENV_FILE"; set +a
 COMPOSE=(docker compose -f docker-compose.prod.yml --env-file "$ENV_FILE")
+
+# Cliente Postgres: um container descartável da imagem postgres na rede do compose, conectando em POSTGRES_HOST
+# (o "postgres" local ou um banco externo). Credenciais pelo ambiente (PG*), não pela linha de comando.
+export PGHOST="${POSTGRES_HOST:-postgres}" PGPORT="${POSTGRES_PORT:-5432}" PGDATABASE="${POSTGRES_DB:-cnendurance}" \
+  PGUSER="${POSTGRES_USER:-cnendurance}" PGPASSWORD="${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}" \
+  PGSSLMODE="$(tr '[:upper:]' '[:lower:]' <<< "${POSTGRES_SSL_MODE:-Prefer}")"
+PG=("${COMPOSE[@]}" run --rm --no-deps -T -e PGHOST -e PGPORT -e PGDATABASE -e PGUSER -e PGPASSWORD -e PGSSLMODE \
+  --entrypoint "" postgres)
+
 BUCKET="${MINIO_BUCKET:-workout-photos}"
 
 [[ -f "$DUMP" ]] || { echo "arquivo não encontrado: $DUMP"; exit 1; }
@@ -21,7 +30,7 @@ echo "Parando a app…"
 "${COMPOSE[@]}" stop app
 
 echo "Restaurando banco…"
-"${COMPOSE[@]}" exec -T postgres pg_restore -U cnendurance -d cnendurance --clean --if-exists --no-owner --single-transaction < "$DUMP"
+"${PG[@]}" pg_restore -d "$PGDATABASE" --clean --if-exists --no-owner --single-transaction < "$DUMP"
 
 if [[ "$FOTOS" == "--fotos" ]]; then
   echo "Restaurando fotos do destino externo…"

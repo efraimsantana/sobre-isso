@@ -11,6 +11,14 @@ ENV_FILE="${ENV_FILE:-.env.prod}"
 set -a; . "./$ENV_FILE"; set +a
 COMPOSE=(docker compose -f docker-compose.prod.yml --env-file "$ENV_FILE")
 
+# Cliente Postgres: um container descartável da imagem postgres na rede do compose, conectando em POSTGRES_HOST
+# (o "postgres" local ou um banco externo). Credenciais pelo ambiente (PG*), não pela linha de comando.
+export PGHOST="${POSTGRES_HOST:-postgres}" PGPORT="${POSTGRES_PORT:-5432}" PGDATABASE="${POSTGRES_DB:-cnendurance}" \
+  PGUSER="${POSTGRES_USER:-cnendurance}" PGPASSWORD="${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}" \
+  PGSSLMODE="$(tr '[:upper:]' '[:lower:]' <<< "${POSTGRES_SSL_MODE:-Prefer}")"
+PG=("${COMPOSE[@]}" run --rm --no-deps -T -e PGHOST -e PGPORT -e PGDATABASE -e PGUSER -e PGPASSWORD -e PGSSLMODE \
+  --entrypoint "" postgres)
+
 BACKUP_DIR="${BACKUP_DIR:-/var/backups/cnendurance}"
 RETENTION="${BACKUP_RETENTION_DAYS:-14}"
 BUCKET="${MINIO_BUCKET:-workout-photos}"
@@ -21,7 +29,7 @@ echo "[$(date -u +%FT%TZ)] backup $STAMP"
 
 # 1) Banco: formato custom (compactado; restaura com pg_restore).
 DUMP="$BACKUP_DIR/db/cnendurance-$STAMP.dump"
-"${COMPOSE[@]}" exec -T postgres pg_dump -U cnendurance -d cnendurance -Fc --no-owner > "$DUMP.partial"
+"${PG[@]}" pg_dump -Fc --no-owner > "$DUMP.partial"
 mv "$DUMP.partial" "$DUMP"
 echo "  banco: $DUMP ($(du -h "$DUMP" | cut -f1))"
 

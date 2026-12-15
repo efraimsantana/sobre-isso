@@ -5,6 +5,10 @@
 # Só o Caddy publica portas (80/443). Postgres, MinIO e app ficam só na rede interna do compose
 # (sem `ports:`), inacessíveis da internet. Feche também no firewall tudo menos 22/80/443.
 # A app aplica as migrations ao subir (Database__MigrateOnStartup=true).
+#
+# Banco: por padrão o Postgres do próprio compose (perfil "postgres-local", ligado por COMPOSE_PROFILES no .env.prod).
+# Para um Postgres externo/gerenciado, defina POSTGRES_HOST/PORT/DB/USER/PASSWORD/SSL_MODE e tire "postgres-local"
+# de COMPOSE_PROFILES: o serviço postgres deixa de subir e a app conecta direto no host informado.
 
 name: cnendurance
 
@@ -30,11 +34,11 @@ services:
     image: ${APP_IMAGE:-ghcr.io/efraimsantana/cnendurance-web}:${APP_TAG:-latest}
     restart: unless-stopped
     depends_on:
-      postgres: { condition: service_healthy }
+      postgres: { condition: service_healthy, required: false } # ausente com banco externo
       minio-init: { condition: service_completed_successfully }
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__Default: Host=postgres;Port=5432;Database=cnendurance;Username=cnendurance;Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+      ConnectionStrings__Default: Host=${POSTGRES_HOST:-postgres};Port=${POSTGRES_PORT:-5432};Database=${POSTGRES_DB:-cnendurance};Username=${POSTGRES_USER:-cnendurance};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD};SSL Mode=${POSTGRES_SSL_MODE:-Prefer}
       Database__MigrateOnStartup: "true"
       UseHttpsRedirection: "false" # HTTPS termina no Caddy
       # Storage: usuário MinIO restrito ao bucket (criado pelo minio-init), nunca o root.
@@ -44,6 +48,7 @@ services:
       Storage__AccessKey: ${MINIO_APP_ACCESS_KEY:?defina MINIO_APP_ACCESS_KEY}
       Storage__SecretKey: ${MINIO_APP_SECRET_KEY:?defina MINIO_APP_SECRET_KEY}
       Email__FromAddress: ${EMAIL_FROM:-nao-responda@cnendurance.app}
+      Email__FromName: ${EMAIL_FROM_NAME:-CN Endurance}
       Email__Smtp__Host: ${SMTP_HOST:?defina SMTP_HOST}
       Email__Smtp__Port: ${SMTP_PORT:-587}
       Email__Smtp__Security: ${SMTP_SECURITY:-StartTls}
@@ -54,19 +59,23 @@ services:
       Notifications__Vapid__PrivateKey: ${VAPID_PRIVATE_KEY:-}
       AllowedHosts: ${APP_DOMAIN};app;localhost # app/localhost: health checks internos
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
       OTEL_SERVICE_NAME: cnendurance-web
     expose: ["8080"]
 
+  # Postgres local (perfil postgres-local). Com banco externo ele não sobe, mas a imagem ainda serve de cliente
+  # (pg_dump/pg_restore) para deploy/backup/*.sh.
   postgres:
     image: postgres:17.12
+    profiles: [postgres-local]
     restart: unless-stopped
     environment:
-      POSTGRES_DB: cnendurance
-      POSTGRES_USER: cnendurance
+      POSTGRES_DB: ${POSTGRES_DB:-cnendurance}
+      POSTGRES_USER: ${POSTGRES_USER:-cnendurance}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cnendurance -d cnendurance"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 10s
       timeout: 5s
       retries: 10

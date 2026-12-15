@@ -10,7 +10,7 @@ internet ──443/80──► caddy ──► app:8080 (ASP.NET Core, não-root
 
 | Arquivo | Para quê |
 |---|---|
-| `docker-compose.prod.yml` | app + postgres + minio + minio-init + caddy |
+| `docker-compose.prod.yml` | app + postgres (opcional, perfil `postgres-local`) + minio + minio-init + caddy |
 | `.env.prod.example` | variáveis/segredos (copie para `.env.prod`, fora do git) |
 | `deploy/Caddyfile` | HTTPS automático (Let's Encrypt), headers de segurança, proxy das fotos |
 | `deploy/minio/init.sh` | bucket privado + usuário da app com política **só do bucket** (idempotente) |
@@ -31,8 +31,19 @@ sudo ufw default deny incoming && sudo ufw allow 22/tcp && sudo ufw allow 80/tcp
 sudo mkdir -p /opt/cnendurance && sudo chown "$USER" /opt/cnendurance
 git clone <repo> /opt/cnendurance && cd /opt/cnendurance
 cp .env.prod.example .env.prod && chmod 600 .env.prod
-# edite .env.prod: domínios, senhas (openssl rand -base64 32), SMTP, VAPID, backup
+# edite .env.prod: domínios, banco, senhas (openssl rand -hex 32), SMTP, VAPID, backup
 ```
+
+**Banco de dados** (`POSTGRES_*` no `.env.prod`):
+
+- **Local (padrão)**: `COMPOSE_PROFILES=postgres-local` e `POSTGRES_HOST=postgres` sobem o Postgres 17 do compose,
+  sem porta publicada, com dados no volume `pgdata`. Defina só `POSTGRES_PASSWORD` (e, se quiser, `POSTGRES_DB`/`POSTGRES_USER`
+  — valem apenas na criação do volume; depois de criado, mudar exige alterar no próprio Postgres).
+- **Externo/gerenciado**: preencha `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`,
+  use `POSTGRES_SSL_MODE=Require` e deixe `COMPOSE_PROFILES=` vazio (o serviço `postgres` não sobe). O banco precisa
+  ser PostgreSQL 17 (o `pg_dump` dos scripts é o 17), aceitar conexões do IP da VPS e o usuário precisa poder criar
+  tabelas (migrations no start). Backup e restauração usam um container descartável da imagem `postgres` como cliente.
+- Senhas: prefira `openssl rand -hex 32`; `;` quebra a connection string.
 
 Chaves VAPID (Web Push): veja `src/CnEndurance.Web/Features/Notifications/README.md`
 (`npx web-push generate-vapid-keys`). Sem elas a app funciona, só sem push.
@@ -50,7 +61,8 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod logs -f app caddy
 - **Migrations**: aplicadas pela própria app no start (`Database__MigrateOnStartup=true`, uma instância só).
   Alternativa como job separado: gerar no CI um script idempotente
   (`dotnet ef migrations script --idempotent -p src/CnEndurance.Web -o migrate.sql`) e aplicar antes do deploy com
-  `docker compose ... exec -T postgres psql -U cnendurance -d cnendurance < migrate.sql`, desligando o
+  `PGPASSWORD="$POSTGRES_PASSWORD" docker compose ... run --rm --no-deps -T -e PGPASSWORD postgres psql -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB" < migrate.sql`
+  (com as variáveis do `.env.prod` exportadas), desligando o
   `MigrateOnStartup`. **Faça backup antes de versões com migration.**
 - **MinIO**: `minio-init` cria o bucket privado e o usuário `MINIO_APP_ACCESS_KEY` com a política
   `cnendurance-app` (ListBucket/GetObject/PutObject/DeleteObject apenas no bucket). A app **nunca** usa o root.
@@ -109,7 +121,8 @@ opcionalmente espelha as fotos de volta e sobe a app.
 
 **Teste de restauração** (faça mensalmente, numa máquina/VM separada — nunca na produção):
 1. clone o repo, copie um `.env.prod` de teste (outros domínios, ex. `restore.exemplo.com`, e mesmas credenciais de backup);
-2. `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d postgres minio minio-init`;
+2. `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d postgres minio minio-init` (banco local; com banco
+   externo, aponte `POSTGRES_*` para um banco de teste vazio e omita `postgres`);
 3. baixe o dump mais recente do destino externo (`mc cp remoto/<bucket>/db/<arquivo> .`) e rode `restore.sh <arquivo> --fotos`;
 4. confira: `/health` OK, login com uma conta de teste, um treino com foto abre a imagem, contagem de linhas
    (`select count(*) from users; from scheduled_workouts;`) bate com a produção do dia do dump;
