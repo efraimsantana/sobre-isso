@@ -12,7 +12,7 @@ using SkiaSharp;
 
 namespace CnEndurance.Tests.Integration;
 
-/// <summary>Perfil (/perfil): dados, unidade/tema com refresh das claims, foto, dados de atleta/treinador, segundo papel.</summary>
+/// <summary>Perfil (/perfil): dados, unidade/tema com refresh das claims, foto, dados de atleta/treinador, ativação do perfil de atleta.</summary>
 [Collection(AppCollection.Name)]
 public class AccountProfileTests(AppFixture app)
 {
@@ -106,20 +106,10 @@ public class AccountProfileTests(AppFixture app)
     }
 
     [Fact]
-    public async Task AtivarSegundoPapel()
+    public async Task AtivarPerfilDeAtleta_ExigeConsentimento()
     {
-        // Atleta → treinador: sem aprovação, ganha código de convite e o seletor de modo.
-        var atleta = await app.CriarUsuarioAsync(Roles.Athlete);
-        var cli = await app.LoginAsync(atleta.Email!);
-        Assert.Equal(HttpStatusCode.Redirect, (await cli.PostComTokenAsync("/perfil", "/perfil?handler=AtivarTreinador")).StatusCode);
-        await app.WithDbAsync(async db =>
-        {
-            var c = await db.CoachProfiles.SingleAsync(p => p.UserId == atleta.Id);
-            Assert.Equal(8, c.CodigoConvite.Length);
-        });
-        Assert.Equal(HttpStatusCode.OK, (await cli.GetAsync("/convite")).StatusCode); // cookie já tem o papel Coach
-
-        // Treinador → atleta: exige consentimento de dados de saúde.
+        // Treinador → atleta: exige consentimento de dados de saúde. (Atleta → treinador passa por
+        // solicitação e aprovação: PerfilSolicitacaoTreinadorTests.)
         var coach = await app.CriarUsuarioAsync(Roles.Coach);
         var cliC = await app.LoginAsync(coach.Email!);
         await cliC.PostComTokenAsync("/perfil", "/perfil?handler=AtivarAtleta");

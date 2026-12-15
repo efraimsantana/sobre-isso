@@ -13,7 +13,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CnEndurance.Web.Pages.Account;
 
-/// <summary>/perfil — dados pessoais, foto, preferências, dados de atleta/treinador e ativação do segundo papel.</summary>
+/// <summary>
+/// /perfil — dados pessoais, foto, preferências, dados de atleta/treinador, ativação do perfil de atleta e
+/// solicitação do perfil de treinador (docs/PLANO-APROVACAO-TREINADOR.md §6.2).
+/// </summary>
 [EnableRateLimiting(RateLimitPolicies.Upload)] // POSTs (inclui upload da foto); GET não é limitado
 [RequestSizeLimit(UploadLimiteBytes)]
 [RequestFormLimits(MultipartBodyLengthLimit = UploadLimiteBytes)]
@@ -23,6 +26,8 @@ public class ProfileModel(
     SignInManager<ApplicationUser> signInManager,
     FotoPerfilService fotos,
     PerfilService perfis,
+    SolicitacaoTreinadorService solicitacoes,
+    IModalidades modalidades,
     ICurrentUser currentUser) : PageModel
 {
     /// <summary>Foto de perfil (5 MB) + folga para o restante do formulário.</summary>
@@ -33,6 +38,7 @@ public class ProfileModel(
     public DadosInput Dados { get; set; } = new();
     public AtletaInput Atleta { get; set; } = new();
     public TreinadorInput Treinador { get; set; } = new();
+    public SolicitacaoInput Solicitacao { get; set; } = new();
 
     public string NomeAtual { get; private set; } = "";
     public string Email { get; private set; } = "";
@@ -41,6 +47,15 @@ public class ProfileModel(
     public bool EhTreinador { get; private set; }
     public bool TemConsentimento { get; private set; }
     public string? CodigoConvite { get; private set; }
+    public bool EhAdmin { get; private set; }
+    public int PendentesAdmin { get; private set; }
+    public bool EmailConfirmado { get; private set; }
+    /// <summary>Última solicitação de treinador do usuário (card "Quero ser treinador").</summary>
+    public SolicitacaoTreinador? MinhaSolicitacao { get; private set; }
+    /// <summary>Erro de regra devolvido pelo serviço ao enviar a solicitação.</summary>
+    public string? SolicitacaoErro { get; private set; }
+    public IReadOnlyList<Modalidade> ModalidadesHabilitadas => modalidades.Habilitadas;
+    public bool SolicitacaoPendente => MinhaSolicitacao?.Status == StatusSolicitacaoTreinador.Pendente;
 
     public class DadosInput
     {
@@ -103,7 +118,53 @@ public class ProfileModel(
         public bool AceitandoAlunos { get; set; } = true;
     }
 
+    /// <summary>Mesmos limites da entidade <see cref="SolicitacaoTreinador"/>.</summary>
+    public class SolicitacaoInput
+    {
+        [StringLength(2000, ErrorMessage = "Bio muito longa (máximo 2000 caracteres).")]
+        [Display(Name = "Bio")]
+        public string? Bio { get; set; }
+
+        [StringLength(30, ErrorMessage = "CREF muito longo (máximo 30 caracteres).")]
+        [Display(Name = "CREF (opcional)")]
+        public string? Cref { get; set; }
+
+        [Display(Name = "Modalidades")]
+        public List<Modalidade> Modalidades { get; set; } = [];
+
+        [StringLength(500, ErrorMessage = "Especialidades muito longas (máximo 500 caracteres).")]
+        [Display(Name = "Especialidades")]
+        public string? Especialidades { get; set; }
+
+        [StringLength(1000, ErrorMessage = "Mensagem muito longa (máximo 1000 caracteres).")]
+        [Display(Name = "Conte sua experiência")]
+        public string? Mensagem { get; set; }
+    }
+
     public async Task OnGetAsync() => await CarregarAsync(preencherInputs: true);
+
+    /// <summary>
+    /// Destino da notificação de aprovação: atualiza os papéis no cookie (§5 "Atualizar as claims") e, se o
+    /// usuário agora é treinador, já entra no modo Treinador.
+    /// </summary>
+    public async Task<IActionResult> OnGetAtualizarPapeisAsync()
+    {
+        var user = await UsuarioAsync();
+        await signInManager.RefreshSignInAsync(user);
+        if (await userManager.IsInRoleAsync(user, Roles.Coach))
+        {
+            Response.Cookies.Append(CurrentUser.ModoCookie, nameof(ModoUso.Treinador), new CookieOptions
+            {
+                HttpOnly = true,
+                IsEssential = true,
+                SameSite = SameSiteMode.Lax,
+                Secure = Request.IsHttps,
+                MaxAge = TimeSpan.FromDays(365),
+            });
+            StatusMessage = "Seu perfil de treinador foi aprovado!";
+        }
+        return RedirectToPage();
+    }
 
     public async Task<IActionResult> OnPostDadosAsync([Bind(Prefix = nameof(Dados))] DadosInput input)
     {
@@ -195,13 +256,31 @@ public class ProfileModel(
         return RedirectToPage();
     }
 
-    public async Task<IActionResult> OnPostAtivarTreinadorAsync()
+    public async Task<IActionResult> OnPostSolicitarTreinadorAsync([Bind(Prefix = nameof(Solicitacao))] SolicitacaoInput input)
     {
-        var user = await UsuarioAsync();
-        await perfis.AtivarTreinadorAsync(user);
-        await signInManager.RefreshSignInAsync(user);
-        StatusMessage = "Perfil de treinador ativado! Complete seus dados e compartilhe seu convite.";
-        return RedirectToPage();
+        if (currentUser.IsCoach) return NotFound();
+        Solicitacao = input;
+        if (ModelState.IsValid)
+        {
+            var r = await solicitacoes.SolicitarAsync(currentUser.Id,
+                new DadosSolicitacao(input.Bio, input.Cref, input.Modalidades ?? [], input.Especialidades, input.Mensagem));
+            if (r.Ok)
+            {
+                StatusMessage = r.Mensagem;
+                return RedirectToPage(null, null, null, "treinador");
+            }
+            SolicitacaoErro = r.Mensagem;
+        }
+        await CarregarAsync(preencherInputs: false);
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostCancelarSolicitacaoAsync()
+    {
+        StatusMessage = await solicitacoes.CancelarAsync(currentUser.Id)
+            ? "Solicitação cancelada."
+            : "Erro: não há solicitação em análise.";
+        return RedirectToPage(null, null, null, "treinador");
     }
 
     private async Task<ApplicationUser> UsuarioAsync() =>
@@ -221,7 +300,20 @@ public class ProfileModel(
         EhTreinador = currentUser.IsCoach;
         TemConsentimento = user.ConsentimentoDadosSaudeEm is not null;
         CodigoConvite = user.CoachProfile?.CodigoConvite;
+        EmailConfirmado = user.EmailConfirmed;
+        EhAdmin = currentUser.IsAdmin;
+        if (EhAdmin) PendentesAdmin = (await solicitacoes.PendentesAsync()).Count;
+        if (!EhTreinador) MinhaSolicitacao = await solicitacoes.MinhaAsync(user.Id);
         if (!preencherInputs) return;
+
+        // Recusada: o formulário volta com os dados do pedido anterior para facilitar o reenvio.
+        Solicitacao = MinhaSolicitacao is { Status: StatusSolicitacaoTreinador.Recusada } anterior
+            ? new SolicitacaoInput
+            {
+                Bio = anterior.Bio, Cref = anterior.Cref, Modalidades = [.. anterior.Modalidades],
+                Especialidades = anterior.Especialidades, Mensagem = anterior.Mensagem,
+            }
+            : new SolicitacaoInput { Modalidades = modalidades.Habilitadas.Count == 1 ? [.. modalidades.Habilitadas] : [] };
 
         Dados = new DadosInput
         {
@@ -250,6 +342,26 @@ public class ProfileModel(
         NivelExperiencia.Elite => "Elite",
         _ => n.ToString(),
     };
+
+    public static string Rotulo(Modalidade m) => m switch
+    {
+        Modalidade.Corrida => "Corrida",
+        Modalidade.Natacao => "Natação",
+        Modalidade.Ciclismo => "Ciclismo",
+        _ => m.ToString(),
+    };
+
+    private static readonly TimeZoneInfo Fuso = AcharFuso();
+
+    private static TimeZoneInfo AcharFuso()
+    {
+        try { return TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo"); }
+        catch (TimeZoneNotFoundException) { return TimeZoneInfo.Utc; }
+    }
+
+    /// <summary>Data (dd/MM/yyyy) no fuso de Brasília.</summary>
+    public static string Data(DateTime utc) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Fuso).ToString("dd/MM/yyyy");
 
     public static string Rotulo(Sexo s) => s switch
     {
