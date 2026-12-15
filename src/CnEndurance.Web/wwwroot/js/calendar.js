@@ -123,6 +123,8 @@
       ? { left: 'prev,next', center: 'title', right: 'today' }
       : { left: 'prev,next today', center: 'title', right: 'dayGridMonth,dayGridWeek,listWeek' },
     buttonText: { listWeek: 'Lista' },
+    listDayFormat: { weekday: 'long' },
+    listDaySideFormat: { day: '2-digit', month: '2-digit' },
     noEventsContent: 'Nada por aqui nesta semana.',
     dayMaxEvents: 4,
     editable: false,
@@ -146,8 +148,15 @@
     } : undefined,
     datesSet: function (info) {
       // Mantém ?data= na URL e atualiza os atalhos "Treino" e "Copiar semana" para o período visível.
+      // Se a data pedida (?data=) está no período visível, mantém; senão usa o início do período.
       var ref = info.view.currentStart;
       var url = new URL(window.location.href);
+      var pedida = url.searchParams.get('data');
+      if (pedida && /^\d{4}-\d{2}-\d{2}$/.test(pedida)) {
+        var p = pedida.split('-');
+        var d = new Date(+p[0], +p[1] - 1, +p[2]);
+        if (d >= info.view.currentStart && d < info.view.currentEnd) ref = d;
+      }
       url.searchParams.set('data', iso(ref));
       window.history.replaceState(null, '', url);
       var copiar = document.getElementById('cn-cal-copiar');

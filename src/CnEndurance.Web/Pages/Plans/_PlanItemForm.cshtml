@@ -46,9 +46,9 @@
             <input class="form-control form-control-sm" name="Avulso.Zona" value="@Model.Avulso.Zona" placeholder="Zona (ex.: Z2)" aria-label="Zona" />
             <input class="form-control form-control-sm" name="Avulso.Observacoes" value="@Model.Avulso.Observacoes" placeholder="Observações" maxlength="2000" aria-label="Observações" />
         </div>
-        <div class="d-flex gap-1">
+        <div class="d-flex gap-1 cn-plan-acoes">
             <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Adicionar</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" hx-get="@c.Url("Celula")" hx-target="#@id" hx-swap="outerHTML">Cancelar</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" hx-get="@c.Url("Celula")" hx-target="#@id" hx-swap="outerHTML">Cancelar</button>
         </div>
     </form>
 </div>

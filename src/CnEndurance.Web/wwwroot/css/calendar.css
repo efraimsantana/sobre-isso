@@ -51,3 +51,16 @@
 
 .cn-cal-legenda { display: flex; flex-wrap: wrap; gap: .25rem .9rem; }
 .cn-cal-msg:empty { display: none; }
+
+/* Lista (celular): sem coluna "dia inteiro", texto quebra em vez de vazar. */
+#cn-calendar .fc-list-event-time { display: none; }
+#cn-calendar .fc-list-event-title { width: 100%; }
+#cn-calendar .fc-list-event-graphic { width: 1.25rem; padding-right: 0; }
+.fc-list .cn-fc-ev { flex-wrap: wrap; font-size: .9rem; }
+.fc-list .cn-fc-titulo { overflow: visible; }
+.fc-list .cn-fc-est, .fc-list .cn-fc-coach { font-size: .8rem; }
+@media (max-width: 767.98px) {
+  #cn-calendar { padding: .35rem; }
+  #cn-calendar .fc-toolbar-title { font-size: 1rem; }
+  #cn-calendar .fc-toolbar.fc-header-toolbar { gap: .35rem; }
+}

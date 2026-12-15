@@ -120,7 +120,7 @@ public class EditModel(IPlansService planos, ICatalogService catalog, ICurrentUs
     private async Task<PlanItemFormVm> FormAsync(int semana, DayOfWeek dia, ItemAvulsoForm avulso, IReadOnlyList<string> erros, string origem, CancellationToken ct)
     {
         var modelos = await catalog.ListarAsync(currentUser.Id, new FiltroCatalogo(), ct);
-        return new PlanItemFormVm(Celula(semana, dia), modelos, avulso, erros, origem);
+        return new PlanItemFormVm(Celula(semana, dia), modelos, avulso, erros, modelos.Count == 0 ? "avulso" : origem);
     }
 
     private async Task<bool> CarregarAsync(CancellationToken ct, bool aplicacoes = true)
