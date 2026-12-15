@@ -3,15 +3,20 @@ using CnEndurance.Web.Data;
 using CnEndurance.Web.Domain;
 using CnEndurance.Web.Features.Account;
 using CnEndurance.Web.Features.Coaching;
+using CnEndurance.Web.Infrastructure;
 using CnEndurance.Web.Infrastructure.Auth;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace CnEndurance.Web.Pages.Account;
 
 /// <summary>/perfil — dados pessoais, foto, preferências, dados de atleta/treinador e ativação do segundo papel.</summary>
+[EnableRateLimiting(RateLimitPolicies.Upload)] // POSTs (inclui upload da foto); GET não é limitado
+[RequestSizeLimit(UploadLimiteBytes)]
+[RequestFormLimits(MultipartBodyLengthLimit = UploadLimiteBytes)]
 public class ProfileModel(
     AppDbContext db,
     UserManager<ApplicationUser> userManager,
@@ -20,6 +25,9 @@ public class ProfileModel(
     PerfilService perfis,
     ICurrentUser currentUser) : PageModel
 {
+    /// <summary>Foto de perfil (5 MB) + folga para o restante do formulário.</summary>
+    public const long UploadLimiteBytes = FotoPerfilService.TamanhoMaximo + 1024 * 1024;
+
     [TempData] public string? StatusMessage { get; set; }
 
     public DadosInput Dados { get; set; } = new();
