@@ -90,6 +90,10 @@
                                     <partial name="_WorkoutStructure" model="est" />
                                 </div>
                             </details>
+                            @if (item.TemExecucao)
+                            {
+                                <a class="btn btn-sm btn-outline-primary mt-2" href="@CnEndurance.Web.Features.Feedback.FeedbackRoutes.Detalhe(t.Id)"><i class="bi bi-clipboard-check"></i> Ver execução</a>
+                            }
                             @if (t.Status == WorkoutStatus.Planned)
                             {
                                 <div class="d-flex flex-wrap gap-2 mt-2">

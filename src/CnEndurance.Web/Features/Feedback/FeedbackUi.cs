@@ -56,36 +56,4 @@ public static class FeedbackUi
         TipoTreino.TempoRun => "Tempo Run",
         _ => t.ToString(),
     };
-
-    public static string NomePasso(TipoPasso p) => p switch
-    {
-        TipoPasso.Aquecimento => "Aquecimento",
-        TipoPasso.Corrida => "Corrida",
-        TipoPasso.Tiro => "Tiro",
-        TipoPasso.Recuperacao => "Recuperação",
-        TipoPasso.Repeticao => "Repetir",
-        TipoPasso.Desaquecimento => "Desaquecimento",
-        TipoPasso.Descanso => "Descanso",
-        TipoPasso.Exercicio => "Exercício",
-        _ => "Outro",
-    };
-
-    public static string Duracao(DuracaoPasso? d, UnidadeDistancia unidade) => d switch
-    {
-        { Tipo: TipoDuracao.Tempo, Valor: int s } => UnitFormatter.FormatarDuracao(s),
-        { Tipo: TipoDuracao.Distancia, Valor: int m } => UnitFormatter.FormatarDistanciaPasso(m, unidade),
-        _ => "livre",
-    };
-
-    /// <summary>Alvo em texto simples (a versão com zona resolvida vem do _WorkoutStructure da Fase 2).</summary>
-    public static string Alvo(AlvoPasso? a, UnidadeDistancia unidade) => a switch
-    {
-        { Tipo: TipoAlvo.Zona, Valor: { } z } => z,
-        { Tipo: TipoAlvo.Pace, Min: int min, Max: int max } => UnitFormatter.FormatarFaixaPace(min, max, unidade),
-        { Tipo: TipoAlvo.Pace, Min: int p } => UnitFormatter.FormatarPace(p, unidade),
-        { Tipo: TipoAlvo.Fc, Min: int min, Max: int max } => $"{min}–{max} bpm",
-        { Tipo: TipoAlvo.Fc, Min: int f } => $"{f} bpm",
-        { Tipo: TipoAlvo.Rpe, Min: int r } => $"RPE {r}" + (a.Max is int rm && rm != r ? $"–{rm}" : ""),
-        _ => "",
-    };
 }

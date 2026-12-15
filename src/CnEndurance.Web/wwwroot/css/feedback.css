@@ -2,7 +2,6 @@
 .cn-fb-item { color: var(--cn-text); }
 .cn-fb-item:hover { border-color: var(--cn-brand); }
 .cn-fb-dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; vertical-align: middle; }
-.cn-fb-step { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .15rem 0; }
 
 .cn-fb-rpe { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: .25rem; }
 .cn-fb-rpe .btn { padding: .35rem 0; min-height: var(--cn-touch); }

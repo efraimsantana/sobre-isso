@@ -22,6 +22,6 @@ Os binários nativos do SkiaSharp (Windows/Linux) **não decodificam HEIC/HEIF**
 - **Notificações:** `FeedbackNotifier` (implementa `IFeedbackNotifier` sobre `INotificationService`, chamado depois do SaveChanges, melhor esforço): execução registrada → treinador que prescreveu (`TreinoRegistrado`); comentário → a outra parte (`Comentario`); avaliação → atleta (`Avaliacao`). Url: `FeedbackRoutes.Detalhe(id)`.
 - **Rate limiting:** a página `/registrar/{id}` (upload de fotos e registro) usa `[EnableRateLimiting(RateLimitPolicies.Upload)]` (só POST).
 - **Exclusão de conta (Privacy):** apaga as chaves das linhas `WorkoutPhoto` (foto + miniatura) e também o prefixo `PhotoService.Prefixo(atleta)` (objetos órfãos).
-- **Estrutura do treino (Fase 2):** `Pages/Feedback/_FeedbackWorkoutStructure.cshtml` é uma versão simples (sem ZoneResolver). Trocar pelas chamadas a `Pages/Shared/_WorkoutStructure.cshtml` na integração e apagar o arquivo.
+- **Estrutura do treino:** usa `Pages/Shared/_WorkoutStructure.cshtml` (Prescription, `IWorkoutStructureViewService`): zonas convertidas para o pace/FC do atleta.
 - **Calendário / Hoje / detalhe do treino:** linkar "Registrar treino" para `FeedbackRoutes.RegistrarTreino(id)` e "Ver execução" para `FeedbackRoutes.Detalhe(id)`.
 - **Painel do treinador:** "treinos aguardando avaliação" = treinos do treinador com `Execution != null && Review == null` (link `FeedbackRoutes.Detalhe`).

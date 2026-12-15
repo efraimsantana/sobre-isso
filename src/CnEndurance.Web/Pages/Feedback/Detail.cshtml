@@ -1,6 +1,7 @@
 @page "/treinos/{id:guid}/execucao"
 @model CnEndurance.Web.Pages.Feedback.DetailModel
 @using CnEndurance.Web.Features.Feedback
+@inject CnEndurance.Web.Features.Prescription.IWorkoutStructureViewService Estruturas
 @using CnEndurance.Web.Features.Load
 @{
     var d = Model.Detalhe;
@@ -23,7 +24,7 @@
         <div class="mb-2 @st.Classe"><i class="bi @st.Icone" aria-hidden="true"></i> @st.Texto</div>
         <details>
             <summary class="small text-muted">Treino prescrito</summary>
-            <div class="mt-2"><partial name="_FeedbackWorkoutStructure" model="w" /></div>
+            <div class="mt-2"><partial name="_WorkoutStructure" model="await Estruturas.ParaTreinoAsync(w, CurrentUser.Unidade)" /></div>
         </details>
     </div>
 </div>
