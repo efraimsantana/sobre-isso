@@ -25,6 +25,8 @@ public sealed class WebPushSender(HttpClient http, IOptions<NotificationsOptions
     public async Task<PushResultado> SendAsync(DomainPushSubscription inscricao, string payloadJson, CancellationToken ct = default)
     {
         if (!Habilitado) return PushResultado.Desligado;
+        // Defesa em profundidade: inscrição gravada antes da lista de domínios (ou fora dela) não recebe POST e é removida.
+        if (!options.Value.EndpointPermitido(inscricao.Endpoint)) return PushResultado.Expirado;
         try
         {
             var sub = new WebPush.PushSubscription(inscricao.Endpoint, inscricao.P256dh, inscricao.Auth);

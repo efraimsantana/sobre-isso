@@ -46,3 +46,26 @@ public class NotificationsUnitTests
         Assert.All(NotificationTypes.Todos, t => Assert.NotEqual("bi-bell", NotificationTypes.Icone(t)));
     }
 }
+
+public class NotificationsPushEndpointTests
+{
+    [Theory]
+    [InlineData("https://fcm.googleapis.com/fcm/send/abc", true)]
+    [InlineData("https://updates.push.services.mozilla.com/wpush/v2/abc", true)]
+    [InlineData("https://web.push.apple.com/QGx", true)]
+    [InlineData("https://wns2-bn3p.notify.windows.com/w/?token=x", true)]
+    [InlineData("https://FCM.googleapis.com/fcm/send/abc", true)]
+    [InlineData("http://fcm.googleapis.com/fcm/send/abc", false)]
+    [InlineData("https://fcm.googleapis.com:444/fcm/send/abc", false)]
+    [InlineData("https://fcm.googleapis.com.evil.test/x", false)]
+    [InlineData("https://evilfcm.googleapis.com/x", false)]
+    [InlineData("https://sub.fcm.googleapis.com/x", true)]
+    [InlineData("https://notgoogleapis.com/x", false)]
+    [InlineData("https://user@fcm.googleapis.com/x", false)]
+    [InlineData("https://localhost/x", false)]
+    [InlineData("https://10.0.0.5/x", false)]
+    [InlineData("nao-e-url", false)]
+    [InlineData(null, false)]
+    public void EndpointPermitido_SoServicosDePushConhecidos(string? endpoint, bool esperado) =>
+        Assert.Equal(esperado, new CnEndurance.Web.Features.Notifications.NotificationsOptions().EndpointPermitido(endpoint));
+}

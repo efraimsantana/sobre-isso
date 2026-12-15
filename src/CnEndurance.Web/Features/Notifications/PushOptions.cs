@@ -11,6 +11,24 @@ public sealed class NotificationsOptions
 
     public VapidOptions Vapid { get; set; } = new();
     public LembreteOptions Lembrete { get; set; } = new();
+
+    /// <summary>
+    /// Domínios aceitos como endpoint de inscrição Web Push (o próprio domínio ou subdomínios). O servidor faz POST
+    /// nesse endereço: sem a lista, qualquer usuário logado faria o servidor chamar URLs arbitrárias (SSRF).
+    /// Padrão: serviços de push do Chrome/Edge/Android (FCM), Firefox, Safari/iOS e Windows.
+    /// </summary>
+    public string[] DominiosPush { get; set; } =
+        ["fcm.googleapis.com", "push.services.mozilla.com", "push.apple.com", "notify.windows.com"];
+
+    /// <summary>Endpoint https em porta padrão e num domínio de <see cref="DominiosPush"/>.</summary>
+    public bool EndpointPermitido(string? endpoint) =>
+        Uri.TryCreate(endpoint, UriKind.Absolute, out var uri)
+        && uri.Scheme == Uri.UriSchemeHttps
+        && uri.IsDefaultPort
+        && string.IsNullOrEmpty(uri.UserInfo)
+        && DominiosPush.Any(d => !string.IsNullOrWhiteSpace(d)
+            && (uri.IdnHost.Equals(d, StringComparison.OrdinalIgnoreCase)
+                || uri.IdnHost.EndsWith("." + d, StringComparison.OrdinalIgnoreCase)));
 }
 
 public sealed class VapidOptions

@@ -76,6 +76,10 @@ além de chamar `NotifyAsync`.
 4. `wwwroot/sw.js` trata `push` (mostra a notificação com `title`, `body`, `url`, `tag`) e `notificationclick`
    (foca a janela aberta e navega para a URL, ou abre uma nova).
 5. Web Push exige HTTPS (em dev, `https://localhost:5001` funciona).
+6. **Segurança (SSRF):** o servidor faz POST no endpoint da inscrição, então só aceitamos endpoints `https` (porta
+   padrão) em `Notifications:DominiosPush` (padrão: `fcm.googleapis.com`, `push.services.mozilla.com`,
+   `push.apple.com`, `notify.windows.com` e subdomínios). Outros → 400. O `WebPushSender` repete a checagem e
+   descarta inscrições antigas fora da lista. Valores na configuração são **acrescentados** aos padrões.
 
 ## Lembrete diário
 

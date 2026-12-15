@@ -132,8 +132,19 @@ public partial class NotificationsTests(AppFixture app)
         var user = await app.CriarUsuarioAsync(Roles.Athlete);
         var client = await app.LoginAsync(user.Email!);
         var token = await TokenAsync(client);
-        var endpoint = Endpoint();
+        var endpoint = $"https://fcm.googleapis.com/fcm/send/{Guid.NewGuid():N}";
         var corpo = new { endpoint, keys = new { p256dh = "BPublicaDoNavegador", auth = "segredo" } };
+
+        // Endpoint fora dos serviços de push conhecidos (SSRF): rejeitado e nada gravado.
+        foreach (var ruim in new[] { "https://intranet.local/admin", "https://fcm.googleapis.com.evil.test/x", "http://fcm.googleapis.com/x",
+                     "https://fcm.googleapis.com:8443/x", "https://169.254.169.254/latest" })
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Post, "/notificacoes/push")
+            { Content = JsonContent.Create(new { endpoint = ruim, keys = new { p256dh = "p", auth = "a" } }) };
+            req.Headers.Add("RequestVerificationToken", token);
+            Assert.Equal(HttpStatusCode.BadRequest, (await client.SendAsync(req)).StatusCode);
+            await app.WithDbAsync(async db => Assert.False(await db.PushSubscriptions.AnyAsync(s => s.Endpoint == ruim)));
+        }
 
         using (var req = new HttpRequestMessage(HttpMethod.Post, "/notificacoes/push") { Content = JsonContent.Create(corpo) })
         {
