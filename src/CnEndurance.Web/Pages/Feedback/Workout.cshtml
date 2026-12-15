@@ -24,6 +24,13 @@
 
 <div class="cn-fb-registro">
 <form method="post" id="cn-fb-form" novalidate data-unidade="@sufixo">
+    @if (!ViewData.ModelState.IsValid)
+    {
+        @* O formulário é longo: o aviso no topo diz que há erro e o script leva o foco ao primeiro campo com erro. *@
+        <div class="alert alert-danger py-2 small" role="alert">
+            <i class="bi bi-exclamation-circle" aria-hidden="true"></i> Confira os campos marcados antes de salvar.
+        </div>
+    }
     <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
 
     <fieldset class="mb-3">
@@ -50,8 +57,8 @@
                 <span asp-validation-for="Input.Tempo" class="text-danger small"></span>
             </div>
             <div class="col-6">
-                <span class="form-label d-block">Pace médio</span>
-                <output id="cn-fb-pace" class="cn-big-num d-block" aria-live="polite">@(Model.PaceCalculado ?? "–")</output>
+                <span id="cn-fb-pace-rotulo" class="form-label d-block">Pace médio</span>
+                <output id="cn-fb-pace" class="cn-big-num d-block" aria-labelledby="cn-fb-pace-rotulo" aria-live="polite">@(Model.PaceCalculado ?? "–")</output>
             </div>
             <div class="col-6">
                 <label asp-for="Input.FcMedia" class="form-label">FC média (bpm)</label>
@@ -60,22 +67,22 @@
             </div>
         </div>
 
-        <fieldset class="mb-3">
+        <fieldset class="mb-3" aria-describedby="cn-fb-rpe-dica">
             <legend class="form-label fw-semibold mb-1">Esforço percebido (RPE 0–10)</legend>
-            <div class="cn-fb-rpe" role="radiogroup">
+            <div class="cn-fb-rpe">
                 @for (var i = 0; i <= 10; i++)
                 {
                     <input type="radio" class="btn-check" name="Input.Rpe" id="rpe-@i" value="@i" checked="@(Model.Input.Rpe == i)" />
                     <label class="btn btn-outline-secondary cn-num" for="rpe-@i" title="@FeedbackUi.RotuloRpe(i)">@i</label>
                 }
             </div>
-            <div class="small text-muted mt-1">0 = repouso · 5 = moderado · 10 = máximo</div>
+            <div id="cn-fb-rpe-dica" class="small text-muted mt-1">0 = repouso · 5 = moderado · 10 = máximo</div>
             <span asp-validation-for="Input.Rpe" class="text-danger small"></span>
         </fieldset>
 
         <fieldset class="mb-3">
             <legend class="form-label fw-semibold mb-1">Sensação</legend>
-            <div class="cn-fb-emojis" role="radiogroup">
+            <div class="cn-fb-emojis">
                 @foreach (var (valor, emoji, rotulo) in FeedbackUi.Sensacoes)
                 {
                     <input type="radio" class="btn-check" name="Input.Sensacao" id="sens-@valor" value="@valor" checked="@(Model.Input.Sensacao == valor)" />
@@ -144,8 +151,9 @@
     {
         <form method="post" asp-page-handler="Fotos" enctype="multipart/form-data" id="cn-fb-fotos-form" class="mt-2"
               data-max="@restantes" data-max-bytes="@WorkoutPhoto.MaxBytesUpload">
+            @* O input vem antes do rótulo: o foco por teclado fica no input escondido e o CSS desenha o anel no botão. *@
+            <input type="file" id="cn-fb-fotos" name="fotosEnviadas" accept="image/*" multiple class="visually-hidden cn-fb-fotos-input" />
             <label for="cn-fb-fotos" class="btn btn-outline-secondary btn-wide"><i class="bi bi-camera" aria-hidden="true"></i> Adicionar fotos</label>
-            <input type="file" id="cn-fb-fotos" name="fotosEnviadas" accept="image/*" multiple class="visually-hidden" />
             <div class="small text-muted mt-1">Até @restantes foto(s), 10 MB cada. A gente reduz o tamanho e remove a localização antes de enviar.</div>
             <div id="cn-fb-fotos-status" class="small mt-1" aria-live="polite"></div>
             <noscript><button type="submit" class="btn btn-primary mt-2">Enviar fotos</button></noscript>
