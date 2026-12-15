@@ -10,8 +10,9 @@
   --fc-button-bg-color: var(--cn-surface-2);
   --fc-button-border-color: var(--cn-border);
   --fc-button-hover-bg-color: var(--cn-surface);
-  --fc-button-hover-border-color: var(--cn-brand);
-  --fc-button-active-bg-color: var(--cn-brand);
+  --fc-button-hover-border-color: var(--cn-text-muted);
+  /* Vista ativa como escolha segmentada: tinta de laranja, sem competir com o "+ Treino". */
+  --fc-button-active-bg-color: var(--cn-brand-bg);
   --fc-button-active-border-color: var(--cn-brand);
   --fc-event-border-color: transparent;
   --fc-highlight-color: rgba(253, 86, 2, .15);
@@ -19,14 +20,18 @@
   border-radius: var(--cn-radius);
   padding: .5rem;
 }
-#cn-calendar .fc-toolbar-title { font-family: var(--cn-font-display); font-style: italic; font-weight: 800; font-size: 1.15rem; text-transform: capitalize; }
-#cn-calendar .fc-button { min-height: 36px; border-radius: 8px; font-weight: 600; text-transform: capitalize; }
+#cn-calendar .fc-toolbar-title { font-family: var(--cn-font-display); font-style: italic; font-weight: 800; font-size: 1.25rem; }
+#cn-calendar .fc-toolbar-title::first-letter { text-transform: uppercase; }
+#cn-calendar .fc-button { min-height: var(--cn-touch); min-width: var(--cn-touch); border-radius: 8px; font-weight: 600; text-transform: capitalize; }
 #cn-calendar .fc-button-primary:not(:disabled).fc-button-active,
-#cn-calendar .fc-button-primary:not(:disabled):active { color: var(--cn-on-brand); }
+#cn-calendar .fc-button-primary:not(:disabled):active { color: var(--cn-brand-text); }
 #cn-calendar .fc-col-header-cell-cushion,
 #cn-calendar .fc-daygrid-day-number,
 #cn-calendar .fc-list-day-text,
-#cn-calendar .fc-list-day-side-text { color: var(--cn-text); text-decoration: none; text-transform: capitalize; }
+#cn-calendar .fc-list-day-side-text { color: var(--cn-text); text-decoration: none; }
+#cn-calendar .fc-list-day-text, #cn-calendar .fc-list-day-side-text, #cn-calendar .fc-col-header-cell-cushion { display: inline-block; }
+#cn-calendar .fc-list-day-text::first-letter, #cn-calendar .fc-list-day-side-text::first-letter,
+#cn-calendar .fc-col-header-cell-cushion::first-letter { text-transform: uppercase; }
 #cn-calendar .fc-day-today .fc-daygrid-day-number { color: var(--cn-brand-text); font-weight: 700; }
 #cn-calendar .fc-list-day-cushion { background: var(--cn-surface-2); }
 #cn-calendar .fc-event { cursor: pointer; border-radius: 6px; padding: 1px 3px; }
@@ -48,6 +53,10 @@
 .cn-fc-skipped .cn-fc-titulo { text-decoration: none; }
 .cn-fc-skipped { opacity: .7; }
 .cn-fc-prova { font-weight: 700; box-shadow: 0 0 0 2px var(--cn-brand); }
+/* Prova e meta pelos tokens (o servidor manda cores fixas do tema escuro). */
+#cn-calendar :is(.fc-daygrid-event, .fc-timegrid-event).cn-fc-prova-alvo { background-color: var(--cn-brand) !important; color: var(--cn-on-brand) !important; }
+#cn-calendar :is(.fc-daygrid-event, .fc-timegrid-event).cn-fc-meta { background-color: var(--cn-surface-2) !important; color: var(--cn-text) !important; }
+#cn-calendar :is(.fc-daygrid-event, .fc-timegrid-event).cn-fc-prova-alvo .fc-event-main, #cn-calendar :is(.fc-daygrid-event, .fc-timegrid-event).cn-fc-meta .fc-event-main { color: inherit; }
 .cn-fc-prio { background: var(--cn-on-brand); color: var(--cn-brand); margin-left: auto; font-size: .65rem; }
 .fc-list .cn-fc-prova { box-shadow: none; }
 .fc-list .cn-fc-prova .cn-fc-titulo { color: var(--cn-brand-text); }

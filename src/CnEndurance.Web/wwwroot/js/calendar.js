@@ -56,7 +56,7 @@
     wrap.className = 'cn-fc-ev';
     if (p.kind === 'treino') {
       var dot = span('cn-cal-dot', '', 'Treinador: ' + p.treinador);
-      dot.style.background = p.corTreinador || '#FD5602';
+      dot.style.background = p.corTreinador || 'var(--cn-brand)';
       wrap.appendChild(dot);
       wrap.appendChild(span('cn-fc-status', p.statusIcone, p.status));
       if (p.conflito) wrap.appendChild(span('bi bi-exclamation-triangle-fill cn-fc-conflito-ico', '', 'Outro treinador tem treino neste dia'));
