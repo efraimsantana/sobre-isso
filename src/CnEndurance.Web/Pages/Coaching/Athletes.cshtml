@@ -17,6 +17,13 @@
     </div>
 </div>
 
+@* Atalhos do treinador (Catalog/Prescription/Zones). *@
+<div class="d-flex gap-2 mb-3 flex-wrap">
+    <a href="/catalogo" class="btn btn-outline-primary btn-sm"><i class="bi bi-journal-text" aria-hidden="true"></i> Catálogo</a>
+    <a href="/enviar" class="btn btn-outline-primary btn-sm"><i class="bi bi-send" aria-hidden="true"></i> Enviar treino</a>
+    <a href="/zonas/modelo" class="btn btn-outline-secondary btn-sm"><i class="bi bi-speedometer2" aria-hidden="true"></i> Modelo de zonas</a>
+</div>
+
 @if (Model.Pendentes.Count > 0)
 {
     <h2 class="cn-section-title">Solicitações (@Model.Pendentes.Count)</h2>
@@ -82,6 +89,12 @@
                 </div>
                 <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
             </a>
+            <div class="d-flex gap-1 pb-2 justify-content-end" aria-label="Atalhos de @a.Nome">
+                <a class="btn btn-sm btn-outline-secondary py-0" href="/atletas/@a.AthleteId/treinos" title="Treinos"><i class="bi bi-list-check" aria-hidden="true"></i><span class="visually-hidden">Treinos de @a.Nome</span></a>
+                <a class="btn btn-sm btn-outline-secondary py-0" href="/atletas/@a.AthleteId/zonas" title="Zonas"><i class="bi bi-speedometer2" aria-hidden="true"></i><span class="visually-hidden">Zonas de @a.Nome</span></a>
+                <a class="btn btn-sm btn-outline-secondary py-0" href="/atletas/@a.AthleteId/carga" title="Carga"><i class="bi bi-graph-up" aria-hidden="true"></i><span class="visually-hidden">Carga de @a.Nome</span></a>
+                <a class="btn btn-sm btn-outline-primary py-0" href="/enviar?atleta=@a.AthleteId" title="Enviar treino"><i class="bi bi-send" aria-hidden="true"></i><span class="visually-hidden">Enviar treino para @a.Nome</span></a>
+            </div>
         }
     </div>
 </div>

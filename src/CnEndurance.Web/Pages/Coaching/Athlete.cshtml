@@ -30,11 +30,12 @@
     </div>
 </div>
 
-@* Atalhos para as próximas fases (zonas: Fase 2; calendário: Fase 3; carga: Fase 4). *@
+@* Atalhos: treinos e zonas (Prescription/Zones), carga (Load), enviar do catálogo. Calendário: Fase 3. *@
 <div class="row g-2 mb-3">
-    <div class="col-4"><a class="btn btn-outline-primary w-100 disabled" aria-disabled="true" title="Em breve"><i class="bi bi-calendar3 d-block" aria-hidden="true"></i><small>Calendário</small></a></div>
-    <div class="col-4"><a class="btn btn-outline-primary w-100 disabled" aria-disabled="true" title="Em breve"><i class="bi bi-speedometer2 d-block" aria-hidden="true"></i><small>Zonas</small></a></div>
-    <div class="col-4"><a class="btn btn-outline-primary w-100 disabled" aria-disabled="true" title="Em breve"><i class="bi bi-graph-up d-block" aria-hidden="true"></i><small>Carga</small></a></div>
+    <div class="col-3"><a class="btn btn-outline-primary w-100 px-1" href="/atletas/@a.Id/treinos"><i class="bi bi-list-check d-block" aria-hidden="true"></i><small>Treinos</small></a></div>
+    <div class="col-3"><a class="btn btn-outline-primary w-100 px-1" href="/atletas/@a.Id/zonas"><i class="bi bi-speedometer2 d-block" aria-hidden="true"></i><small>Zonas</small></a></div>
+    <div class="col-3"><a class="btn btn-outline-primary w-100 px-1" href="/atletas/@a.Id/carga"><i class="bi bi-graph-up d-block" aria-hidden="true"></i><small>Carga</small></a></div>
+    <div class="col-3"><a class="btn btn-primary w-100 px-1" href="/enviar?atleta=@a.Id"><i class="bi bi-send d-block" aria-hidden="true"></i><small>Enviar</small></a></div>
 </div>
 
 <div class="card mb-3">
