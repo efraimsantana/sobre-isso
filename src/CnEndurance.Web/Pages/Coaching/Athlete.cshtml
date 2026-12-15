@@ -44,16 +44,16 @@
     <div class="card-body">
         <h2 class="cn-section-title mt-0">Dados</h2>
         <dl class="row mb-0 small">
-            <dt class="col-5">E-mail</dt><dd class="col-7 text-break">@a.Email</dd>
-            @if (a.Telefone is not null) { <dt class="col-5">Telefone</dt><dd class="col-7">@a.Telefone</dd> }
-            @if (idade is not null) { <dt class="col-5">Idade</dt><dd class="col-7 cn-num">@idade anos</dd> }
-            @if (p?.Sexo is { } s) { <dt class="col-5">Sexo</dt><dd class="col-7">@ProfileModel.Rotulo(s)</dd> }
-            @if (p?.NivelExperiencia is { } n) { <dt class="col-5">Nível</dt><dd class="col-7">@ProfileModel.Rotulo(n)</dd> }
-            @if (p?.PesoKg is { } peso) { <dt class="col-5">Peso</dt><dd class="col-7 cn-num">@peso.ToString("0.#") kg</dd> }
-            @if (p?.Objetivo is not null) { <dt class="col-5">Objetivo</dt><dd class="col-7">@p.Objetivo</dd> }
+            <dt class="col-5 col-md-3">E-mail</dt><dd class="col-7 col-md-9 text-break">@a.Email</dd>
+            @if (a.Telefone is not null) { <dt class="col-5 col-md-3">Telefone</dt><dd class="col-7 col-md-9">@a.Telefone</dd> }
+            @if (idade is not null) { <dt class="col-5 col-md-3">Idade</dt><dd class="col-7 col-md-9 cn-num">@idade anos</dd> }
+            @if (p?.Sexo is { } s) { <dt class="col-5 col-md-3">Sexo</dt><dd class="col-7 col-md-9">@ProfileModel.Rotulo(s)</dd> }
+            @if (p?.NivelExperiencia is { } n) { <dt class="col-5 col-md-3">Nível</dt><dd class="col-7 col-md-9">@ProfileModel.Rotulo(n)</dd> }
+            @if (p?.PesoKg is { } peso) { <dt class="col-5 col-md-3">Peso</dt><dd class="col-7 col-md-9 cn-num">@peso.ToString("0.#") kg</dd> }
+            @if (p?.Objetivo is not null) { <dt class="col-5 col-md-3">Objetivo</dt><dd class="col-7 col-md-9">@p.Objetivo</dd> }
             @if (Model.Ficha.OutrosTreinadores.Count > 0)
             {
-                <dt class="col-5">Outros treinadores</dt><dd class="col-7">@string.Join(", ", Model.Ficha.OutrosTreinadores)</dd>
+                <dt class="col-5 col-md-3">Outros treinadores</dt><dd class="col-7 col-md-9">@string.Join(", ", Model.Ficha.OutrosTreinadores)</dd>
             }
         </dl>
         @if (p?.ObservacoesSaude is not null)

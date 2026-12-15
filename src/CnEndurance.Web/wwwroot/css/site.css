@@ -79,6 +79,7 @@
   --cn-fs-label: .8rem;     /* rótulos em caixa-alta, chips e tags */
   --cn-fs-micro: .75rem;    /* piso: navegação inferior, contadores, eixo de gráfico, grade do plano */
   --cn-bottom-nav-h: 64px;
+  --cn-topbar-h: 60px; /* barra superior: botão de 44px + .5rem em cima e embaixo */
   --cn-touch: 44px;
 }
 
@@ -282,6 +283,12 @@ legend { font-size: 1rem; }
 .btn-check:focus-visible + .btn { box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
 
 .btn-wide { width: 100%; }
+/* 320px: escolhas segmentadas ("Concluído · Parcial · Não fiz", "Sistema · Claro · Escuro") não cabem com ícone;
+   o texto já diz a opção, então o ícone sai e o respiro lateral encolhe. */
+@media (max-width: 359.98px) {
+  .btn-group > .btn .bi { display: none; }
+  .btn-group > .btn { padding-inline: .5rem; }
+}
 
 /* Rótulo de seção (Label do DESIGN.md): Inter em caixa-alta, nunca Saira itálico, mesmo num h2. */
 .cn-section-title {
@@ -418,7 +425,8 @@ legend { font-size: 1rem; }
 
 .cn-bottom-nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030;
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  /* min-content: em 320px "Notificações" é mais largo que 1/5 da tela; a coluna cresce em vez de encostar no vizinho. */
+  display: grid; grid-template-columns: repeat(5, minmax(min-content, 1fr)); column-gap: 2px; padding-inline: 2px;
   height: calc(var(--cn-bottom-nav-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--cn-surface);
@@ -433,8 +441,29 @@ legend { font-size: 1rem; }
 .cn-bottom-nav a.active, .cn-bottom-nav a[aria-current="page"] { color: var(--cn-brand); }
 .cn-bottom-nav a:focus-visible { outline: 2px solid var(--cn-brand); outline-offset: -4px; }
 
+/* Desktop (treinador no computador): a navegação deixa de ser barra inferior e vira abas na barra superior,
+   com ícone e rótulo lado a lado. Logo e ações da barra alinham com a coluna de conteúdo (960px). */
 @media (min-width: 992px) {
-  .cn-bottom-nav { left: 50%; transform: translateX(-50%); max-width: 640px; border: 1px solid var(--cn-border); border-bottom: 0; border-radius: 16px 16px 0 0; }
+  .cn-topbar { padding-inline: max(1rem, calc((100% - 960px) / 2 + 1rem)); min-height: var(--cn-topbar-h); }
+  .cn-bottom-nav {
+    top: 0; bottom: auto; left: 50%; right: auto; transform: translateX(-50%);
+    display: flex; gap: .25rem; height: var(--cn-topbar-h); padding: 0;
+    background: transparent; border: 0;
+  }
+  .cn-bottom-nav a {
+    flex-direction: row; gap: .5rem; padding: 0 .875rem;
+    font-size: var(--cn-fs-meta); white-space: nowrap;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .cn-bottom-nav a .bi { font-size: 1.125rem; }
+  /* O contador fica sobre a quina do sino; com o rótulo ao lado, abre espaço para ele não cobrir o texto. */
+  .cn-bottom-nav a > .position-relative { margin-right: .5rem; }
+  .cn-bottom-nav a.active, .cn-bottom-nav a[aria-current="page"] { border-bottom-color: var(--cn-brand); }
+  .cn-bottom-nav a:focus-visible { outline-offset: -2px; }
+  .cn-main { padding-bottom: 3rem; }
+}
+@media (min-width: 992px) and (hover: hover) {
+  .cn-bottom-nav a:hover { color: var(--cn-text); }
 }
 
 .cn-auth { max-width: 440px; margin: 0 auto; }
@@ -443,6 +472,13 @@ legend { font-size: 1rem; }
 
 /* Logos por tema */
 [data-bs-theme="dark"] .cn-only-light, [data-bs-theme="light"] .cn-only-dark { display: none !important; }
+
+/* ---------- Painel do treinador ---------- */
+/* Desktop: as seções curtas do painel lado a lado, para ver tudo sem rolar; solicitações pendentes ocupam a largura. */
+@media (min-width: 992px) {
+  .cn-painel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; align-items: start; }
+  .cn-painel > .cn-painel-larga { grid-column: 1 / -1; }
+}
 
 /* ---------- Notificações ---------- */
 /* Nova: sobe um tom de superfície (The Tom antes de Sombra Rule) e leva um ponto laranja; lida: recua para o texto suave. */

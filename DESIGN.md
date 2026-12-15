@@ -241,7 +241,7 @@ Os tamanhos são tokens em `site.css` (`--cn-fs-page`, `--cn-fs-entity`, `--cn-f
 
 Mobile-first em uma coluna. A área principal (`.cn-main`) tem 1rem de respiro lateral, largura máxima de 960px centralizada, e reserva embaixo a altura da navegação inferior (64px) mais 1,5rem e a área segura do aparelho. Telas de autenticação estreitam para 440px.
 
-O ritmo vertical segue a escala do Bootstrap (0,25 / 0,5 / 1 / 1,5rem); cartões empilham com `mb-3` (1rem). Quebras observadas: 768px (grade do plano vira 7 colunas, calendário ganha mais respiro) e 992px (a navegação inferior vira uma barra flutuante de até 640px, centralizada, com cantos superiores de 16px). A barra superior é fixa no topo, translúcida com desfoque, respeitando `safe-area-inset-top`.
+O ritmo vertical segue a escala do Bootstrap (0,25 / 0,5 / 1 / 1,5rem); cartões empilham com `mb-3` (1rem). Quebras observadas: 768px (grade do plano vira 7 colunas, calendário ganha mais respiro) e 992px (desktop: a navegação inferior sobe para a barra superior como abas, a barra alinha logo e ações à coluna de 960px, o painel do treinador passa a duas colunas e o registro de treino põe a prescrição fixa à esquerda do formulário). Abaixo de 360px, grupos de botões segmentados escondem o ícone e mostram só o texto. A barra superior é fixa no topo, translúcida com desfoque, respeitando `safe-area-inset-top`.
 
 Densidade moderada: listas com 0,75rem por item e divisor de 1px; formulários com campos em largura total e botões largos (`.btn-wide`).
 
@@ -285,7 +285,8 @@ Campos em superfície 2, borda de 1px, cantos de 12px, altura mínima de 44px. N
 
 ### Navigation
 - **Barra superior:** monograma CN (32px) à esquerda; seletor de modo Atleta/Treinador e sair à direita.
-- **Navegação inferior:** 5 itens em grade (Hoje · Calendário · Registrar ou Atletas · Notificações · Perfil), ícone Bootstrap Icons de 1,35rem sobre rótulo de 0,72rem. Inativo em texto suave; ativo em laranja, com o ícone na versão preenchida e `aria-current="page"`. Foco com contorno laranja de 2px por dentro.
+- **Navegação inferior (celular e tablet):** 5 itens em grade (Hoje · Calendário · Registrar ou Atletas · Notificações · Perfil), ícone Bootstrap Icons de 1,35rem sobre rótulo Micro (0,75rem); as colunas crescem até o rótulo caber (`minmax(min-content, 1fr)`), então "Notificações" não encosta no vizinho em 320px. Inativo em texto suave; ativo em laranja, com o ícone ativo declarado por item (nem todo ícone tem versão `-fill`) e `aria-current="page"`. Foco com contorno laranja de 2px por dentro.
+- **Abas no topo (desktop, ≥992px):** o mesmo elemento de navegação, centralizado na barra superior, com ícone e rótulo Meta lado a lado; ativo em laranja com sublinhado de 2px no pé da barra. No HTML a navegação vem antes do `<main>`.
 
 ### Chips e tags
 - **Chip de zona** (`.cn-zone`): pílula com o texto "Z1…Z5" em negrito 0,8rem sobre a cor da zona; texto preto em todas (Z2 5,4:1, Z5 5,3:1; branco ficava em 3,7:1).

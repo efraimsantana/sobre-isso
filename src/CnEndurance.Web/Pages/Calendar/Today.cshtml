@@ -19,10 +19,11 @@
 {
     var p = Model.Painel!;
     <h1 class="h3 mb-3">Painel</h1>
+    <div class="cn-painel">
 
     @if (Model.Pendentes.Count > 0)
     {
-        <section class="mb-4" aria-labelledby="sec-pendentes">
+        <section class="mb-4 cn-painel-larga" aria-labelledby="sec-pendentes">
             <h2 class="h5" id="sec-pendentes"><i class="bi bi-person-plus text-muted" aria-hidden="true"></i> Solicitações pendentes (@Model.Pendentes.Count)</h2>
             <div class="list-group">
                 @foreach (var s in Model.Pendentes.Take(5))
@@ -112,6 +113,7 @@
             </div>
         }
     </section>
+    </div>
     return;
 }
 

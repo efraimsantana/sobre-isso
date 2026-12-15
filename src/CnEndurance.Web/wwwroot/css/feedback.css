@@ -31,3 +31,10 @@
 .cn-fb-stars label { font-size: 1.75rem; color: var(--cn-text-muted); cursor: pointer; min-width: var(--cn-touch); text-align: center; }
 .cn-fb-stars input:checked ~ label, .cn-fb-stars label:hover, .cn-fb-stars label:hover ~ label { color: var(--cn-brand); }
 .cn-fb-stars input:focus-visible + label { outline: 2px solid var(--cn-brand); border-radius: 6px; }
+
+/* Desktop: a prescrição fica fixa ao lado do formulário (o atleta confere o que era para fazer enquanto registra). */
+@media (min-width: 992px) {
+  .cn-fb-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem; align-items: start; }
+  .cn-fb-prescricao { position: sticky; top: calc(var(--cn-topbar-h) + 1rem); }
+  .cn-fb-registro { padding-top: 1rem; }
+}

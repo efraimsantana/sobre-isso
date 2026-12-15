@@ -11,6 +11,8 @@
 <partial name="_StatusMessage" model="Model.StatusMessage" />
 
 <a href="@FeedbackRoutes.Registrar" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left"></i> Voltar</a>
+<div class="cn-fb-layout">
+<div class="cn-fb-prescricao">
 <div class="card cn-card-accent my-3">
     <div class="card-body">
         <div class="small text-muted"><span class="cn-cap">@w.Data.ToString("dddd, dd/MM")</span> · @FeedbackUi.NomeTipo(w.Tipo) · @Model.TreinadorNome</div>
@@ -18,13 +20,15 @@
         <partial name="_WorkoutStructure" model="await Estruturas.ParaTreinoAsync(w, CurrentUser.Unidade)" />
     </div>
 </div>
+</div>
 
+<div class="cn-fb-registro">
 <form method="post" id="cn-fb-form" novalidate data-unidade="@sufixo">
     <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
 
     <fieldset class="mb-3">
         <legend class="form-label fw-semibold">Como foi?</legend>
-        <div class="btn-group w-100" role="group">
+        <div class="btn-group w-100 cn-fb-resultado" role="group">
             @foreach (var (valor, texto, icone) in new[] { (ResultadoTreino.Concluido, "Concluído", "bi-check-circle"), (ResultadoTreino.Parcial, "Parcial", "bi-circle-half"), (ResultadoTreino.NaoFiz, "Não fiz", "bi-x-circle") })
             {
                 <input type="radio" class="btn-check" name="Input.Resultado" id="res-@valor" value="@valor" checked="@(Model.Input.Resultado == valor)" />
@@ -152,6 +156,8 @@
         <p class="small text-muted">Limite de @WorkoutPhoto.MaxPorTreino fotos atingido. Exclua uma para enviar outra.</p>
     }
 </section>
+</div>
+</div>
 
 @section Head { <link rel="stylesheet" href="~/css/feedback.css" asp-append-version="true" /> }
 @section Scripts { <script src="~/js/feedback-register.js" asp-append-version="true"></script> }

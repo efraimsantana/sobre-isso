@@ -64,14 +64,15 @@
         </div>
     </header>
 
+    @if (!hideNav)
+    {
+        @* Antes do <main>: no celular fica fixa embaixo; a partir de 992px sobe para a barra superior (site.css). *@
+        <partial name="_BottomNav" />
+    }
+
     <main class="cn-main @(hideNav ? "cn-no-nav" : "")" role="main">
         @RenderBody()
     </main>
-
-    @if (!hideNav)
-    {
-        <partial name="_BottomNav" />
-    }
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/lib/htmx/htmx.min.js"></script>
