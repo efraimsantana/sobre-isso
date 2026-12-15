@@ -363,6 +363,15 @@ legend { font-size: 1rem; }
   font-size: var(--cn-fs-meta); color: var(--cn-text-muted); text-decoration: none;
 }
 .cn-voltar:hover { color: var(--cn-text); }
+
+/* Ícone de ação repetida em lista (ex.: "+" de cada dia): cinza, não laranja, com toque de 44px.
+   As margens negativas mantêm a altura da linha e o ícone alinhado à borda direita. */
+.cn-icone-toque {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: var(--cn-touch); min-height: var(--cn-touch); margin: -.75rem -.75rem -.75rem 0;
+  color: var(--cn-text-muted); text-decoration: none;
+}
+.cn-icone-toque:hover { color: var(--cn-text); }
 /* Barra lateral na cor do tipo de treino: style="--cn-tipo: …" no elemento. */
 .cn-tipo-bar { border-left: 4px solid var(--cn-tipo, var(--cn-border)); }
 

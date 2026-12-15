@@ -41,7 +41,7 @@
     <section aria-label="@Datas.Longa(dia)">
         <div class="d-flex align-items-center justify-content-between">
             <h2 class="h6 mb-1 @(hoje ? "text-brand" : "text-muted")">@Datas.Curta(dia)@(hoje ? " · hoje" : "")</h2>
-            <a class="small text-decoration-none" href="@baseUrl/novo?data=@Datas.Iso(dia)" aria-label="Novo treino em @Datas.Curta(dia)"><i class="bi bi-plus-circle"></i></a>
+            <a class="cn-icone-toque" href="@baseUrl/novo?data=@Datas.Iso(dia)" aria-label="Novo treino em @Datas.Curta(dia)" title="Novo treino"><i class="bi bi-plus-circle" aria-hidden="true"></i></a>
         </div>
         @if (doDia is null)
         {
