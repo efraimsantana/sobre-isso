@@ -26,9 +26,9 @@
     var semCarga = semanas.All(s => s.CargaSrpe == 0);
 }
 <div class="cn-load-chart mb-3">
-    <div class="d-flex justify-content-between align-items-baseline">
+    <div class="d-flex flex-wrap justify-content-between align-items-baseline column-gap-2">
         <h3 class="h6 m-0">Volume de @LoadAlertRules.NomeModalidade(Model.Modalidade) (@sufixo)</h3>
-        <div class="small text-muted"><span class="cn-load-key cn-load-key-plan"></span> planejado <span class="cn-load-key cn-load-key-real ms-2"></span> realizado</div>
+        <div class="small text-muted"><span class="text-nowrap"><span class="cn-load-key cn-load-key-plan"></span> planejado</span> <span class="text-nowrap ms-2"><span class="cn-load-key cn-load-key-real"></span> realizado</span></div>
     </div>
     <svg viewBox="0 0 @W @H" class="w-100" preserveAspectRatio="xMinYMid meet" role="img" aria-labelledby="vol-title">
         <title id="vol-title">Volume semanal planejado e realizado das últimas @semanas.Count semanas</title>
