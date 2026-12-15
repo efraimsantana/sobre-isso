@@ -49,7 +49,7 @@ public class GoalsTests(AppFixture app)
         campos["Input.ResultadoTempo"] = "1:52:40";
         var edit = await clientAtleta.PostFormAsync($"/provas/editar/{g.Id}", campos);
         Assert.Equal(HttpStatusCode.Redirect, edit.StatusCode);
-        await app.WithDbAsync(async db => Assert.Equal(6760, (await db.AthleteGoals.AsNoTracking().SingleAsync(x => x.Id == g.Id)).Resultado!.TempoSeg));
+        await app.WithDbAsync(async db => Assert.Equal(6760, (await db.AthleteGoals.AsNoTracking().SingleAsync(x => x.Id == g.Id)).Resultado.TempoSeg));
 
         // Erro de validação volta para a página.
         var invalida = await clientAtleta.PostFormAsync("/provas/editar", new() { ["Input.Tipo"] = "Prova", ["Input.Nome"] = "Sem data" });

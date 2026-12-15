@@ -14,8 +14,11 @@ public class AthleteGoal
     public int? TempoAlvoSeg { get; set; }
     public string? Local { get; set; }
     public GoalPrioridade Prioridade { get; set; } = GoalPrioridade.B;
-    /// <summary>Resultado (preenchido após a prova). Colunas resultado_tempo_seg / resultado_comentario.</summary>
-    public GoalResultado? Resultado { get; set; }
+    /// <summary>
+    /// Resultado (preenchido após a prova). Colunas resultado_tempo_seg / resultado_comentario. Sempre presente
+    /// (dependente obrigatório, campos nulos = sem resultado) para o EF não precisar adivinhar se ele existe.
+    /// </summary>
+    public GoalResultado Resultado { get; set; } = new();
     public Guid CriadoPorId { get; set; }
     public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
 }

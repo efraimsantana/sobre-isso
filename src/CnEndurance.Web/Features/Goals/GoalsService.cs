@@ -34,8 +34,8 @@ public class GoalForm
         TempoAlvo = g.TempoAlvoSeg is int s ? UnitFormatter.FormatarDuracao(s) : null,
         Local = g.Local,
         Prioridade = g.Prioridade,
-        ResultadoTempo = g.Resultado?.TempoSeg is int r ? UnitFormatter.FormatarDuracao(r) : null,
-        ResultadoComentario = g.Resultado?.Comentario,
+        ResultadoTempo = g.Resultado.TempoSeg is int r ? UnitFormatter.FormatarDuracao(r) : null,
+        ResultadoComentario = g.Resultado.Comentario,
     };
 }
 
@@ -197,9 +197,7 @@ public sealed class GoalsService(AppDbContext db, ICoachingAccess access) : IGoa
         g.TempoAlvoSeg = alvo;
         g.Local = string.IsNullOrEmpty(local) ? null : local;
         g.Prioridade = f.Prioridade;
-        g.Resultado = resultado is null && string.IsNullOrEmpty(comentario)
-            ? null
-            : new GoalResultado { TempoSeg = resultado, Comentario = string.IsNullOrEmpty(comentario) ? null : comentario };
+        g.Resultado = new GoalResultado { TempoSeg = resultado, Comentario = string.IsNullOrEmpty(comentario) ? null : comentario };
         return erros;
     }
 

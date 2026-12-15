@@ -129,7 +129,8 @@ public class PlansDatesTests
         Assert.Empty(erros);
         Assert.InRange(g.DistanciaM!.Value, 21000, 21200);
         Assert.Equal(6900, g.TempoAlvoSeg);
-        Assert.Null(g.Resultado);
+        Assert.Null(g.Resultado.TempoSeg);
+        Assert.Null(g.Resultado.Comentario);
 
         // Objetivo pode não ter data.
         Assert.Empty(GoalsService.Aplicar(new AthleteGoal(), new GoalForm { Nome = "Correr 1000 km no ano", Tipo = GoalTipo.Objetivo }, UnidadeDistancia.Km));

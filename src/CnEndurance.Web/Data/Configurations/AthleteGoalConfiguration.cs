@@ -17,6 +17,8 @@ public class AthleteGoalConfiguration : IEntityTypeConfiguration<AthleteGoal>
             r.Property(p => p.TempoSeg).HasColumnName("resultado_tempo_seg");
             r.Property(p => p.Comentario).HasColumnName("resultado_comentario").HasMaxLength(2000);
         });
+        // Dependente obrigatório: sem isso o EF avisa que não consegue distinguir "sem resultado" de "resultado vazio".
+        b.Navigation(x => x.Resultado).IsRequired();
         b.HasIndex(x => new { x.AthleteId, x.Data });
     }
 }

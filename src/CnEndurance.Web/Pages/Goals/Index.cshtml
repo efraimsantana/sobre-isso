@@ -64,7 +64,7 @@
                         @if (g.TempoAlvoSeg is int s) { <span class="cn-num">· alvo @UnitFormatter.FormatarDuracao(s)</span> }
                         @if (g.Local is not null) { <span>· @g.Local</span> }
                     </div>
-                    @if (g.Resultado?.TempoSeg is int r)
+                    @if (g.Resultado.TempoSeg is int r)
                     {
                         <div class="small cn-status-completed"><i class="bi bi-trophy" aria-hidden="true"></i> Resultado: <span class="cn-num">@UnitFormatter.FormatarDuracao(r)</span></div>
                     }
