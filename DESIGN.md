@@ -174,11 +174,15 @@ Uma paleta quase monocromática de pretos e grafites, com um único acento quent
 - **Zonas:** Z1 #94A3B8, Z2 #3B82F6, Z3 #22C55E, Z4 #F59E0B, Z5 #EF4444. Z4 é âmbar para não se confundir com o laranja da marca.
 - **Tipos de treino** (etiqueta do calendário, definidos em `Domain/TiposTreino.cs`): Regenerativo #94A3B8, Rodagem #3B82F6, Longão #8B5CF6, Tempo Run #F59E0B, Intervalado #EF4444, Fartlek #EAB308, Subida #A16207, Prova #FD5602, Fortalecimento #14B8A6, Descanso #525252.
 - **Modalidades** (reservadas para quando ciclismo e natação forem ativados): Corrida #FD5602, Ciclismo #3B82F6, Natação #06B6D4.
+- **Tintas de status** (`--cn-success-bg`, `--cn-warning-bg`, `--cn-danger-bg`, `--cn-brand-bg` e as bordas `--cn-*-line`): a cor de status misturada à superfície (14% no escuro, 10% no claro; borda a 45%), sem transparência. Fundo de alertas, badges de status, opção marcada em escolhas segmentadas, item ativo de lista e o dia de hoje no calendário.
+- **Texto de erro** (`--cn-danger-text`): igual ao Perigo no escuro; no claro #B91C1C (6,0:1 sobre #F5F5F5), porque #DC2626 fica em 4,4:1 no fundo da página.
+- **Borda forte** (`--cn-border-strong`: #3D3D3D; claro #CFCFCF): contorno de controles neutros (botão secundário, opções não marcadas, checkbox).
+- **Camada semântica do Bootstrap:** `text-*`, `text-bg-*`, `alert-*`, `*-bg-subtle`, `*-text-emphasis`, validação e listas são remapeados nos status CN em `site.css`. "Info" não tem matiz na paleta e vira neutro; nenhum azul compilado do Bootstrap (#0D6EFD, #86B7FE) deve aparecer em foco, seleção ou estado ativo.
 
 ### Named Rules
 **The Preto-sobre-Laranja Rule.** Texto sobre o laranja CN é sempre #0A0A0A (6,1:1). Branco sobre laranja não passa no WCAG AA e é proibido.
 
-**The Laranja Escasso Rule.** Numa tela, o laranja marca a ação principal e o estado ativo, e só. Se três coisas estão laranja, nenhuma está.
+**The Laranja Escasso Rule.** Numa tela, o laranja marca a ação principal e o estado ativo, e só. Se três coisas estão laranja, nenhuma está. Ação secundária usa o botão neutro; ícone de seção usa texto suave ou a cor de status que ele representa.
 
 **The Rótulo Sempre Rule.** Cor de zona, tipo ou status nunca aparece sozinha: zona leva "Z1…Z5", status leva ✓ ◐ ✕, tipo leva o nome.
 
@@ -237,7 +241,8 @@ O único ornamento é a **faixa diagonal** (`.cn-stripes`, listras a -60° em la
 Largos, firmes, legíveis com o polegar.
 - **Primário** (`.btn-primary`): fundo laranja CN, texto preto, peso 600, cantos de 12px, altura mínima de 44px. Hover #FF6A1F, pressionado #E14C00; desabilitado mantém as cores com a opacidade do Bootstrap.
 - **Contorno** (`.btn-outline-primary`): borda laranja, texto laranja (claro: #C2410C); no hover enche de laranja com texto preto.
-- **Secundário** (`.btn-outline-secondary`): ações neutras (cancelar, filtros). **Perigo** (`.btn-outline-danger`): excluir, encerrar vínculo.
+- **Secundário** (`.btn-outline-secondary`): ações neutras (cancelar, filtros, trocar foto, marcar como lida, resolver alerta), texto do corpo e borda forte. **Perigo** (`.btn-outline-danger`): excluir, encerrar vínculo, em `--cn-danger-text` com borda de tinta.
+- **Escolha segmentada** (`.btn-check` + `.btn-outline-primary`: unidade, tema, origem): opções neutras; a marcada ganha tinta laranja, borda laranja e texto laranja. Assim a escolha não compete com o botão primário da tela.
 - **Foco:** anel laranja a 35%.
 
 ### Cards
@@ -266,6 +271,9 @@ FullCalendar tematizado pelos tokens: fundo de superfície com cantos de 12px, t
 - **Fotos** (`.cn-fb-photos`): grade quadrada de 96px mínimos, cantos de 12px.
 - **Gráfico de carga:** SVG com barras em laranja CN (a semana atual em laranja a 65%), planejado em contorno tracejado de texto suave.
 - **Alerta de carga:** cartão com barra lateral de 4px em âmbar (atenção) ou vermelho (dor).
+- **Alertas** (`.alert-*`): fundo em tinta de status, borda da mesma cor, texto do corpo; o ícone inicial leva a cor do status.
+- **Notificações:** a não lida sobe para superfície 2 com borda forte, título em negrito e um ponto laranja de 8px (com "Não lida" para leitor de tela); a lida recua para o fundo e texto suave. O ícone só ganha cor quando o tipo tem sentido de status (alerta de carga em âmbar; treino registrado e vínculo aceito em verde).
+- **Painel do treinador:** ícones de seção em texto suave; o de alertas vira âmbar quando há alerta aberto. Nenhum ícone de seção usa o laranja.
 
 ## Do's and Don'ts
 
