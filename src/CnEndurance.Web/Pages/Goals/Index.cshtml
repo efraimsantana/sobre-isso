@@ -49,7 +49,7 @@
 {
     var g = item.Goal;
     var passada = g.Data is DateOnly d0 && d0 < hoje;
-    <a class="card text-decoration-none text-reset @(passada ? "opacity-75" : "")" href="/provas/editar/@g.Id" style="border-left:4px solid @(g.Tipo == GoalTipo.Prova ? "var(--cn-brand)" : "var(--cn-border)")">
+    <a class="card text-decoration-none text-reset cn-tipo-bar @(passada ? "opacity-75" : "")" href="/provas/editar/@g.Id" style="--cn-tipo:@(g.Tipo == GoalTipo.Prova ? "var(--cn-brand)" : "var(--cn-border-strong)")">
         <div class="card-body py-2">
             <div class="d-flex justify-content-between gap-2">
                 <div>

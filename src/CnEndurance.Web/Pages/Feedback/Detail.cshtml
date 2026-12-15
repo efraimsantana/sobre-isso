@@ -32,7 +32,7 @@
 <section class="card mb-3" aria-labelledby="execucao">
     <div class="card-body">
         <div class="d-flex justify-content-between align-items-center mb-2">
-            <h2 id="execucao" class="h6 text-uppercase text-muted m-0">Execução</h2>
+            <h2 id="execucao" class="cn-section-title mt-0 m-0">Execução</h2>
             @if (d.SouAtleta)
             {
                 <a class="btn btn-sm btn-outline-primary" href="@FeedbackRoutes.RegistrarTreino(w.Id)">
@@ -92,7 +92,7 @@
 <section id="fotos" class="card mb-3" aria-labelledby="fotos-titulo">
     <div class="card-body">
         <div class="d-flex justify-content-between align-items-center mb-2">
-            <h2 id="fotos-titulo" class="h6 text-uppercase text-muted m-0">Fotos</h2>
+            <h2 id="fotos-titulo" class="cn-section-title mt-0 m-0">Fotos</h2>
             @if (d.SouAtleta && d.Fotos.Count < WorkoutPhoto.MaxPorTreino)
             {
                 <a class="btn btn-sm btn-outline-primary" href="@(FeedbackRoutes.RegistrarTreino(w.Id))#fotos"><i class="bi bi-camera"></i> Adicionar</a>
@@ -105,7 +105,7 @@
 
 <section id="avaliacao" class="card mb-3" aria-labelledby="avaliacao-titulo">
     <div class="card-body">
-        <h2 id="avaliacao-titulo" class="h6 text-uppercase text-muted">Avaliação do treinador</h2>
+        <h2 id="avaliacao-titulo" class="cn-section-title mt-0">Avaliação do treinador</h2>
         @if (d.Review is { } rv)
         {
             <div class="mb-2" aria-label="Nota @rv.Nota de 5">
@@ -142,7 +142,7 @@
 
 <section id="conversa" class="card mb-3" aria-labelledby="conversa-titulo">
     <div class="card-body">
-        <h2 id="conversa-titulo" class="h6 text-uppercase text-muted">Conversa</h2>
+        <h2 id="conversa-titulo" class="cn-section-title mt-0">Conversa</h2>
         <partial name="_FeedbackConversation" model="Model.Conversa" />
     </div>
 </section>

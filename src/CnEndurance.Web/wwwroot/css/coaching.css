@@ -12,4 +12,3 @@
 .cn-convite-link { font-family: ui-monospace, monospace; word-break: break-all; }
 .cn-chip-filtros { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem; }
 .cn-chip-filtros .btn { white-space: nowrap; }
-.cn-section-title { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--cn-text-muted); margin: 1.25rem 0 .5rem; }

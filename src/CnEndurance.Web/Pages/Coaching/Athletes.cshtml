@@ -12,15 +12,15 @@
 <div class="d-flex align-items-center justify-content-between mb-3 gap-2">
     <h1 class="h3 mb-0">Meus atletas</h1>
     <div class="d-flex gap-2">
-        <a asp-page="/Coaching/Groups" class="btn btn-outline-primary btn-sm" title="Grupos"><i class="bi bi-collection" aria-hidden="true"></i><span class="visually-hidden">Grupos</span></a>
+        <a asp-page="/Coaching/Groups" class="btn btn-outline-secondary btn-sm cn-btn-icone" title="Grupos"><i class="bi bi-collection" aria-hidden="true"></i><span class="visually-hidden">Grupos</span></a>
         <a asp-page="/Coaching/Invite" class="btn btn-primary btn-sm"><i class="bi bi-qr-code" aria-hidden="true"></i> Convidar</a>
     </div>
 </div>
 
 @* Atalhos do treinador (Catalog/Prescription/Zones). *@
 <div class="d-flex gap-2 mb-3 flex-wrap">
-    <a href="/catalogo" class="btn btn-outline-primary btn-sm"><i class="bi bi-journal-text" aria-hidden="true"></i> Catálogo</a>
-    <a href="/enviar" class="btn btn-outline-primary btn-sm"><i class="bi bi-send" aria-hidden="true"></i> Enviar treino</a>
+    <a href="/catalogo" class="btn btn-outline-secondary btn-sm"><i class="bi bi-journal-text" aria-hidden="true"></i> Catálogo</a>
+    <a href="/enviar" class="btn btn-outline-secondary btn-sm"><i class="bi bi-send" aria-hidden="true"></i> Enviar treino</a>
     <a href="/zonas/modelo" class="btn btn-outline-secondary btn-sm"><i class="bi bi-speedometer2" aria-hidden="true"></i> Modelo de zonas</a>
 </div>
 
@@ -57,11 +57,11 @@
 
 @if (Model.Grupos.Count > 0)
 {
-    <nav class="cn-chip-filtros mb-2" aria-label="Filtrar por grupo">
-        <a href="/atletas" class="btn btn-sm @(Model.GrupoId is null ? "btn-primary" : "btn-outline-primary")">Todos</a>
+    <nav class="cn-chip-filtros cn-seg mb-2" aria-label="Filtrar por grupo">
+        <a href="/atletas" class="btn btn-sm btn-outline-primary @(Model.GrupoId is null ? "active" : null)" aria-current="@(Model.GrupoId is null ? "true" : null)">Todos</a>
         @foreach (var g in Model.Grupos)
         {
-            <a href="/atletas?grupo=@g.Id" class="btn btn-sm @(Model.GrupoId == g.Id ? "btn-primary" : "btn-outline-primary")">
+            <a href="/atletas?grupo=@g.Id" class="btn btn-sm btn-outline-primary @(Model.GrupoId == g.Id ? "active" : null)" aria-current="@(Model.GrupoId == g.Id ? "true" : null)">
                 <span class="cn-dot" style="background:@(g.Cor ?? "var(--cn-text-muted)")"></span> @g.Nome
             </a>
         }
@@ -90,10 +90,10 @@
                 <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
             </a>
             <div class="d-flex gap-1 pb-2 justify-content-end" aria-label="Atalhos de @a.Nome">
-                <a class="btn btn-sm btn-outline-secondary py-0" href="/atletas/@a.AthleteId/treinos" title="Treinos"><i class="bi bi-list-check" aria-hidden="true"></i><span class="visually-hidden">Treinos de @a.Nome</span></a>
-                <a class="btn btn-sm btn-outline-secondary py-0" href="/atletas/@a.AthleteId/zonas" title="Zonas"><i class="bi bi-speedometer2" aria-hidden="true"></i><span class="visually-hidden">Zonas de @a.Nome</span></a>
-                <a class="btn btn-sm btn-outline-secondary py-0" href="/atletas/@a.AthleteId/carga" title="Carga"><i class="bi bi-graph-up" aria-hidden="true"></i><span class="visually-hidden">Carga de @a.Nome</span></a>
-                <a class="btn btn-sm btn-outline-primary py-0" href="/enviar?atleta=@a.AthleteId" title="Enviar treino"><i class="bi bi-send" aria-hidden="true"></i><span class="visually-hidden">Enviar treino para @a.Nome</span></a>
+                <a class="btn btn-sm btn-outline-secondary cn-btn-icone" href="/atletas/@a.AthleteId/treinos" title="Treinos"><i class="bi bi-list-check" aria-hidden="true"></i><span class="visually-hidden">Treinos de @a.Nome</span></a>
+                <a class="btn btn-sm btn-outline-secondary cn-btn-icone" href="/atletas/@a.AthleteId/zonas" title="Zonas"><i class="bi bi-speedometer2" aria-hidden="true"></i><span class="visually-hidden">Zonas de @a.Nome</span></a>
+                <a class="btn btn-sm btn-outline-secondary cn-btn-icone" href="/atletas/@a.AthleteId/carga" title="Carga"><i class="bi bi-graph-up" aria-hidden="true"></i><span class="visually-hidden">Carga de @a.Nome</span></a>
+                <a class="btn btn-sm btn-outline-secondary cn-btn-icone" href="/enviar?atleta=@a.AthleteId" title="Enviar treino"><i class="bi bi-send" aria-hidden="true"></i><span class="visually-hidden">Enviar treino para @a.Nome</span></a>
             </div>
         }
     </div>

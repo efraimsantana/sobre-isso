@@ -23,10 +23,10 @@
 <div class="list-group mb-3">
     @foreach (var t in Model.Treinos)
     {
-        <div class="list-group-item" style="border-left:4px solid @TiposTreino.Cor(t.Tipo)">
+        <div class="list-group-item cn-tipo-bar" style="--cn-tipo:@TiposTreino.Cor(t.Tipo)">
             <div class="d-flex justify-content-between gap-2">
                 <span class="fw-semibold">@t.Nome</span>
-                <span class="small text-muted text-capitalize">@Datas.Curta(t.Data)</span>
+                <span class="small text-muted cn-cap">@Datas.Curta(t.Data)</span>
             </div>
             <div class="small text-muted">@TiposTreino.Rotulo(t.Tipo)
                 @if (CnEndurance.Web.Features.Catalog.WorkoutEstimator.Estimar(t.Estrutura).Texto(u) is string e) { <span class="cn-num">· @e</span> }

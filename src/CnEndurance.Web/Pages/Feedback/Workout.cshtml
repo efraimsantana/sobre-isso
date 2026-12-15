@@ -13,7 +13,7 @@
 <a href="@FeedbackRoutes.Registrar" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left"></i> Voltar</a>
 <div class="card cn-card-accent my-3">
     <div class="card-body">
-        <div class="small text-muted">@w.Data.ToString("dddd, dd/MM") · @FeedbackUi.NomeTipo(w.Tipo) · @Model.TreinadorNome</div>
+        <div class="small text-muted"><span class="cn-cap">@w.Data.ToString("dddd, dd/MM")</span> · @FeedbackUi.NomeTipo(w.Tipo) · @Model.TreinadorNome</div>
         <h1 class="h4 mb-2">@w.Nome</h1>
         <partial name="_WorkoutStructure" model="await Estruturas.ParaTreinoAsync(w, CurrentUser.Unidade)" />
     </div>
@@ -134,13 +134,13 @@
 </form>
 
 <section id="fotos" class="mt-4" aria-labelledby="fotos-titulo">
-    <h2 id="fotos-titulo" class="h6 text-uppercase text-muted">Fotos (@Model.Fotos.Count/@WorkoutPhoto.MaxPorTreino)</h2>
+    <h2 id="fotos-titulo" class="cn-section-title mt-0">Fotos (@Model.Fotos.Count/@WorkoutPhoto.MaxPorTreino)</h2>
     <partial name="_FeedbackPhotos" model="Model.Fotos" />
     @if (restantes > 0)
     {
         <form method="post" asp-page-handler="Fotos" enctype="multipart/form-data" id="cn-fb-fotos-form" class="mt-2"
               data-max="@restantes" data-max-bytes="@WorkoutPhoto.MaxBytesUpload">
-            <label for="cn-fb-fotos" class="btn btn-outline-primary btn-wide"><i class="bi bi-camera" aria-hidden="true"></i> Adicionar fotos</label>
+            <label for="cn-fb-fotos" class="btn btn-outline-secondary btn-wide"><i class="bi bi-camera" aria-hidden="true"></i> Adicionar fotos</label>
             <input type="file" id="cn-fb-fotos" name="fotosEnviadas" accept="image/*" multiple class="visually-hidden" />
             <div class="small text-muted mt-1">Até @restantes foto(s), 10 MB cada. A gente reduz o tamanho e remove a localização antes de enviar.</div>
             <div id="cn-fb-fotos-status" class="small mt-1" aria-live="polite"></div>

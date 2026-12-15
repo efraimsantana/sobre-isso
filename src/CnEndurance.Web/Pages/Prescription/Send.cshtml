@@ -74,13 +74,13 @@ else
                 </div>
             }
         </div>
-        <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="cnAdicionarData()"><i class="bi bi-plus-lg"></i> Outra data</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary mt-2" onclick="cnAdicionarData()"><i class="bi bi-plus-lg"></i> Outra data</button>
         <label class="form-label mt-3" for="Nota">Nota para os atletas (opcional)</label>
         <textarea class="form-control" id="Nota" name="Nota" rows="2" maxlength="2000">@Model.Nota</textarea>
     </div></div>
 
     <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-outline-primary flex-fill" asp-page-handler="Previa"><i class="bi bi-eye"></i> Pré-visualizar</button>
+        <button type="submit" class="btn btn-outline-secondary flex-fill" asp-page-handler="Previa"><i class="bi bi-eye"></i> Pré-visualizar</button>
         <button type="submit" class="btn btn-primary flex-fill" asp-page-handler="Enviar"><i class="bi bi-send"></i> Enviar</button>
     </div>
 </form>

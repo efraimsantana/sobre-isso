@@ -161,7 +161,16 @@ h1, h2, h3, .cn-display {
 .text-brand { color: var(--cn-brand-text) !important; }
 
 /* Botões: laranja com texto PRETO (contraste AA). Altura mínima de toque 44px. */
-.btn { min-height: var(--cn-touch); border-radius: var(--cn-radius); font-weight: 600; --bs-btn-focus-box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
+/* inline-flex centraliza ícone e texto na altura de toque (com min-height, o texto ficava grudado no topo). */
+.btn {
+  min-height: var(--cn-touch); border-radius: var(--cn-radius); font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: .375rem;
+  --bs-btn-focus-box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color);
+}
+.btn.d-block, .btn.w-100, .btn-wide { display: flex; }
+.btn.dropdown-toggle::after { margin-left: 0; }
+/* Botão só com ícone: quadrado de 44px. */
+.cn-btn-icone { min-width: var(--cn-touch); padding-inline: 0; }
 .btn-primary {
   --bs-btn-bg: var(--cn-brand);
   --bs-btn-border-color: var(--cn-brand);
@@ -234,8 +243,20 @@ h1, h2, h3, .cn-display {
   --bs-btn-hover-border-color: var(--cn-text-muted);
   --bs-btn-hover-color: var(--cn-text);
 }
+/* O mesmo vale para grupos de links segmentados (.cn-seg: períodos da carga, filtro de grupo, modo). */
+.cn-seg .btn {
+  --bs-btn-color: var(--cn-text);
+  --bs-btn-border-color: var(--cn-border-strong);
+  --bs-btn-hover-bg: var(--cn-surface-2);
+  --bs-btn-hover-border-color: var(--cn-text-muted);
+  --bs-btn-hover-color: var(--cn-text);
+  --bs-btn-active-bg: var(--cn-brand-bg);
+  --bs-btn-active-border-color: var(--cn-brand);
+  --bs-btn-active-color: var(--cn-brand-text);
+}
 .btn-check:checked + .btn-outline-primary,
-.btn-check + .btn-outline-primary:active {
+.btn-check + .btn-outline-primary:active,
+.cn-seg .btn.active, .cn-seg .btn[aria-current], .cn-seg .btn[aria-pressed="true"] {
   background-color: var(--cn-brand-bg);
   border-color: var(--cn-brand);
   color: var(--cn-brand-text);
@@ -245,6 +266,16 @@ h1, h2, h3, .cn-display {
 .btn-check:focus-visible + .btn { box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
 
 .btn-wide { width: 100%; }
+
+/* Rótulo de seção (Label do DESIGN.md): Inter em caixa-alta, nunca Saira itálico, mesmo num h2. */
+.cn-section-title {
+  font-family: var(--cn-font-body); font-style: normal; font-weight: 600;
+  font-size: .8rem; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--cn-text-muted); margin: 1.25rem 0 .5rem;
+}
+/* Só a primeira letra em maiúscula ("Terça-feira, 15 de dezembro"); text-capitalize virava "15 De Dezembro". */
+.cn-cap { display: inline-block; }
+.cn-cap::first-letter { text-transform: uppercase; }
 /* Badge laranja do Bootstrap vem com texto branco (3,2:1): texto preto, como todo laranja CN. */
 .text-bg-primary { color: var(--cn-on-brand) !important; }
 /* Badges neutros (passo 1·2·3, "arquivado", "somente leitura", tags de plano): tom de superfície, não o cinza #6C757D. */
@@ -300,6 +331,8 @@ h1, h2, h3, .cn-display {
   --bs-card-border-radius: var(--cn-radius);
 }
 .cn-card-accent { border-left: 4px solid var(--cn-brand); }
+/* Barra lateral na cor do tipo de treino: style="--cn-tipo: …" no elemento. */
+.cn-tipo-bar { border-left: 4px solid var(--cn-tipo, var(--cn-border)); }
 
 .form-control, .form-select {
   background-color: var(--cn-surface-2);

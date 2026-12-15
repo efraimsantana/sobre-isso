@@ -43,7 +43,7 @@
         @if (Model.VisaoTreinador)
         {
             <a class="btn btn-sm btn-primary" id="cn-cal-novo" href="/atletas/@atletaId/treinos/novo?data=@Datas.Iso(Model.DataInicial)"><i class="bi bi-plus-lg"></i> Treino</a>
-            <a class="btn btn-sm btn-outline-primary" id="cn-cal-copiar" href="/atletas/@atletaId/copiar-semana?semana=@Datas.Iso(semana)"><i class="bi bi-copy"></i> Copiar semana</a>
+            <a class="btn btn-sm btn-outline-secondary" id="cn-cal-copiar" href="/atletas/@atletaId/copiar-semana?semana=@Datas.Iso(semana)"><i class="bi bi-copy"></i> Copiar semana</a>
             <a class="btn btn-sm btn-outline-secondary" href="/provas?atleta=@atletaId"><i class="bi bi-flag"></i> Provas</a>
         }
         else

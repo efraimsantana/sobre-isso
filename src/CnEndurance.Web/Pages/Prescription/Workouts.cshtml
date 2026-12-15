@@ -52,7 +52,7 @@
             @foreach (var item in doDia)
             {
                 var t = item.Treino;
-                <div class="card mb-2" style="border-left:4px solid @TiposTreino.Cor(t.Tipo)">
+                <div class="card mb-2 cn-tipo-bar" style="--cn-tipo:@TiposTreino.Cor(t.Tipo)">
                     <div class="card-body py-2">
                         <div class="d-flex justify-content-between align-items-start gap-2">
                             <div>

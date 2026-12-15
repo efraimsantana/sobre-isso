@@ -10,11 +10,11 @@
 <h1 class="h3 mb-3">Registrar treino</h1>
 
 <section class="mb-4" aria-labelledby="pendentes">
-    <h2 id="pendentes" class="h6 text-uppercase text-muted mb-2">Para registrar</h2>
+    <h2 id="pendentes" class="cn-section-title mt-0 mb-2">Para registrar</h2>
     @if (Model.Pendentes.Count == 0)
     {
         <div class="card"><div class="card-body text-muted">
-            <i class="bi bi-check2-all text-brand" aria-hidden="true"></i> Tudo em dia! Nenhum treino esperando registro.
+            <i class="bi bi-check2-all cn-ico-ok" aria-hidden="true"></i> Tudo em dia! Nenhum treino esperando registro.
         </div></div>
     }
     else
@@ -38,7 +38,7 @@
 </section>
 
 <section aria-labelledby="recentes">
-    <h2 id="recentes" class="h6 text-uppercase text-muted mb-2">Registrados recentemente</h2>
+    <h2 id="recentes" class="cn-section-title mt-0 mb-2">Registrados recentemente</h2>
     @if (Model.Recentes.Count == 0)
     {
         <p class="text-muted">Nada por aqui ainda.</p>

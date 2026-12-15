@@ -119,7 +119,7 @@
     var h = Model.Atleta!;
 }
 <h1 class="h3 mb-1">@(string.IsNullOrEmpty(primeiroNome) ? "Hoje" : $"Bora, {primeiroNome}!")</h1>
-<p class="text-muted text-capitalize mb-3">@Datas.Longa(h.Hoje)</p>
+<p class="text-muted mb-3 cn-cap">@Datas.Longa(h.Hoje)</p>
 
 @if (h.ProximaProva is AthleteGoal prova && h.DiasParaProva is int dias)
 {
@@ -152,7 +152,7 @@
     @foreach (var item in h.TreinosDeHoje)
     {
         var t = item.Treino;
-        <article class="card mb-3" style="border-left:4px solid @TiposTreino.Cor(t.Tipo)">
+        <article class="card mb-3 cn-tipo-bar" style="--cn-tipo:@TiposTreino.Cor(t.Tipo)">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start gap-2">
                     <div>
@@ -202,10 +202,10 @@
             @foreach (var item in h.Proximos)
             {
                 var t = item.Treino;
-                <a class="list-group-item list-group-item-action" href="/calendario?data=@Datas.Iso(t.Data)" style="border-left:4px solid @TiposTreino.Cor(t.Tipo)">
+                <a class="list-group-item list-group-item-action cn-tipo-bar" href="/calendario?data=@Datas.Iso(t.Data)" style="--cn-tipo:@TiposTreino.Cor(t.Tipo)">
                     <div class="d-flex justify-content-between gap-2">
                         <span class="fw-semibold">@t.Nome</span>
-                        <span class="small text-muted text-capitalize">@Datas.Curta(t.Data)</span>
+                        <span class="small text-muted cn-cap">@Datas.Curta(t.Data)</span>
                     </div>
                     <div class="small text-muted">
                         <span class="cn-cal-dot" style="background:@item.CorTreinador" aria-hidden="true"></span>@item.NomeTreinador · @TiposTreino.Rotulo(t.Tipo)
