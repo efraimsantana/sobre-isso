@@ -4,9 +4,11 @@ using System.Text.RegularExpressions;
 using CnEndurance.Tests.Infrastructure;
 using CnEndurance.Web.Data;
 using CnEndurance.Web.Domain;
+using CnEndurance.Web.Features.Account;
 using CnEndurance.Web.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using SkiaSharp;
 
 namespace CnEndurance.Tests.Integration;
 
@@ -138,25 +140,69 @@ public class AccountProfileTests(AppFixture app)
         var user = await app.CriarUsuarioAsync(Roles.Athlete);
         var cli = await app.LoginAsync(user.Email!);
 
-        byte[] png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D, 0x49, 0x48, 0x44, 0x52];
-        Assert.Equal(HttpStatusCode.Redirect, (await EnviarFotoAsync(cli, png, "foto.png", "image/png")).StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await EnviarFotoAsync(cli, Imagem(SKEncodedImageFormat.Png, 800, 600), "foto.png", "image/png")).StatusCode);
         var key1 = await KeyAsync(user.Id);
         Assert.NotNull(key1);
-        Assert.StartsWith($"perfil/{user.Id}/", key1);
-        await app.WithScopeAsync(async sp => Assert.True(await sp.GetRequiredService<IFileStorage>().ExistsAsync(key1)));
+        Assert.StartsWith($"users/{user.Id:N}/", key1); // prefixo apagado pela exclusão de conta (Privacy)
+        Assert.EndsWith(".jpg", key1);
+        var gravada = await LerAsync(key1);
+        using (var bmp = SKBitmap.Decode(gravada))
+            Assert.Equal(FotoPerfilService.LadoMaximo, Math.Max(bmp.Width, bmp.Height)); // reduzida
         Assert.Contains("X-Amz-Signature", await cli.GetStringAsync("/perfil")); // URL pré-assinada
 
         // Trocar apaga a antiga.
-        byte[] jpg = [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, 0x4A, 0x46];
-        await EnviarFotoAsync(cli, jpg, "foto.jpg", "image/jpeg");
+        await EnviarFotoAsync(cli, Imagem(SKEncodedImageFormat.Jpeg, 100, 100), "foto.jpg", "image/jpeg");
         var key2 = await KeyAsync(user.Id);
         Assert.NotEqual(key1, key2);
         await app.WithScopeAsync(async sp => Assert.False(await sp.GetRequiredService<IFileStorage>().ExistsAsync(key1)));
 
-        // SVG/HTML disfarçado de imagem é recusado.
+        // SVG/HTML disfarçado de imagem e "PNG" só com cabeçalho são recusados.
         await EnviarFotoAsync(cli, "<svg onload=alert(1)>"u8.ToArray(), "x.png", "image/png");
+        await EnviarFotoAsync(cli, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0], "x.png", "image/png");
         Assert.Equal(key2, await KeyAsync(user.Id));
     }
+
+    [Fact]
+    public async Task FotoDePerfil_RemoveExifEGps()
+    {
+        var user = await app.CriarUsuarioAsync(Roles.Athlete);
+        var cli = await app.LoginAsync(user.Email!);
+
+        var comExif = ComExif(Imagem(SKEncodedImageFormat.Jpeg, 200, 120), "GPSLatitude-23.5505");
+        Assert.Contains("Exif", System.Text.Encoding.Latin1.GetString(comExif));
+
+        Assert.Equal(HttpStatusCode.Redirect, (await EnviarFotoAsync(cli, comExif, "foto.jpg", "image/jpeg")).StatusCode);
+        var gravada = System.Text.Encoding.Latin1.GetString(await LerAsync((await KeyAsync(user.Id))!));
+        Assert.DoesNotContain("Exif", gravada);
+        Assert.DoesNotContain("GPSLatitude", gravada);
+    }
+
+    private static byte[] Imagem(SKEncodedImageFormat formato, int w, int h)
+    {
+        using var bmp = new SKBitmap(w, h);
+        using (var canvas = new SKCanvas(bmp)) canvas.Clear(SKColors.OrangeRed);
+        using var img = SKImage.FromBitmap(bmp);
+        using var data = img.Encode(formato, 90);
+        return data.ToArray();
+    }
+
+    /// <summary>Insere um segmento APP1 "Exif" (com um texto marcador) logo após o SOI do JPEG.</summary>
+    private static byte[] ComExif(byte[] jpeg, string marcador)
+    {
+        var payload = System.Text.Encoding.ASCII.GetBytes("Exif\0\0" + marcador);
+        var len = payload.Length + 2;
+        byte[] app1 = [0xFF, 0xE1, (byte)(len >> 8), (byte)(len & 0xFF), .. payload];
+        return [.. jpeg[..2], .. app1, .. jpeg[2..]];
+    }
+
+    private Task<byte[]> LerAsync(string key) =>
+        app.WithScopeAsync(async sp =>
+        {
+            await using var s = await sp.GetRequiredService<IFileStorage>().OpenReadAsync(key);
+            using var ms = new MemoryStream();
+            await s.CopyToAsync(ms);
+            return ms.ToArray();
+        });
 
     private Task<string?> KeyAsync(Guid userId) =>
         app.WithScopeAsync(sp => sp.GetRequiredService<AppDbContext>().Users.Where(u => u.Id == userId).Select(u => u.FotoPerfilKey).SingleAsync());

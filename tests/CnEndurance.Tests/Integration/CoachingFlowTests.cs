@@ -44,6 +44,7 @@ public class CoachingFlowTests(AppFixture app)
         Assert.NotNull(email);
         Assert.Contains("solicitação", email.Assunto, StringComparison.OrdinalIgnoreCase);
         Assert.EndsWith("/atletas", email.Link);
+        await AssertNotificacaoAsync(coach.Id, "SolicitacaoVinculo", "/atletas");
 
         // Treinador vê a pendência e aceita.
         var cliCoach = await app.LoginAsync(coach.Email!);
@@ -51,6 +52,7 @@ public class CoachingFlowTests(AppFixture app)
         var aceite = await cliCoach.PostComTokenAsync("/atletas", $"/atletas?handler=Aceitar&id={rel.Id}");
         Assert.Equal(HttpStatusCode.Redirect, aceite.StatusCode);
         Assert.Equal(CoachingStatus.Active, (await app.VinculoAsync(coach.Id, atleta.Id))!.Status);
+        await AssertNotificacaoAsync(atleta.Id, "VinculoAceito", "/treinadores");
 
         // Ficha do atleta e "meus treinadores".
         Assert.Equal(HttpStatusCode.OK, (await cliCoach.GetAsync($"/atletas/{atleta.Id}")).StatusCode);
@@ -62,6 +64,7 @@ public class CoachingFlowTests(AppFixture app)
         var encerrado = await app.VinculoAsync(coach.Id, atleta.Id);
         Assert.Equal(CoachingStatus.Ended, encerrado!.Status);
         Assert.NotNull(encerrado.EncerradoEm);
+        await AssertNotificacaoAsync(coach.Id, "VinculoEncerrado", "/atletas");
         Assert.Equal(HttpStatusCode.NotFound, (await cliCoach.GetAsync($"/atletas/{atleta.Id}")).StatusCode);
 
         // Depois de encerrado, pode pedir de novo (histórico + novo pendente).
@@ -85,6 +88,7 @@ public class CoachingFlowTests(AppFixture app)
         var recusado = await app.VinculoAsync(coach.Id, atleta1.Id);
         Assert.Equal(CoachingStatus.Rejected, recusado!.Status);
         Assert.NotNull(recusado.RespondidoEm);
+        await app.WithDbAsync(async db => Assert.False(await db.Notifications.AnyAsync(n => n.UserId == atleta1.Id))); // recusa não avisa
 
         var cliAtleta2 = await app.LoginAsync(atleta2.Email!);
         await cliAtleta2.PostComTokenAsync("/treinadores", $"/treinadores?handler=Cancelar&id={r2.Id}");
@@ -172,4 +176,9 @@ public class CoachingFlowTests(AppFixture app)
         var curinga = await (await app.LoginAsync(euMesmo.Email!)).GetStringAsync("/treinadores/buscar?q=%25%25%25" + termo);
         Assert.DoesNotContain($"/treinadores/{visivel.Id}", curinga);
     }
+
+    private Task AssertNotificacaoAsync(Guid userId, string tipo, string url) =>
+        app.WithDbAsync(async db => Assert.True(
+            await db.Notifications.AnyAsync(n => n.UserId == userId && n.Tipo == tipo && n.Url == url),
+            $"Notificação {tipo} não encontrada para {userId}"));
 }

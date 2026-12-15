@@ -13,7 +13,7 @@ public static class CoachingFeature
         services.AddScoped<CoachingQueries>();
         services.AddScoped<GrupoService>();
         services.AddScoped<ConviteService>();
-        // Fase 5: substituir/estender com notificação in-app/push (ver ICoachingNotifier).
+        // In-app/push (INotificationService) + e-mail da solicitação.
         services.AddScoped<ICoachingNotifier, CoachingNotifier>();
         return services;
     }

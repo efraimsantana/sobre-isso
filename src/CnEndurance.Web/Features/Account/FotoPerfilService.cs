@@ -1,20 +1,26 @@
 using CnEndurance.Web.Data;
 using CnEndurance.Web.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
+using SkiaSharp;
 
 namespace CnEndurance.Web.Features.Account;
 
 /// <summary>
-/// Foto de perfil no bucket privado (IFileStorage). Chave: <c>perfil/{userId}/{guid}.{ext}</c>
-/// — a exclusão de conta (Privacy) pode apagar com <c>DeletePrefixAsync(FotoPerfilService.Prefixo(userId))</c>.
+/// Foto de perfil no bucket privado (IFileStorage). Chave: <c>users/{userId:N}/perfil/{guid}.jpg</c>, registrada
+/// em <c>ApplicationUser.FotoPerfilKey</c> — a exclusão de conta (Privacy) apaga a chave e o prefixo <c>users/{id:N}/</c>.
+/// A imagem é decodificada e regravada em JPEG (orientação EXIF aplicada, lado máximo <see cref="LadoMaximo"/>),
+/// o que descarta EXIF/GPS e qualquer outro metadado.
 /// A foto de perfil é exibida para qualquer usuário logado (avatar na busca, listas e convite);
 /// a URL pré-assinada é de curta duração.
 /// </summary>
 public sealed class FotoPerfilService(AppDbContext db, IFileStorage storage, ILogger<FotoPerfilService> logger)
 {
     public const long TamanhoMaximo = 5 * 1024 * 1024;
+    public const int LadoMaximo = 512;
+    private const long MaxPixels = 50_000_000; // evita "bomba de descompressão"
+    private const int QualidadeJpeg = 85;
 
-    public static string Prefixo(Guid userId) => $"perfil/{userId}/";
+    public static string Prefixo(Guid userId) => $"users/{userId:N}/perfil/";
 
     public enum Resultado { Ok, Vazia, GrandeDemais, FormatoInvalido }
 
@@ -23,17 +29,21 @@ public sealed class FotoPerfilService(AppDbContext db, IFileStorage storage, ILo
         if (arquivo is null || arquivo.Length == 0) return Resultado.Vazia;
         if (arquivo.Length > TamanhoMaximo) return Resultado.GrandeDemais;
 
-        await using var stream = new MemoryStream();
-        await arquivo.CopyToAsync(stream, ct);
-        var formato = DetectarFormato(stream.GetBuffer().AsSpan(0, (int)Math.Min(stream.Length, 16)));
-        if (formato is null) return Resultado.FormatoInvalido;
-        stream.Position = 0;
+        byte[] dados;
+        await using (var ms = new MemoryStream())
+        {
+            await arquivo.CopyToAsync(ms, ct);
+            dados = ms.ToArray();
+        }
+        if (DetectarFormato(dados.AsSpan(0, Math.Min(dados.Length, 16))) is null) return Resultado.FormatoInvalido;
+        var jpeg = Processar(dados);
+        if (jpeg is null) return Resultado.FormatoInvalido;
 
         var user = await db.Users.SingleAsync(u => u.Id == userId, ct);
         var antiga = user.FotoPerfilKey;
-        var key = $"{Prefixo(userId)}{Guid.NewGuid():N}.{formato.Value.Ext}";
-        // TODO (Fase 4, junto com as fotos de treino): remover EXIF/GPS e gerar miniatura no servidor.
-        await storage.UploadAsync(key, stream, formato.Value.ContentType, ct);
+        var key = $"{Prefixo(userId)}{Guid.NewGuid():N}.jpg";
+        await using (var stream = new MemoryStream(jpeg))
+            await storage.UploadAsync(key, stream, "image/jpeg", ct);
         user.FotoPerfilKey = key;
         await db.SaveChangesAsync(ct);
 
@@ -83,6 +93,53 @@ public sealed class FotoPerfilService(AppDbContext db, IFileStorage storage, ILo
         if (h.Length >= 12 && h[..4].SequenceEqual("RIFF"u8) && h[8..12].SequenceEqual("WEBP"u8)) return ("webp", "image/webp");
         return null;
     }
+
+    /// <summary>
+    /// Decodifica, aplica a orientação EXIF, reduz para no máximo <see cref="LadoMaximo"/> px e regrava em JPEG
+    /// sem metadados (EXIF/GPS descartados). Nulo se a imagem não puder ser lida.
+    /// </summary>
+    public static byte[]? Processar(byte[] dados)
+    {
+        using var codec = SKCodec.Create(new SKMemoryStream(dados));
+        if (codec is null) return null;
+        if ((long)codec.Info.Width * codec.Info.Height > MaxPixels) return null;
+        using var bitmap = SKBitmap.Decode(codec);
+        if (bitmap is null) return null;
+        using var imagem = SKImage.FromBitmap(bitmap);
+
+        var origem = codec.EncodedOrigin;
+        int sw = imagem.Width, sh = imagem.Height;
+        var girada = origem is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
+        var (ow, oh) = girada ? (sh, sw) : (sw, sh);
+        var escala = Math.Min(1.0, LadoMaximo / (double)Math.Max(ow, oh));
+        var tw = Math.Max(1, (int)Math.Round(ow * escala));
+        var th = Math.Max(1, (int)Math.Round(oh * escala));
+
+        using var surface = SKSurface.Create(new SKImageInfo(tw, th, SKColorType.Rgba8888, SKAlphaType.Premul));
+        var canvas = surface.Canvas;
+        canvas.Clear(SKColors.White); // transparência de PNG/WebP vira fundo branco no JPEG
+        canvas.Scale((float)tw / ow, (float)th / oh);
+        canvas.Concat(MatrizOrientacao(origem, sw, sh));
+        canvas.DrawImage(imagem, 0, 0, new SKSamplingOptions(SKCubicResampler.Mitchell));
+        canvas.Flush();
+
+        using var snapshot = surface.Snapshot();
+        using var data = snapshot.Encode(SKEncodedImageFormat.Jpeg, QualidadeJpeg);
+        return data?.ToArray();
+    }
+
+    /// <summary>Matriz que leva o pixel codificado à posição exibida (EXIF Orientation 1–8).</summary>
+    private static SKMatrix MatrizOrientacao(SKEncodedOrigin origem, int w, int h) => origem switch
+    {
+        SKEncodedOrigin.TopRight => new SKMatrix(-1, 0, w, 0, 1, 0, 0, 0, 1),
+        SKEncodedOrigin.BottomRight => new SKMatrix(-1, 0, w, 0, -1, h, 0, 0, 1),
+        SKEncodedOrigin.BottomLeft => new SKMatrix(1, 0, 0, 0, -1, h, 0, 0, 1),
+        SKEncodedOrigin.LeftTop => new SKMatrix(0, 1, 0, 1, 0, 0, 0, 0, 1),
+        SKEncodedOrigin.RightTop => new SKMatrix(0, -1, h, 1, 0, 0, 0, 0, 1),
+        SKEncodedOrigin.RightBottom => new SKMatrix(0, -1, h, -1, 0, w, 0, 0, 1),
+        SKEncodedOrigin.LeftBottom => new SKMatrix(0, 1, 0, -1, 0, w, 0, 0, 1),
+        _ => SKMatrix.Identity,
+    };
 
     private async Task ApagarSilenciosoAsync(string key, CancellationToken ct)
     {
