@@ -14,6 +14,10 @@ public interface ICurrentUser
     Guid Id { get; }
     Guid? IdOrNull { get; }
     string? Email { get; }
+    string? Nome { get; }
+    /// <summary>Preferência de unidade (padrão Km) — use com UnitFormatter.</summary>
+    UnidadeDistancia Unidade { get; }
+    Tema Tema { get; }
     bool IsAthlete { get; }
     bool IsCoach { get; }
     /// <summary>Modo atual: cookie "cn_modo" quando tem os dois papéis; senão o único papel. Null se sem papel.</summary>
@@ -30,6 +34,11 @@ public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
     public Guid? IdOrNull => Guid.TryParse(Principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
     public Guid Id => IdOrNull ?? throw new InvalidOperationException("Usuário não autenticado.");
     public string? Email => Principal.FindFirstValue(ClaimTypes.Email);
+    public string? Nome => Principal.FindFirstValue(AppClaimsPrincipalFactory.NomeClaim);
+    public UnidadeDistancia Unidade =>
+        Enum.TryParse<UnidadeDistancia>(Principal.FindFirstValue(AppClaimsPrincipalFactory.UnidadeClaim), out var u) ? u : UnidadeDistancia.Km;
+    public Tema Tema =>
+        Enum.TryParse<Tema>(Principal.FindFirstValue(AppClaimsPrincipalFactory.TemaClaim), out var t) ? t : Tema.Escuro;
     public bool IsAthlete => Principal.IsInRole(Roles.Athlete);
     public bool IsCoach => Principal.IsInRole(Roles.Coach);
 

@@ -12,7 +12,7 @@ public class ApplicationUser : IdentityUser<Guid>
     public string? FotoPerfilKey { get; set; }
     public DateOnly? DataNascimento { get; set; }
     public UnidadeDistancia UnidadeDistancia { get; set; } = UnidadeDistancia.Km;
-    public Tema Tema { get; set; } = Tema.Sistema;
+    public Tema Tema { get; set; } = Tema.Escuro; // §11.3: escuro é o padrão
     public DateTime? ConsentimentoDadosSaudeEm { get; set; }
     public string TermosAceitosVersao { get; set; } = "";
     public DateTime CriadoEm { get; set; } = DateTime.UtcNow;

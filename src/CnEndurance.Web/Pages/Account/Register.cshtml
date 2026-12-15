@@ -1,0 +1,63 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Criar conta";
+    ViewData["HideNav"] = true;
+}
+<div class="cn-auth">
+    <partial name="_AuthHeader" model='"Criar conta"' />
+    <form method="post" asp-route-returnUrl="@Model.ReturnUrl" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="Input.Nome" class="form-label"></label>
+            <input asp-for="Input.Nome" class="form-control" autocomplete="name" />
+            <span asp-validation-for="Input.Nome" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Input.Email" class="form-label"></label>
+            <input asp-for="Input.Email" class="form-control" autocomplete="email" inputmode="email" />
+            <span asp-validation-for="Input.Email" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Input.Senha" class="form-label"></label>
+            <input asp-for="Input.Senha" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Input.Senha" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Input.ConfirmarSenha" class="form-label"></label>
+            <input asp-for="Input.ConfirmarSenha" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Input.ConfirmarSenha" class="text-danger small"></span>
+        </div>
+
+        <fieldset class="mb-3">
+            <legend class="form-label fs-6">Como você vai usar o CN Endurance?</legend>
+            <div class="btn-group w-100" role="group">
+                @foreach (var p in Enum.GetValues<CnEndurance.Web.Features.Account.PapelCadastro>())
+                {
+                    var id = $"papel-{p}";
+                    <input type="radio" class="btn-check" asp-for="Input.Papel" value="@p" id="@id" />
+                    <label class="btn btn-outline-primary" for="@id">@(p switch { CnEndurance.Web.Features.Account.PapelCadastro.Atleta => "Atleta", CnEndurance.Web.Features.Account.PapelCadastro.Treinador => "Treinador", _ => "Ambos" })</label>
+                }
+            </div>
+            <div class="form-text">Você pode ativar o outro perfil depois.</div>
+        </fieldset>
+
+        <div class="form-check mb-2">
+            <input asp-for="Input.AceitoTermos" class="form-check-input" />
+            <label asp-for="Input.AceitoTermos" class="form-check-label">Li e aceito os termos de uso e a política de privacidade.</label>
+            <div><span asp-validation-for="Input.AceitoTermos" class="text-danger small"></span></div>
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="Input.ConsentimentoDadosSaude" class="form-check-input" />
+            <label asp-for="Input.ConsentimentoDadosSaude" class="form-check-label">
+                Autorizo o tratamento dos meus dados de saúde e desempenho (FC, esforço, dor, peso) para acompanhamento dos treinos. <span class="text-muted">(obrigatório para atletas)</span>
+            </label>
+            <div><span asp-validation-for="Input.ConsentimentoDadosSaude" class="text-danger small"></span></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-wide btn-lg">Criar conta</button>
+        <p class="text-center mt-3">Já tem conta? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Entrar</a></p>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,13 @@
+@page "/offline"
+@{
+    ViewData["Title"] = "Sem conexão";
+    ViewData["HideNav"] = true;
+}
+<div class="card cn-card-accent mt-4">
+    <div class="card-body text-center">
+        <i class="bi bi-wifi-off display-4 text-brand" aria-hidden="true"></i>
+        <h1 class="h3 mt-2">Sem sinal por aqui</h1>
+        <p class="text-muted">Assim que a conexão voltar, é só tentar de novo.</p>
+        <a href="/" class="btn btn-primary">Tentar de novo</a>
+    </div>
+</div>

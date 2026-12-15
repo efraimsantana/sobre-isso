@@ -1,0 +1,38 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Entrar";
+    ViewData["HideNav"] = true;
+}
+<div class="cn-auth">
+    <partial name="_AuthHeader" model='"Entrar"' />
+    <form method="post" asp-route-returnUrl="@Model.ReturnUrl" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        @if (Model.EmailNaoConfirmado)
+        {
+            <div class="alert alert-warning" role="alert">
+                Confirme seu e-mail antes de entrar. <a asp-page="./ResendEmailConfirmation">Reenviar link</a>
+            </div>
+        }
+        <div class="mb-3">
+            <label asp-for="Input.Email" class="form-label"></label>
+            <input asp-for="Input.Email" class="form-control" autocomplete="username" inputmode="email" />
+            <span asp-validation-for="Input.Email" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Input.Senha" class="form-label"></label>
+            <input asp-for="Input.Senha" class="form-control" autocomplete="current-password" />
+            <span asp-validation-for="Input.Senha" class="text-danger small"></span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="form-check">
+                <input asp-for="Input.Lembrar" class="form-check-input" />
+                <label asp-for="Input.Lembrar" class="form-check-label"></label>
+            </div>
+            <a asp-page="./ForgotPassword">Esqueci a senha</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-wide btn-lg">Entrar</button>
+        <p class="text-center mt-3">Novo por aqui? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Criar conta</a></p>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

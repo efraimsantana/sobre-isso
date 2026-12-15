@@ -1,0 +1,16 @@
+@page
+@{
+    ViewData["Title"] = "Confirme seu e-mail";
+    ViewData["HideNav"] = true;
+    var email = Request.Query["email"].ToString();
+}
+<div class="cn-auth">
+    <partial name="_AuthHeader" model='"Quase lá!"' />
+    <div class="card cn-card-accent">
+        <div class="card-body">
+            <p>Enviamos um link de confirmação para <strong>@email</strong>. Abra o e-mail e toque no link para ativar sua conta.</p>
+            <p class="small text-muted mb-0">Não chegou? Confira o spam ou <a asp-page="./ResendEmailConfirmation">reenvie o e-mail</a>.</p>
+        </div>
+    </div>
+    <a asp-page="./Login" class="btn btn-outline-primary btn-wide mt-3">Ir para o login</a>
+</div>

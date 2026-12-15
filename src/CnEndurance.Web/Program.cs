@@ -57,7 +57,8 @@ try
             o.Lockout.MaxFailedAccessAttempts = 10;
         })
         .AddEntityFrameworkStores<AppDbContext>()
-        .AddDefaultTokenProviders();
+        .AddDefaultTokenProviders()
+        .AddClaimsPrincipalFactory<AppClaimsPrincipalFactory>();
     builder.Services.ConfigureApplicationCookie(o =>
     {
         o.LoginPath = "/Account/Login";

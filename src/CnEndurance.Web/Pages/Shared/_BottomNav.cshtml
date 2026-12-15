@@ -1,0 +1,22 @@
+@{
+    var path = Context.Request.Path.Value ?? "/";
+    var treinador = CurrentUser.Modo == ModoUso.Treinador;
+    var itens = new List<(string Href, string Icone, string Rotulo)>
+    {
+        (AppRoutes.Hoje, "bi-lightning-charge", "Hoje"),
+        (AppRoutes.Calendario, "bi-calendar3", "Calendário"),
+        treinador ? (AppRoutes.Atletas, "bi-people", "Atletas") : (AppRoutes.Registrar, "bi-plus-circle", "Registrar"),
+        (AppRoutes.Notificacoes, "bi-bell", "Notificações"),
+        (AppRoutes.Perfil, "bi-person-circle", "Perfil"),
+    };
+}
+<nav class="cn-bottom-nav" aria-label="Navegação principal">
+    @foreach (var (href, icone, rotulo) in itens)
+    {
+        var ativo = path.StartsWith(href, StringComparison.OrdinalIgnoreCase);
+        <a href="@href" class="@(ativo ? "active" : "")" aria-current="@(ativo ? "page" : null)">
+            <i class="bi @(ativo ? icone + "-fill" : icone)" aria-hidden="true"></i>
+            <span>@rotulo</span>
+        </a>
+    }
+</nav>
