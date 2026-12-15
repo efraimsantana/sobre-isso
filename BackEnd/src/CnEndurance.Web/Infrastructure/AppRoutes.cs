@@ -13,6 +13,7 @@ public static class AppRoutes
     public const string Notificacoes = "/notificacoes"; // Pages/Notifications/Index.cshtml (Notifications)
     public const string Perfil = "/perfil";             // Pages/Account/Profile.cshtml     (Account)
     public const string Convite = "/convite";           // /convite/{codigo}                (Coaching)
+    public const string AdminTreinadores = "/admin/treinadores"; // Pages/Admin/Treinadores.cshtml (só Admin)
     public const string Login = "/Account/Login";
     public const string Cadastro = "/Account/Register";
 }

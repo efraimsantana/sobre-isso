@@ -1,0 +1,100 @@
+@page "/admin/treinadores"
+@model TreinadoresModel
+@using CnEndurance.Web.Features.Account
+@using CnEndurance.Web.Features.Coaching
+@{
+    ViewData["Title"] = "Administração · Treinadores";
+    var aba = Model.AbaAtual;
+    (string Chave, string Rotulo, string Icone)[] abas =
+    [
+        (TreinadoresModel.AbaPendentes, "Pendentes", "bi-hourglass-split"),
+        (TreinadoresModel.AbaHistorico, "Histórico", "bi-clock-history"),
+        (TreinadoresModel.AbaTreinadores, "Treinadores", "bi-people"),
+    ];
+}
+@section Head { <link rel="stylesheet" href="~/css/coaching.css" asp-append-version="true" /> }
+
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+
+<h1 class="h3 mb-3">Treinadores</h1>
+
+<nav class="cn-seg btn-group w-100 mb-3" aria-label="Seções da administração de treinadores">
+    @foreach (var a in abas)
+    {
+        var ativa = a.Chave == aba;
+        <a href="@Model.Link(a.Chave)" class="btn btn-sm btn-outline-primary @(ativa ? "active" : null)" aria-current="@(ativa ? "page" : null)">
+            <i class="bi @a.Icone" aria-hidden="true"></i> @a.Rotulo
+            @if (a.Chave == TreinadoresModel.AbaPendentes && Model.Pendentes.Count > 0)
+            {
+                <span class="badge rounded-pill text-bg-secondary ms-1" data-testid="contador-pendentes">@Model.Pendentes.Count<span class="visually-hidden"> pendentes</span></span>
+            }
+        </a>
+    }
+</nav>
+
+@if (aba == TreinadoresModel.AbaPendentes)
+{
+    <h2 class="cn-section-title">Pedidos aguardando análise</h2>
+    @if (Model.Pendentes.Count == 0)
+    {
+        <div class="card"><div class="card-body text-muted"><i class="bi bi-inbox" aria-hidden="true"></i> Nenhum pedido pendente.</div></div>
+    }
+    @foreach (var s in Model.Pendentes)
+    {
+        <partial name="_SolicitacaoItem" model="new SolicitacaoCardModel(s.Id, s, Model.Foto(s.FotoPerfilKey), Model.AgoraUtc)" />
+    }
+}
+else
+{
+    <form method="get" action="@AppRoutes.AdminTreinadores" class="d-flex gap-2 mb-3" role="search">
+        <input type="hidden" name="aba" value="@aba" />
+        <label for="busca" class="visually-hidden">Buscar por nome ou e-mail</label>
+        <input id="busca" name="busca" type="search" class="form-control" value="@Model.Busca" placeholder="Buscar por nome ou e-mail" maxlength="200" />
+        <button type="submit" class="btn btn-outline-secondary cn-btn-icone" title="Buscar"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">Buscar</span></button>
+    </form>
+
+    @if (aba == TreinadoresModel.AbaHistorico && Model.Historico is { } h)
+    {
+        <div class="card">
+            <div class="card-body py-1">
+                @if (h.Itens.Count == 0)
+                {
+                    <p class="text-muted my-3">@(string.IsNullOrWhiteSpace(Model.Busca) ? "Nenhuma solicitação decidida ainda." : "Nada encontrado para essa busca.")</p>
+                }
+                @foreach (var s in h.Itens)
+                {
+                    <div class="cn-list-item align-items-start">
+                        <partial name="/Pages/Coaching/_Avatar.cshtml" model="new AvatarModel(s.Nome, Model.Foto(s.FotoPerfilKey), 40)" />
+                        <div class="cn-grow">
+                            <div class="d-flex justify-content-between gap-2 flex-wrap">
+                                <span class="cn-titulo text-truncate">@s.Nome</span>
+                                @switch (s.Status)
+                                {
+                                    case StatusSolicitacaoTreinador.Aprovada:
+                                        <span class="badge text-bg-success"><i class="bi bi-check2" aria-hidden="true"></i> Aprovada</span>
+                                        break;
+                                    case StatusSolicitacaoTreinador.Recusada:
+                                        <span class="badge text-bg-danger"><i class="bi bi-x-lg" aria-hidden="true"></i> Recusada</span>
+                                        break;
+                                    default:
+                                        <span class="badge text-bg-secondary"><i class="bi bi-slash-circle" aria-hidden="true"></i> Cancelada</span>
+                                        break;
+                                }
+                            </div>
+                            @if (s.Email is not null) { <div class="small text-muted text-break">@s.Email</div> }
+                            <div class="small text-muted">
+                                Pedido em @s.CriadoEm.ToLocalTime().ToString("dd/MM/yyyy")
+                                @if (s.DecididoEm is DateTime d)
+                                {
+                                    <span> · @(s.Status == StatusSolicitacaoTreinador.Cancelada ? "cancelada pelo usuário" : "decidida por " + (s.DecididoPorNome ?? "—")) em @d.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                                }
+                            </div>
+                            @if (s.MotivoRecusa is not null) { <div class="small mt-1" style="white-space:pre-line">Motivo: @s.MotivoRecusa</div> }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <partial name="_Paginacao" model="(Model.Link(aba, Model.Busca, h.PaginaAtual - 1), Model.Link(aba, Model.Busca, h.PaginaAtual + 1), h.PaginaAtual, h.TotalPaginas)" />
+    }
+}

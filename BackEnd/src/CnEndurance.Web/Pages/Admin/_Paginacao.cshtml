@@ -1,0 +1,15 @@
+@model (string Anterior, string Proxima, int Atual, int Total)
+@if (Model.Total > 1)
+{
+    <nav class="d-flex align-items-center justify-content-center gap-3 mt-3" aria-label="Paginação">
+        @if (Model.Atual > 1)
+        {
+            <a class="btn btn-sm btn-outline-secondary cn-btn-icone" href="@Model.Anterior" aria-label="Página anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+        }
+        <span class="small text-muted">Página @Model.Atual de @Model.Total</span>
+        @if (Model.Atual < Model.Total)
+        {
+            <a class="btn btn-sm btn-outline-secondary cn-btn-icone" href="@Model.Proxima" aria-label="Próxima página"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        }
+    </nav>
+}
