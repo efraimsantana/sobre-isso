@@ -1,0 +1,51 @@
+@page "/atletas/{athleteId:guid}/copiar-semana"
+@model CnEndurance.Web.Pages.Plans.CopyWeekModel
+@using CnEndurance.Web.Features.Prescription
+@{
+    ViewData["Title"] = "Copiar semana";
+    var u = CurrentUser.Unidade;
+}
+<a href="/calendario?atleta=@Model.AthleteId&data=@Datas.Iso(Model.Inicio)" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Calendário de @Model.NomeAtleta</a>
+<h1 class="h3 mt-2 mb-1">Copiar semana</h1>
+
+<nav class="d-flex align-items-center justify-content-between my-2" aria-label="Semana de origem">
+    <a class="btn btn-sm btn-outline-secondary" href="?semana=@Datas.Iso(Model.Inicio.AddDays(-7))" aria-label="Semana anterior"><i class="bi bi-chevron-left"></i></a>
+    <span class="small fw-semibold">@Model.Inicio.ToString("dd/MM") – @Model.Inicio.AddDays(6).ToString("dd/MM/yyyy")</span>
+    <a class="btn btn-sm btn-outline-secondary" href="?semana=@Datas.Iso(Model.Inicio.AddDays(7))" aria-label="Próxima semana"><i class="bi bi-chevron-right"></i></a>
+</nav>
+
+@if (Model.Treinos.Count == 0)
+{
+    <div class="card"><div class="card-body text-muted">Você não prescreveu treinos para @Model.NomeAtleta nesta semana.</div></div>
+    return;
+}
+
+<div class="list-group mb-3">
+    @foreach (var t in Model.Treinos)
+    {
+        <div class="list-group-item" style="border-left:4px solid @TiposTreino.Cor(t.Tipo)">
+            <div class="d-flex justify-content-between gap-2">
+                <span class="fw-semibold">@t.Nome</span>
+                <span class="small text-muted text-capitalize">@Datas.Curta(t.Data)</span>
+            </div>
+            <div class="small text-muted">@TiposTreino.Rotulo(t.Tipo)
+                @if (CnEndurance.Web.Features.Catalog.WorkoutEstimator.Estimar(t.Estrutura).Texto(u) is string e) { <span class="cn-num">· @e</span> }
+            </div>
+        </div>
+    }
+</div>
+<p class="small text-muted">Só os treinos que você prescreveu são copiados (os de outros treinadores ficam). As cópias entram como planejadas, no mesmo dia da semana.</p>
+
+<form method="post" asp-route-semana="@Datas.Iso(Model.Inicio)">
+    @if (!ViewData.ModelState.IsValid) { <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div> }
+    <div class="card mb-3"><div class="card-body">
+        <h2 class="h6"><span class="badge text-bg-secondary me-1">1</span> Para a semana de</h2>
+        <input class="form-control" type="date" name="Destino" value="@Model.Destino" aria-label="Semana de destino" required />
+        <div class="form-text">Qualquer dia da semana de destino serve.</div>
+    </div></div>
+    <div class="card mb-3"><div class="card-body">
+        <h2 class="h6"><span class="badge text-bg-secondary me-1">2</span> Para quem</h2>
+        <partial name="_Destinatarios" model="Model.Destinatarios" />
+    </div></div>
+    <button type="submit" class="btn btn-primary btn-wide"><i class="bi bi-copy"></i> Copiar @Model.Treinos.Count treino(s)</button>
+</form>

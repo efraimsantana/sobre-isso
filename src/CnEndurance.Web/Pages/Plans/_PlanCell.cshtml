@@ -1,0 +1,21 @@
+@model CnEndurance.Web.Pages.Plans.PlanCellVm
+@using CnEndurance.Web.Features.Catalog
+@using CnEndurance.Web.Features.Plans
+<div class="cn-plan-cell" id="@Model.ElementId">
+    <div class="cn-plan-day">@PlanDates.RotuloDia(Model.Dia)</div>
+    @foreach (var i in Model.Itens.OrderBy(i => i.Ordem))
+    {
+        <div class="cn-plan-item" style="border-left-color:@TiposTreino.Cor(i.Tipo)">
+            <div class="cn-plan-item-nome" title="@i.Nome">@i.Nome</div>
+            <div class="cn-plan-item-meta text-muted">
+                @TiposTreino.Rotulo(i.Tipo)
+                @if (WorkoutEstimator.Estimar(i.Estrutura).Texto(Model.Unidade) is string e) { <span class="cn-num">· @e</span> }
+            </div>
+            <button type="button" class="btn btn-link btn-sm cn-plan-remove p-0" title="Remover" aria-label="Remover @i.Nome"
+                    hx-post="@Model.Url("RemoverItem", "&itemId=" + i.Id)" hx-target="#@Model.ElementId" hx-swap="outerHTML"
+                    hx-confirm="Remover @i.Nome do plano?"><i class="bi bi-x-lg"></i></button>
+        </div>
+    }
+    <button type="button" class="btn btn-sm btn-outline-secondary cn-plan-add" aria-label="Adicionar treino: semana @Model.Semana, @PlanDates.RotuloDia(Model.Dia)"
+            hx-get="@Model.Url("NovoItem")" hx-target="#@Model.ElementId" hx-swap="outerHTML"><i class="bi bi-plus-lg"></i></button>
+</div>

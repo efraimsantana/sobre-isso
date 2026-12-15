@@ -1,0 +1,18 @@
+/* Editor de planos (grade semana × dia). Celular: dias empilhados; md+: 7 colunas. */
+.cn-plan-grid { display: grid; grid-template-columns: 1fr; gap: .35rem; }
+@media (min-width: 768px) { .cn-plan-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.cn-plan-cell {
+  background: var(--cn-surface); border: 1px solid var(--cn-border); border-radius: 8px;
+  padding: .35rem; min-height: 4.5rem; display: flex; flex-direction: column; gap: .3rem;
+}
+@media (max-width: 767.98px) { .cn-plan-cell { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; } .cn-plan-cell-form { flex-direction: column; align-items: stretch; } }
+.cn-plan-day { font-size: .7rem; font-weight: 700; text-transform: uppercase; color: var(--cn-text-muted); min-width: 2.5rem; }
+.cn-plan-item { position: relative; background: var(--cn-surface-2); border-left: 4px solid var(--cn-border); border-radius: 6px; padding: .2rem 1.3rem .2rem .4rem; font-size: .8rem; flex: 1 1 8rem; min-width: 0; }
+.cn-plan-item-nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cn-plan-item-meta { font-size: .7rem; }
+.cn-plan-remove { position: absolute; top: .1rem; right: .25rem; min-height: 0 !important; color: var(--cn-text-muted); }
+.cn-plan-add { min-height: 32px !important; margin-top: auto; border-style: dashed; }
+@media (max-width: 767.98px) { .cn-plan-add { margin-top: 0; margin-left: auto; } }
+.cn-plan-cell-form:has(input[value="modelo"]:checked) .cn-plan-origem-avulso,
+.cn-plan-cell-form:has(input[value="avulso"]:checked) .cn-plan-origem-modelo { display: none !important; }
+@media (min-width: 768px) { .cn-plan-cell-form { grid-column: span 2; } }

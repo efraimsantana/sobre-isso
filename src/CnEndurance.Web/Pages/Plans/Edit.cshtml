@@ -1,0 +1,94 @@
+@page "/planos/{id:guid}"
+@model CnEndurance.Web.Pages.Plans.EditModel
+@using CnEndurance.Web.Features.Plans
+@using CnEndurance.Web.Features.Prescription
+@{
+    var p = Model.Plano;
+    ViewData["Title"] = p.Nome;
+}
+@section Head { <link rel="stylesheet" href="~/css/plans.css" asp-append-version="true" /> }
+
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<a href="/planos" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Planos</a>
+<div class="d-flex align-items-start justify-content-between mt-2 mb-2 gap-2 flex-wrap">
+    <div>
+        <h1 class="h3 mb-0">@p.Nome @if (p.Arquivado) { <span class="badge text-bg-secondary fs-6">arquivado</span> }</h1>
+        <div class="small text-muted">@p.NumeroSemanas semana(s) · @p.Itens.Count treino(s) @if (p.Objetivo is not null) { <span>· @p.Objetivo</span> }</div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-primary" href="/planos/@p.Id/aplicar"><i class="bi bi-send"></i> Aplicar</a>
+        <form method="post" asp-page-handler="Duplicar"><button class="btn btn-outline-secondary" type="submit" title="Duplicar plano"><i class="bi bi-copy"></i><span class="visually-hidden">Duplicar</span></button></form>
+        <form method="post" asp-page-handler="Arquivar" asp-route-arquivar="@(!p.Arquivado)">
+            <button class="btn btn-outline-secondary" type="submit" title="@(p.Arquivado ? "Reativar" : "Arquivar")"><i class="bi @(p.Arquivado ? "bi-box-arrow-up" : "bi-archive")"></i><span class="visually-hidden">@(p.Arquivado ? "Reativar" : "Arquivar")</span></button>
+        </form>
+    </div>
+</div>
+
+@if (!ViewData.ModelState.IsValid) { <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div> }
+
+<details class="card mb-3" open="@(!ViewData.ModelState.IsValid)">
+    <summary class="card-body py-2"><i class="bi bi-pencil"></i> Dados do plano</summary>
+    <form method="post" asp-page-handler="Salvar" class="card-body pt-0 vstack gap-2">
+        <div class="row g-2">
+            <div class="col-12 col-md-6"><label class="form-label" for="p-nome">Nome</label><input class="form-control" id="p-nome" name="Input.Nome" value="@Model.Input.Nome" maxlength="120" required /></div>
+            <div class="col-6 col-md-2"><label class="form-label" for="p-sem">Semanas</label><input class="form-control cn-num" id="p-sem" type="number" name="Input.NumeroSemanas" value="@Model.Input.NumeroSemanas" min="1" max="104" required /></div>
+            <div class="col-6 col-md-4"><label class="form-label" for="p-obj">Objetivo</label><input class="form-control" id="p-obj" name="Input.Objetivo" value="@Model.Input.Objetivo" maxlength="200" placeholder="21k sub 2h" /></div>
+        </div>
+        <div><label class="form-label" for="p-tags">Tags</label><input class="form-control" id="p-tags" name="Input.Tags" value="@Model.Input.Tags" placeholder="base, 21k" /></div>
+        <div><label class="form-label" for="p-desc">Descrição</label><textarea class="form-control" id="p-desc" name="Input.Descricao" rows="2" maxlength="4000">@Model.Input.Descricao</textarea></div>
+        <div class="form-text">Diminuir o número de semanas apaga os treinos das semanas que saírem.</div>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+    </form>
+</details>
+
+@for (var s = 1; s <= p.NumeroSemanas; s++)
+{
+    <section class="cn-plan-week mb-3" id="semana-@s" aria-label="Semana @s">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <h2 class="h6 mb-0">Semana @s</h2>
+            <span class="small text-muted">@p.Itens.Count(i => i.Semana == s) treino(s)</span>
+        </div>
+        <div class="cn-plan-grid">
+            @foreach (var dia in PlanDates.DiasDaSemana)
+            {
+                <partial name="_PlanCell" model="Model.Celula(s, dia)" />
+            }
+        </div>
+    </section>
+}
+
+@if (p.NumeroSemanas > 1)
+{
+    <form method="post" asp-page-handler="CopiarSemana" class="card mb-4">
+        <div class="card-body d-flex flex-wrap gap-2 align-items-end">
+            <div><label class="form-label small mb-0" for="cs-o">Copiar a semana</label>
+                <input class="form-control form-control-sm cn-num" id="cs-o" type="number" name="origem" min="1" max="@p.NumeroSemanas" value="1" style="width:5rem" required /></div>
+            <div><label class="form-label small mb-0" for="cs-d">para a semana</label>
+                <input class="form-control form-control-sm cn-num" id="cs-d" type="number" name="destino" min="1" max="@p.NumeroSemanas" value="2" style="width:5rem" required /></div>
+            <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-copy"></i> Copiar</button>
+        </div>
+    </form>
+}
+
+<h2 class="h5">Aplicações</h2>
+@if (Model.Aplicacoes.Count == 0)
+{
+    <p class="small text-muted">Este plano ainda não foi aplicado.</p>
+}
+<div class="list-group mb-3">
+    @foreach (var a in Model.Aplicacoes)
+    {
+        <div class="list-group-item d-flex justify-content-between align-items-center gap-2">
+            <div>
+                <a class="fw-semibold" href="/calendario?atleta=@a.Aplicacao.AthleteId&data=@Datas.Iso(a.Aplicacao.DataInicio)">@a.NomeAtleta</a>
+                <div class="small text-muted">a partir de @Datas.Curta(a.Aplicacao.DataInicio)/@a.Aplicacao.DataInicio.Year · @a.Treinos treino(s), @a.Planejados planejado(s)</div>
+            </div>
+            @if (a.Planejados > 0)
+            {
+                <form method="post" asp-page-handler="Desfazer" asp-route-assignmentId="@a.Aplicacao.Id" onsubmit="return confirm('Remover os treinos ainda não registrados desta aplicação?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-arrow-counterclockwise"></i> Desfazer</button>
+                </form>
+            }
+        </div>
+    }
+</div>
