@@ -1,6 +1,6 @@
 # Plano — Cadastro como atleta + solicitação e aprovação de treinador
 
-> Status: decisões fechadas (2026-12-15). Muda a regra do `PLANO.md` §1 ("cadastro de treinador é **livre**, sem aprovação") e §4.1 / §10.2.
+> Status: implementado (2026-12-15). Muda a regra do `PLANO.md` §1 ("cadastro de treinador é **livre**, sem aprovação") e §4.1 / §10.2.
 
 ## 1. Objetivo
 
