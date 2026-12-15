@@ -1,8 +1,25 @@
 # Features/Feedback
 
-Execução, fotos, comentários, avaliação do treinador.
+Execução, fotos, conversa e avaliação do treinador (PLANO §4.3, §5, Fase 4).
 
-- Serviços, regras e modelos da feature ficam aqui (namespace `CnEndurance.Web.Features.Feedback`).
-- Páginas Razor ficam em `Pages/Feedback/`.
-- Registre serviços em `FeedbackFeature.AddFeedbackFeature` (já chamado em Program.cs).
-- Veja docs/ARQUITETURA.md.
+## Serviços
+| Classe | Faz |
+|---|---|
+| `ExecutionService` | Registro pelo atleta dono: concluído/parcial/não fiz, distância, tempo, pace calculado, FC, RPE 0–10, sensação 1–5, dor, comentário, métricas por modalidade (`MetricasModalidade`; corrida = nenhuma). `CargaSrpe = RPE × minutos`. Treino futuro não pode ser registrado. "Não fiz" → `Status = Skipped`, remove a execução e guarda o motivo como comentário. Depois de gravar chama `ILoadAlertService.OnExecutionRegisteredAsync` (dor → alerta imediato) e `IFeedbackNotifier`. |
+| `PhotoService` | Upload (só atleta dono): máx. 5 por treino, 10 MB por arquivo (medido no que foi lido, não no tamanho declarado), formato pelos bytes (JPEG/PNG/WebP/HEIC). `PhotoProcessor` (SkiaSharp) corrige a orientação EXIF, reduz a 1600 px, regrava JPEG **sem metadados** (EXIF/GPS) e gera miniatura de 400 px. Chaves `fotos/{atleta}/{treino}/{foto}.jpg` (+ `_mini.jpg`) — `PhotoService.Prefixo(atleta)` serve para apagar tudo na exclusão de conta (Privacy). `ListAsync` só gera URL pré-assinada depois de `CanViewWorkoutDetailsAsync`. |
+| `WorkoutFeedbackService` | Detalhe (atleta dono + treinador que prescreveu), conversa (`WorkoutComment`) e avaliação (`CoachReview`, nota 1–5, só após execução, regravável). |
+| `RegisterListService` | Lista de `/registrar`: pendentes (até hoje, 14 dias) e registrados recentes (21 dias). |
+
+## Páginas
+- `/registrar` (`Pages/Feedback/Register`) — lista do atleta (navegação inferior).
+- `/registrar/{id}` (`Workout`) — formulário + fotos. JS `wwwroot/js/feedback-register.js`: campos condicionais, pace ao vivo, compressão no navegador (canvas → JPEG ≤ 1600 px) e envio via fetch.
+- `/treinos/{id}/execucao` (`Detail`) — execução, fotos, avaliação e conversa (htmx). Rotas em `FeedbackRoutes`.
+
+## HEIC
+Os binários nativos do SkiaSharp (Windows/Linux) **não decodificam HEIC/HEIF**. Na prática o navegador converte antes do envio (o Safari do iPhone decodifica HEIC no canvas). Se um HEIC chegar cru, a foto é rejeitada com mensagem amigável (`PhotoProcessor.MensagemHeic`). Para aceitar HEIC no servidor seria preciso libheif (ex.: Magick.NET) — fora do MVP.
+
+## Pontos de integração
+- **Notificações (Fase 5):** `IFeedbackNotifier` (padrão no-op, registrado com `TryAdd`). A feature Notifications registra a sua implementação: execução registrada → treinador que prescreveu; comentário → a outra parte; avaliação → atleta. Url: `FeedbackRoutes.Detalhe(id)`.
+- **Estrutura do treino (Fase 2):** `Pages/Feedback/_FeedbackWorkoutStructure.cshtml` é uma versão simples (sem ZoneResolver). Trocar pelas chamadas a `Pages/Shared/_WorkoutStructure.cshtml` na integração e apagar o arquivo.
+- **Calendário / Hoje / detalhe do treino:** linkar "Registrar treino" para `FeedbackRoutes.RegistrarTreino(id)` e "Ver execução" para `FeedbackRoutes.Detalhe(id)`.
+- **Painel do treinador:** "treinos aguardando avaliação" = treinos do treinador com `Execution != null && Review == null` (link `FeedbackRoutes.Detalhe`).
