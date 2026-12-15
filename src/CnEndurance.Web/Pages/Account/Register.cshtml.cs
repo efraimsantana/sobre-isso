@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text;
-using System.Text.Encodings.Web;
 using CnEndurance.Web.Data;
 using CnEndurance.Web.Domain;
 using CnEndurance.Web.Features.Account;
@@ -106,7 +105,7 @@ public class RegisterModel(
         {
             var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(await userManager.GenerateEmailConfirmationTokenAsync(user)));
             var link = url.Page("/Account/ConfirmEmail", null, new { userId = user.Id, code, returnUrl }, scheme)!;
-            await emailSender.SendConfirmationLinkAsync(user, user.Email!, HtmlEncoder.Default.Encode(link));
+            await emailSender.SendConfirmationLinkAsync(user, user.Email!, link);
         }
         catch (Exception e)
         {

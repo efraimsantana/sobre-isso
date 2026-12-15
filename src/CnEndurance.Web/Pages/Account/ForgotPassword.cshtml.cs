@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text;
-using System.Text.Encodings.Web;
 using CnEndurance.Web.Domain;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -27,7 +26,7 @@ public class ForgotPasswordModel(
             {
                 var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(await userManager.GeneratePasswordResetTokenAsync(user)));
                 var link = Url.Page("/Account/ResetPassword", null, new { code, email = user.Email }, Request.Scheme)!;
-                await emailSender.SendPasswordResetLinkAsync(user, user.Email!, HtmlEncoder.Default.Encode(link));
+                await emailSender.SendPasswordResetLinkAsync(user, user.Email!, link);
             }
             catch (Exception e)
             {
