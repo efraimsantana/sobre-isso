@@ -354,6 +354,15 @@ legend { font-size: 1rem; }
   --bs-card-border-radius: var(--cn-radius);
 }
 .cn-card-accent { border-left: 4px solid var(--cn-brand); }
+
+/* Link de voltar no topo da página: texto suave e chevron, nunca laranja (não é ação principal).
+   Área de toque de 44px sem empurrar o título: a margem negativa devolve o espaço extra. */
+.cn-voltar {
+  display: inline-flex; align-items: center; gap: .25rem;
+  min-height: var(--cn-touch); margin-block: -.75rem;
+  font-size: var(--cn-fs-meta); color: var(--cn-text-muted); text-decoration: none;
+}
+.cn-voltar:hover { color: var(--cn-text); }
 /* Barra lateral na cor do tipo de treino: style="--cn-tipo: …" no elemento. */
 .cn-tipo-bar { border-left: 4px solid var(--cn-tipo, var(--cn-border)); }
 

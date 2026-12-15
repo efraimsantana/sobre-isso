@@ -6,7 +6,7 @@
     var t = Model.Treino;
 }
 <partial name="_StatusMessage" model="Model.StatusMessage" />
-<a href="/atletas/@Model.AtletaId/treinos?de=@Datas.Iso(Datas.InicioDaSemana(t.Data))" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Treinos de @Model.NomeAtleta</a>
+<a href="/atletas/@Model.AtletaId/treinos?de=@Datas.Iso(Datas.InicioDaSemana(t.Data))" class="cn-voltar"><i class="bi bi-chevron-left" aria-hidden="true"></i> Treinos de @Model.NomeAtleta</a>
 <h1 class="h3 mt-2 mb-1">Editar treino</h1>
 <p class="text-muted small">
     @Model.NomeAtleta · @Datas.Longa(t.Data)

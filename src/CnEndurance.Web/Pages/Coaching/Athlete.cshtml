@@ -17,7 +17,7 @@
 @section Head { <link rel="stylesheet" href="~/css/coaching.css" asp-append-version="true" /> }
 
 <partial name="_StatusMessage" model="Model.StatusMessage" />
-<a asp-page="/Coaching/Athletes" class="small text-muted text-decoration-none"><i class="bi bi-chevron-left" aria-hidden="true"></i> Meus atletas</a>
+<a asp-page="/Coaching/Athletes" class="cn-voltar"><i class="bi bi-chevron-left" aria-hidden="true"></i> Meus atletas</a>
 
 <div class="d-flex align-items-center gap-3 my-3">
     <partial name="_Avatar" model="new AvatarModel(a.Nome, Model.FotoUrl, 72)" />

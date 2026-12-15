@@ -6,7 +6,7 @@
 @section Head { <link rel="stylesheet" href="~/css/coaching.css" asp-append-version="true" /> }
 
 <partial name="_StatusMessage" model="Model.StatusMessage" />
-<a asp-page="/Coaching/Search" class="small text-muted text-decoration-none"><i class="bi bi-chevron-left" aria-hidden="true"></i> Buscar treinador</a>
+<a asp-page="/Coaching/Search" class="cn-voltar"><i class="bi bi-chevron-left" aria-hidden="true"></i> Buscar treinador</a>
 <div class="mt-2"></div>
 <partial name="_CoachCard" model="(Model.Treinador, Model.FotoUrl)" />
 

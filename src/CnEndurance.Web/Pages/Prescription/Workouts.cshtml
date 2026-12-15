@@ -9,9 +9,9 @@
 }
 <partial name="_StatusMessage" model="Model.StatusMessage" />
 <partial name="_Avisos" />
-<a href="/atletas" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Atletas</a>
+<a href="/atletas/@Model.AthleteId" class="cn-voltar"><i class="bi bi-chevron-left" aria-hidden="true"></i> @Model.NomeAtleta</a>
 <div class="d-flex align-items-center justify-content-between mt-2 mb-2 gap-2">
-    <h1 class="h3 mb-0">@Model.NomeAtleta</h1>
+    <h1 class="h3 mb-0">Treinos de @Model.NomeAtleta</h1>
     <a class="btn btn-primary" href="@baseUrl/novo"><i class="bi bi-plus-lg"></i> Treino</a>
 </div>
 <div class="d-flex gap-2 mb-3 flex-wrap">

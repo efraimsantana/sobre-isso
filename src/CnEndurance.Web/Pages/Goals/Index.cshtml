@@ -31,7 +31,7 @@
 
 @if (!Model.Proprio)
 {
-    <a href="/atletas/@Model.AthleteId" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> @Model.NomeAtleta</a>
+    <a href="/atletas/@Model.AthleteId" class="cn-voltar"><i class="bi bi-chevron-left" aria-hidden="true"></i> @Model.NomeAtleta</a>
 }
 <div class="d-flex align-items-center justify-content-between mt-2 mb-3 gap-2">
     <h1 class="h3 mb-0">@(Model.Proprio ? "Minhas provas" : "Provas de " + Model.NomeAtleta)</h1>

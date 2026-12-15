@@ -6,7 +6,7 @@
     var voltar = Model.Proprio ? "/provas" : $"/provas?atleta={Model.AthleteId}";
     var sufixo = UnitFormatter.Sufixo(CurrentUser.Unidade);
 }
-<a href="@voltar" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Provas</a>
+<a href="@voltar" class="cn-voltar"><i class="bi bi-chevron-left" aria-hidden="true"></i> Provas</a>
 <h1 class="h3 mt-2">@(Model.Novo ? "Nova prova ou objetivo" : "Editar") @if (!Model.Proprio) { <small class="text-muted fs-6">· @Model.NomeAtleta</small> }</h1>
 
 <form method="post" class="vstack gap-3 mt-3">

@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Aplicar plano";
 }
-<a href="/planos/@Model.Id" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> @Model.Plano.Nome</a>
+<a href="/planos/@Model.Id" class="cn-voltar"><i class="bi bi-chevron-left" aria-hidden="true"></i> @Model.Plano.Nome</a>
 <h1 class="h3 mt-2 mb-1">Aplicar plano</h1>
 <p class="text-muted">@Model.Plano.NumeroSemanas semana(s) · @Model.Plano.Itens.Count treino(s). Cada atleta recebe uma cópia, com os paces dele.</p>
 
