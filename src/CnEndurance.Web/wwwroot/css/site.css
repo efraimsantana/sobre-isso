@@ -149,6 +149,12 @@
 /* Superfícies do navegador: seleção, cursor, controles nativos e barra de rolagem na paleta. */
 ::selection { background: color-mix(in srgb, var(--cn-brand) 35%, var(--cn-bg)); color: var(--cn-text); }
 html { accent-color: var(--cn-brand); scrollbar-color: var(--cn-border-strong) var(--cn-bg); }
+/* Barras fixas: o foco por teclado (e âncoras) rola para fora delas, em vez de parar escondido embaixo. */
+html {
+  scroll-padding-top: calc(var(--cn-topbar-h) + env(safe-area-inset-top) + .5rem);
+  scroll-padding-bottom: calc(var(--cn-bottom-nav-h) + env(safe-area-inset-bottom) + .5rem);
+}
+@media (min-width: 992px) { html { scroll-padding-bottom: .5rem; } }
 input, textarea, [contenteditable] { caret-color: var(--cn-brand); }
 
 body {
