@@ -287,6 +287,12 @@ legend { font-size: 1rem; }
 }
 .btn-check:checked + .btn-outline-secondary { background-color: var(--cn-surface-2); border-color: var(--cn-text); color: var(--cn-text); }
 .btn-check:focus-visible + .btn { box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
+/* Links e summary (fora os .btn, que já têm o anel): contorno laranja em vez do branco/preto do navegador.
+   No claro usa o laranja de texto, que mantém 3:1 sobre o fundo. */
+a:not(.btn):focus-visible, summary:focus-visible {
+  outline: 2px solid var(--cn-brand-text); outline-offset: 2px;
+}
+.cn-voltar:focus-visible, .cn-icone-toque:focus-visible { outline-offset: -2px; border-radius: 6px; }
 
 .btn-wide { width: 100%; }
 /* 320px: escolhas segmentadas ("Concluído · Parcial · Não fiz", "Sistema · Claro · Escuro") não cabem com ícone;
