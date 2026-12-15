@@ -61,9 +61,13 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
         await Task.WhenAll(_postgres.DisposeAsync().AsTask(), _minio.DisposeAsync().AsTask());
     }
 
-    /// <summary>E-mails da configuração Admin:Emails nos testes (usados só por AdminBootstrapTests).</summary>
+    /// <summary>E-mails da configuração Admin:Emails nos testes. Cada um é usado por um único teste.</summary>
     public const string AdminConfigEmail = "admin-config@teste.local";
     public const string AdminConfigNaoConfirmadoEmail = "admin-config-nao-confirmado@teste.local";
+    /// <summary>Usado por AdminLoginTests (papel concedido no login).</summary>
+    public const string AdminConfigLoginEmail = "admin-config-login@teste.local";
+    /// <summary>Usado por AdminLoginTests (papel concedido ao confirmar o e-mail).</summary>
+    public const string AdminConfigConfirmacaoEmail = "admin-config-confirmacao@teste.local";
 
     public StorageOptions StorageOptions() => new()
     {
@@ -87,6 +91,8 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Serilog:MinimumLevel:Default", "Warning");
         builder.UseSetting("Admin:Emails:0", AdminConfigEmail);
         builder.UseSetting("Admin:Emails:1", AdminConfigNaoConfirmadoEmail);
+        builder.UseSetting("Admin:Emails:2", AdminConfigLoginEmail);
+        builder.UseSetting("Admin:Emails:3", AdminConfigConfirmacaoEmail);
 
         builder.ConfigureServices(services =>
         {

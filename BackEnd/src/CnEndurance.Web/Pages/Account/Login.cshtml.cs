@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using CnEndurance.Web.Domain;
+using CnEndurance.Web.Features.Account;
 using CnEndurance.Web.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -10,6 +11,7 @@ namespace CnEndurance.Web.Pages.Account;
 public class LoginModel(
     SignInManager<ApplicationUser> signInManager,
     UserManager<ApplicationUser> userManager,
+    AdminBootstrapper adminBootstrapper,
     ILogger<LoginModel> logger) : PageModel
 {
     [BindProperty] public InputModel Input { get; set; } = new();
@@ -39,9 +41,15 @@ public class LoginModel(
         ReturnUrl = returnUrl;
         if (!ModelState.IsValid) return Page();
 
-        var result = await signInManager.PasswordSignInAsync(Input.Email, Input.Senha, Input.Lembrar, lockoutOnFailure: true);
+        // Valida a senha sem emitir o cookie: se a conta é de Admin:Emails, o papel entra antes, já nas claims.
+        var conta = await userManager.FindByEmailAsync(Input.Email);
+        var result = conta is null
+            ? Microsoft.AspNetCore.Identity.SignInResult.Failed
+            : await signInManager.CheckPasswordSignInAsync(conta, Input.Senha, lockoutOnFailure: true);
         if (result.Succeeded)
         {
+            await adminBootstrapper.GarantirAsync(conta!);
+            await signInManager.SignInAsync(conta!, Input.Lembrar);
             logger.LogInformation("Login de {Email}", Input.Email);
             return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl! : AppRoutes.Hoje);
         }
