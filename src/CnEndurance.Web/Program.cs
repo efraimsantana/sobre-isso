@@ -169,5 +169,6 @@ public static class PublicPages
         "/Account/Register", "/Account/RegisterConfirmation", "/Account/Login", "/Account/Logout",
         "/Account/ConfirmEmail", "/Account/ResendEmailConfirmation", "/Account/ForgotPassword",
         "/Account/ForgotPasswordConfirmation", "/Account/ResetPassword", "/Account/AccessDenied",
+        "/Coaching/InviteAccept", // /convite/{codigo}: visitante vê o treinador e vai para cadastro/login
     ];
 }

@@ -1,0 +1,31 @@
+@page "/convite"
+@model InviteModel
+@{
+    ViewData["Title"] = "Meu convite";
+    var texto = $"Bora treinar? Use meu convite no CN Endurance:";
+}
+@section Head { <link rel="stylesheet" href="~/css/coaching.css" asp-append-version="true" /> }
+
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<h1 class="h3 mb-1">Meu convite</h1>
+<p class="text-muted">Mande o link ou mostre o QR code. Quem abrir cria a conta (ou entra) e já te envia a solicitação.</p>
+
+<div class="card cn-card-accent mb-3">
+    <div class="card-body text-center">
+        <div class="cn-qr mb-3" role="img" aria-label="QR code do link de convite">@Html.Raw(Model.QrSvg)</div>
+        <div class="cn-convite-link small mb-3" id="convite-link">@Model.Link</div>
+        <div class="d-grid gap-2">
+            <button type="button" class="btn btn-primary btn-lg" data-cn-share="@Model.Link" data-cn-share-text="@texto">
+                <i class="bi bi-share" aria-hidden="true"></i> Compartilhar
+            </button>
+            <button type="button" class="btn btn-outline-primary" data-cn-share="@Model.Link" data-cn-copy-only>
+                <i class="bi bi-clipboard" aria-hidden="true"></i> Copiar link
+            </button>
+        </div>
+    </div>
+</div>
+
+<form method="post" asp-page-handler="Regenerar" data-cn-confirm="Gerar um novo link? O link e o QR code atuais deixam de funcionar.">
+    <button type="submit" class="btn btn-link text-muted w-100"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Gerar novo link</button>
+</form>
+@section Scripts { <script src="~/js/coaching.js" asp-append-version="true"></script> }

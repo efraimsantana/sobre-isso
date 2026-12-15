@@ -1,6 +1,87 @@
 @page "/atletas"
-@* Placeholder da rota /atletas — a feature Coaching substitui este conteúdo. *@
+@model AthletesModel
+@using CnEndurance.Web.Features.Coaching
 @{
     ViewData["Title"] = "Meus atletas";
+    string? Foto(string? key) => key is not null && Model.Fotos.TryGetValue(key, out var u) ? u : null;
 }
-<partial name="_EmConstrucao" model='"Meus atletas"' />
+@section Head { <link rel="stylesheet" href="~/css/coaching.css" asp-append-version="true" /> }
+
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+
+<div class="d-flex align-items-center justify-content-between mb-3 gap-2">
+    <h1 class="h3 mb-0">Meus atletas</h1>
+    <div class="d-flex gap-2">
+        <a asp-page="/Coaching/Groups" class="btn btn-outline-primary btn-sm" title="Grupos"><i class="bi bi-collection" aria-hidden="true"></i><span class="visually-hidden">Grupos</span></a>
+        <a asp-page="/Coaching/Invite" class="btn btn-primary btn-sm"><i class="bi bi-qr-code" aria-hidden="true"></i> Convidar</a>
+    </div>
+</div>
+
+@if (Model.Pendentes.Count > 0)
+{
+    <h2 class="cn-section-title">Solicitações (@Model.Pendentes.Count)</h2>
+    <div class="card mb-3 cn-card-accent">
+        <div class="card-body py-1">
+            @foreach (var p in Model.Pendentes)
+            {
+                <div class="cn-list-item flex-wrap">
+                    <partial name="_Avatar" model="new AvatarModel(p.OutroNome, Foto(p.OutroFotoKey), 44)" />
+                    <div class="cn-grow">
+                        <span class="cn-titulo d-block text-truncate">@p.OutroNome</span>
+                        <div class="small text-muted">
+                            @(p.Origem == CoachingOrigem.Convite ? "Pelo seu convite" : "Pela busca") · @p.SolicitadoEm.ToLocalTime().ToString("dd/MM")
+                            @if (p.Foco is not null) { <span> · Foco: @p.Foco</span> }
+                        </div>
+                        @if (p.Mensagem is not null) { <div class="small mt-1" style="white-space:pre-line">“@p.Mensagem”</div> }
+                    </div>
+                    <div class="d-flex gap-2 w-100 justify-content-end">
+                        <form method="post" asp-page-handler="Recusar" asp-route-id="@p.Id">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Recusar</button>
+                        </form>
+                        <form method="post" asp-page-handler="Aceitar" asp-route-id="@p.Id">
+                            <button type="submit" class="btn btn-sm btn-primary">Aceitar</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@if (Model.Grupos.Count > 0)
+{
+    <nav class="cn-chip-filtros mb-2" aria-label="Filtrar por grupo">
+        <a href="/atletas" class="btn btn-sm @(Model.GrupoId is null ? "btn-primary" : "btn-outline-primary")">Todos</a>
+        @foreach (var g in Model.Grupos)
+        {
+            <a href="/atletas?grupo=@g.Id" class="btn btn-sm @(Model.GrupoId == g.Id ? "btn-primary" : "btn-outline-primary")">
+                <span class="cn-dot" style="background:@(g.Cor ?? "var(--cn-text-muted)")"></span> @g.Nome
+            </a>
+        }
+    </nav>
+}
+
+<div class="card">
+    <div class="card-body py-1">
+        @if (Model.Atletas.Count == 0)
+        {
+            <p class="text-muted my-3">
+                @(Model.GrupoId is null ? "Nenhum atleta ativo ainda. Compartilhe seu convite para começar!" : "Nenhum atleta neste grupo.")
+            </p>
+        }
+        @foreach (var a in Model.Atletas)
+        {
+            <a class="cn-list-item text-decoration-none" asp-page="/Coaching/Athlete" asp-route-id="@a.AthleteId">
+                <partial name="_Avatar" model="new AvatarModel(a.Nome, Foto(a.FotoKey), 44)" />
+                <div class="cn-grow">
+                    <span class="cn-titulo d-block text-truncate">@a.Nome</span>
+                    <div class="d-flex gap-1 flex-wrap mt-1">
+                        @if (a.Foco is not null) { <span class="cn-tag">@a.Foco</span> }
+                        @foreach (var g in a.Grupos) { <span class="cn-tag"><span class="cn-dot" style="background:@(g.Cor ?? "var(--cn-text-muted)")"></span>@g.Nome</span> }
+                    </div>
+                </div>
+                <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+            </a>
+        }
+    </div>
+</div>
