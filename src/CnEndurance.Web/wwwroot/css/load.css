@@ -1,7 +1,7 @@
 /* CN Endurance — feature Load (gráficos SVG e alertas). Usa só tokens --cn-*. */
 .cn-load-chart { max-width: 640px; }
 .cn-load-chart svg { display: block; max-height: 200px; }
-.cn-load-axis { fill: var(--cn-text-muted); font-size: 12px; font-family: var(--cn-font-body); font-variant-numeric: tabular-nums; }
+.cn-load-axis { fill: var(--cn-text-muted); font-size: var(--cn-fs-micro); font-family: var(--cn-font-body); font-variant-numeric: tabular-nums; }
 .cn-load-base { stroke: var(--cn-border); stroke-width: 1; }
 .cn-load-plan { fill: transparent; stroke: var(--cn-text-muted); stroke-width: 1; stroke-dasharray: 2 2; }
 .cn-load-real, .cn-load-srpe { fill: var(--cn-brand); }

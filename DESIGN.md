@@ -35,6 +35,18 @@ typography:
     fontWeight: 800
     lineHeight: 1.2
     letterSpacing: "-0.01em"
+  titulo-pagina:
+    fontFamily: "Saira, Inter, system-ui, sans-serif"
+    fontSize: "1.875rem"
+    fontWeight: 800
+    lineHeight: 1.15
+    letterSpacing: "-0.01em"
+  titulo-entidade:
+    fontFamily: "Saira, Inter, system-ui, sans-serif"
+    fontSize: "1.625rem"
+    fontWeight: 800
+    lineHeight: 1.15
+    letterSpacing: "-0.01em"
   headline:
     fontFamily: "Saira, Inter, system-ui, sans-serif"
     fontSize: "1.25rem"
@@ -63,6 +75,11 @@ typography:
     fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.5
+  meta:
+    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.5
   label:
     fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
     fontSize: "0.8rem"
@@ -74,6 +91,11 @@ typography:
     fontSize: "0.8rem"
     fontWeight: 700
     lineHeight: 1.5
+  micro:
+    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 500
+    lineHeight: 1.2
 rounded:
   xs: "6px"
   sm: "8px"
@@ -194,13 +216,20 @@ Uma paleta quase monocromática de pretos e grafites, com um único acento quent
 Ambas são servidas localmente em `wwwroot/fonts` (woff2, latin e latin-ext) para funcionar offline no PWA.
 
 ### Hierarchy
-- **Display** (Saira itálico 800, até 2,5rem, responsivo pelo Bootstrap, tracking -0,01em): `h1`, `h2`, `h3` e `.cn-display`. Títulos de página e marcos.
+Os tamanhos são tokens em `site.css` (`--cn-fs-page`, `--cn-fs-entity`, `--cn-fs-headline`, `--cn-fs-meta`, `--cn-fs-label`, `--cn-fs-micro`); CSS novo usa o token, não um rem solto.
+
+- **Display** (Saira itálico 800, até 2,5rem, responsivo pelo Bootstrap, tracking -0,01em): o `h1` sem classe da página inicial e `.cn-display`. Marcos.
+- **Título de página** (Saira itálico 800, 1,875rem fixo, entrelinha 1,15): `h1.h3`. Um passo nítido acima do headline; no celular o `.h3` responsivo do Bootstrap (≈23px) quase empatava com os títulos de seção (20px).
+- **Título de entidade** (Saira itálico 800, 1,625rem, entrelinha 1,15): `h1.h4`, o nome ao lado do avatar (perfil, atleta, treinador) ou no cartão do treino.
 - **Headline** (Saira itálico 800, 1,25rem): títulos de cartão (`h2.h5`, `h3.h5`).
 - **Número grande** (Saira itálico 700, 2rem, tabular): `.cn-big-num`, o número herói de um cartão ("8,0 km", "4:35/km").
 - **Métrica** (Saira itálico 700, 1,35rem, tabular): valores de execução (`.cn-fb-metric .val`), sob um rótulo em caixa-alta de 0,75rem.
-- **Title** (Inter 600, 1rem): nome de item em listas, rótulo de passo do treino, botões.
+- **Title** (Inter 600, 1rem): nome de item em listas, rótulo de passo do treino, botões, `<legend>` de grupo de campos (o 1,5rem do Reboot é anulado no `site.css`).
 - **Body** (Inter 400, 1rem, altura de linha 1,5): texto de interface e comentários.
-- **Label** (Inter 600, 0,8rem, caixa-alta, tracking 0,06em, texto suave): `.cn-section-title`, cabeçalhos de seção, mesmo quando o elemento é um `h2` (não herda o Saira itálico dos títulos).
+- **Meta** (Inter 400, 0,875rem): `small`/`.small`, texto secundário e de ajuda.
+- **Label** (Inter 600, 0,8rem, caixa-alta, tracking 0,06em, texto suave): `.cn-section-title` e `.cn-fb-metric .lbl`, cabeçalhos de seção (inclusive "Dados"/"Grupos" dentro de cartão), mesmo quando o elemento é um `h2` (não herda o Saira itálico dos títulos).
+- **Micro** (Inter 500, 0,75rem, piso da escala): rótulos da navegação inferior, contador de notificações, prioridade de prova, eixo dos gráficos, grade do editor de planos. Nada abaixo disso.
+- **Quebra de linha:** títulos e `legend` com `text-wrap: balance`; parágrafos, itens de lista e `small` com `text-wrap: pretty`.
 - **Datas por extenso** ("Terça-feira, 15 de dezembro"): só a primeira letra em maiúscula, com `.cn-cap`; nunca `text-capitalize`, que gera "15 De Dezembro".
 
 ### Named Rules

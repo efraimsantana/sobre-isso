@@ -42,7 +42,7 @@
 
 <div class="card mb-3">
     <div class="card-body">
-        <h2 class="h6 text-muted">Dados</h2>
+        <h2 class="cn-section-title mt-0">Dados</h2>
         <dl class="row mb-0 small">
             <dt class="col-5">E-mail</dt><dd class="col-7 text-break">@a.Email</dd>
             @if (a.Telefone is not null) { <dt class="col-5">Telefone</dt><dd class="col-7">@a.Telefone</dd> }
@@ -70,7 +70,7 @@
 <div class="card mb-3">
     <div class="card-body">
         <div class="d-flex justify-content-between align-items-center">
-            <h2 class="h6 text-muted mb-0">Grupos</h2>
+            <h2 class="cn-section-title m-0">Grupos</h2>
             <a asp-page="/Coaching/Groups" class="small">Gerenciar</a>
         </div>
         @if (Model.Grupos.Count == 0)

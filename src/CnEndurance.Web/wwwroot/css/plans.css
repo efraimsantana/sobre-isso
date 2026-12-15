@@ -6,17 +6,17 @@
   padding: .35rem; min-height: 4.5rem; min-width: 0; display: flex; flex-direction: column; gap: .3rem;
 }
 @media (max-width: 767.98px) { .cn-plan-cell { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; } .cn-plan-cell-form { flex-direction: column; align-items: stretch; } }
-.cn-plan-day { font-size: .7rem; font-weight: 700; text-transform: uppercase; color: var(--cn-text-muted); min-width: 2.5rem; }
-.cn-plan-item { position: relative; background: var(--cn-surface-2); border-left: 4px solid var(--cn-tipo, var(--cn-border)); border-radius: 6px; padding: .2rem 1.9rem .2rem .4rem; font-size: .8rem; flex: 0 0 auto; min-width: 0; }
+.cn-plan-day { font-size: var(--cn-fs-micro); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--cn-text-muted); min-width: 2.5rem; }
+.cn-plan-item { position: relative; background: var(--cn-surface-2); border-left: 4px solid var(--cn-tipo, var(--cn-border)); border-radius: 6px; padding: .2rem 1.9rem .2rem .4rem; font-size: var(--cn-fs-label); flex: 0 0 auto; min-width: 0; }
 .cn-plan-item-nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cn-plan-item-meta { font-size: .7rem; }
+.cn-plan-item-meta { font-size: var(--cn-fs-micro); }
 .cn-plan-remove { position: absolute; top: 0; right: 0; width: 28px; height: 28px; min-height: 28px !important; display: inline-flex; align-items: center; justify-content: center; color: var(--cn-text-muted); }
 .cn-plan-remove:hover, .cn-plan-remove:focus-visible { color: var(--cn-danger); }
 .cn-plan-add { min-height: 32px !important; margin-top: auto; border-style: dashed; }
 @media (max-width: 767.98px) { .cn-plan-add { margin-top: 0; margin-left: auto; } .cn-plan-item { flex: 1 1 8rem; } }
 .cn-plan-cell-form:has(input[value="modelo"]:checked) .cn-plan-origem-avulso,
 .cn-plan-cell-form:has(input[value="avulso"]:checked) .cn-plan-origem-modelo { display: none !important; }
-.cn-plan-cell-form .btn-group .btn { font-size: .75rem; padding: .25rem .3rem; min-height: 32px; }
-.cn-plan-cell-form .form-control, .cn-plan-cell-form .form-select { font-size: .8rem; min-height: 32px; padding-top: .2rem; padding-bottom: .2rem; }
+.cn-plan-cell-form .btn-group .btn { font-size: var(--cn-fs-micro); padding: .25rem .3rem; min-height: 32px; }
+.cn-plan-cell-form .form-control, .cn-plan-cell-form .form-select { font-size: var(--cn-fs-label); min-height: 32px; padding-top: .2rem; padding-bottom: .2rem; }
 .cn-plan-cell-form .cn-plan-acoes { flex-wrap: wrap; }
-.cn-plan-cell-form .cn-plan-acoes .btn { min-height: 32px; font-size: .8rem; }
+.cn-plan-cell-form .cn-plan-acoes .btn { min-height: 32px; font-size: var(--cn-fs-label); }

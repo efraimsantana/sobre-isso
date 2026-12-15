@@ -70,6 +70,14 @@
   --cn-radius: 12px;
   --cn-font-display: 'Saira', 'Inter', system-ui, sans-serif;
   --cn-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Escala tipográfica por papel (DESIGN.md › Typography). Tamanho fora daqui precisa de motivo. */
+  --cn-fs-page: 1.875rem;   /* título de página (h1.h3) — um passo nítido acima do headline */
+  --cn-fs-entity: 1.625rem; /* título de entidade (h1.h4): nome ao lado do avatar ou no cartão do treino */
+  --cn-fs-headline: 1.25rem;/* títulos de cartão e de seção (.h5) */
+  --cn-fs-meta: .875rem;    /* texto secundário (small) */
+  --cn-fs-label: .8rem;     /* rótulos em caixa-alta, chips e tags */
+  --cn-fs-micro: .75rem;    /* piso: navegação inferior, contadores, eixo de gráfico, grade do plano */
   --cn-bottom-nav-h: 64px;
   --cn-touch: 44px;
 }
@@ -155,6 +163,14 @@ h1, h2, h3, .cn-display {
   font-weight: 800;
   letter-spacing: -.01em;
 }
+/* Saira itálico 800 é compacto na vertical: entrelinha mais curta que a do Bootstrap (1,2) nos títulos grandes. */
+h1.h3, h1.h4 { line-height: 1.15; }
+h1.h3 { font-size: var(--cn-fs-page); }
+h1.h4 { font-size: var(--cn-fs-entity); }
+h1, h2, h3, h4, h5, h6, .cn-display, legend { text-wrap: balance; }
+p, li, dd, .small, small, .form-text { text-wrap: pretty; }
+/* O Reboot do Bootstrap dá 1,5rem a todo <legend>: aqui ele é rótulo de grupo de campos (papel Title/Body). */
+legend { font-size: 1rem; }
 .cn-num, .cn-pace { font-variant-numeric: tabular-nums; }
 .cn-big-num { font-family: var(--cn-font-display); font-style: italic; font-weight: 700; font-size: 2rem; font-variant-numeric: tabular-nums; }
 .text-muted, .text-body-secondary { color: var(--cn-text-muted) !important; }
@@ -270,8 +286,8 @@ h1, h2, h3, .cn-display {
 /* Rótulo de seção (Label do DESIGN.md): Inter em caixa-alta, nunca Saira itálico, mesmo num h2. */
 .cn-section-title {
   font-family: var(--cn-font-body); font-style: normal; font-weight: 600;
-  font-size: .8rem; text-transform: uppercase; letter-spacing: .06em;
-  color: var(--cn-text-muted); margin: 1.25rem 0 .5rem;
+  font-size: var(--cn-fs-label); text-transform: uppercase; letter-spacing: .06em;
+  line-height: 1.4; color: var(--cn-text-muted); margin: 1.25rem 0 .5rem;
 }
 /* Só a primeira letra em maiúscula ("Terça-feira, 15 de dezembro"); text-capitalize virava "15 De Dezembro". */
 .cn-cap { display: inline-block; }
@@ -375,7 +391,7 @@ h1, h2, h3, .cn-display {
 }
 
 /* ---------- Zonas, tipos e status ---------- */
-.cn-zone { display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .5rem; border-radius: 999px; font-weight: 700; font-size: .8rem; color: #0A0A0A; }
+.cn-zone { display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .5rem; border-radius: 999px; font-weight: 700; font-size: var(--cn-fs-label); color: #0A0A0A; }
 .cn-zone-z1 { background: var(--cn-z1); }
 .cn-zone-z2 { background: var(--cn-z2); }
 .cn-zone-z3 { background: var(--cn-z3); }
@@ -411,7 +427,7 @@ h1, h2, h3, .cn-display {
 .cn-bottom-nav a {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   min-height: var(--cn-touch);
-  color: var(--cn-text-muted); text-decoration: none; font-size: .72rem; font-weight: 500;
+  color: var(--cn-text-muted); text-decoration: none; font-size: var(--cn-fs-micro); font-weight: 500; line-height: 1.2;
 }
 .cn-bottom-nav a .bi { font-size: 1.35rem; line-height: 1; }
 .cn-bottom-nav a.active, .cn-bottom-nav a[aria-current="page"] { color: var(--cn-brand); }

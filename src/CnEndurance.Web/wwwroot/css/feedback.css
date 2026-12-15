@@ -17,13 +17,14 @@
 .cn-fb-photo-del .btn { min-height: 32px; padding: .15rem .45rem; opacity: .85; }
 
 .cn-fb-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .75rem; }
-.cn-fb-metric .lbl { font-size: .75rem; color: var(--cn-text-muted); text-transform: uppercase; letter-spacing: .03em; }
+/* Rótulo da métrica = papel Label (como .cn-section-title). */
+.cn-fb-metric .lbl { font-size: var(--cn-fs-label); font-weight: 600; color: var(--cn-text-muted); text-transform: uppercase; letter-spacing: .06em; }
 .cn-fb-metric .val { font-family: var(--cn-font-display); font-style: italic; font-weight: 700; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
 
 .cn-fb-chat { display: flex; flex-direction: column; gap: .5rem; }
 .cn-fb-msg { max-width: 85%; padding: .5rem .75rem; border-radius: var(--cn-radius); background: var(--cn-surface-2); }
 .cn-fb-msg.mine { align-self: flex-end; background: color-mix(in srgb, var(--cn-brand) 18%, var(--cn-surface)); }
-.cn-fb-msg .meta { font-size: .75rem; color: var(--cn-text-muted); }
+.cn-fb-msg .meta { font-size: var(--cn-fs-micro); color: var(--cn-text-muted); }
 
 .cn-fb-stars { display: inline-flex; flex-direction: row-reverse; gap: .15rem; }
 .cn-fb-stars input { position: absolute; opacity: 0; pointer-events: none; }

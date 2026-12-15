@@ -40,7 +40,7 @@
 #cn-calendar .fc-event:focus-visible::after { display: none; }
 #cn-calendar .fc-list-event td { background: transparent; }
 
-.cn-fc-ev { display: flex; align-items: center; gap: .25rem; min-width: 0; font-size: .8rem; line-height: 1.25; }
+.cn-fc-ev { display: flex; align-items: center; gap: .25rem; min-width: 0; font-size: var(--cn-fs-label); line-height: 1.25; }
 .cn-fc-titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .fc-list .cn-fc-titulo { white-space: normal; }
 .cn-fc-status { font-weight: 700; }
@@ -57,7 +57,7 @@
 #cn-calendar :is(.fc-daygrid-event, .fc-timegrid-event).cn-fc-prova-alvo { background-color: var(--cn-brand) !important; color: var(--cn-on-brand) !important; }
 #cn-calendar :is(.fc-daygrid-event, .fc-timegrid-event).cn-fc-meta { background-color: var(--cn-surface-2) !important; color: var(--cn-text) !important; }
 #cn-calendar :is(.fc-daygrid-event, .fc-timegrid-event).cn-fc-prova-alvo .fc-event-main, #cn-calendar :is(.fc-daygrid-event, .fc-timegrid-event).cn-fc-meta .fc-event-main { color: inherit; }
-.cn-fc-prio { background: var(--cn-on-brand); color: var(--cn-brand); margin-left: auto; font-size: .65rem; }
+.cn-fc-prio { background: var(--cn-on-brand); color: var(--cn-brand); margin-left: auto; font-size: var(--cn-fs-micro); }
 .fc-list .cn-fc-prova { box-shadow: none; }
 .fc-list .cn-fc-prova .cn-fc-titulo { color: var(--cn-brand-text); }
 
@@ -68,9 +68,9 @@
 #cn-calendar .fc-list-event-time { display: none; }
 #cn-calendar .fc-list-event-title { width: 100%; }
 #cn-calendar .fc-list-event-graphic { width: 1.25rem; padding-right: 0; }
-.fc-list .cn-fc-ev { flex-wrap: wrap; font-size: .9rem; }
+.fc-list .cn-fc-ev { flex-wrap: wrap; font-size: 1rem; }
 .fc-list .cn-fc-titulo { overflow: visible; }
-.fc-list .cn-fc-est, .fc-list .cn-fc-coach { font-size: .8rem; }
+.fc-list .cn-fc-est, .fc-list .cn-fc-coach { font-size: var(--cn-fs-meta); }
 @media (max-width: 767.98px) {
   #cn-calendar { padding: .35rem; }
   #cn-calendar .fc-toolbar-title { font-size: 1rem; }
