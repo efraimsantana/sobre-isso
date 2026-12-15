@@ -389,9 +389,10 @@ public sealed class PrescriptionService(
                 Treino = w,
                 w.Coach.Nome,
                 Cor = db.CoachProfiles.Where(p => p.UserId == w.CoachId).Select(p => p.CorNoCalendario).FirstOrDefault(),
+                TemExecucao = db.WorkoutExecutions.Any(e => e.ScheduledWorkoutId == w.Id),
             })
             .ToListAsync(ct);
-        return lista.Select(x => new TreinoListado(x.Treino, x.Treino.CoachId == viewerId, x.Nome, x.Cor ?? "#FD5602")).ToList();
+        return lista.Select(x => new TreinoListado(x.Treino, x.Treino.CoachId == viewerId, x.Nome, x.Cor ?? "#FD5602", x.TemExecucao)).ToList();
     }
 
     // ---------- Auxiliares ----------

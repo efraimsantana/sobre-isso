@@ -1,5 +1,3 @@
-using Microsoft.Extensions.DependencyInjection.Extensions;
-
 namespace CnEndurance.Web.Features.Prescription;
 
 /// <summary>Feature Prescription — prescrever / enviar / customizar treinos (AssignmentBatch, desfazer).</summary>
@@ -10,8 +8,8 @@ public static class PrescriptionFeature
     {
         services.AddScoped<IPrescriptionService, PrescriptionService>();
         services.AddScoped<IWorkoutStructureViewService, WorkoutStructureViewService>();
-        // Notifications (Fase 5) substitui registrando a própria implementação com AddScoped.
-        services.TryAddScoped<IPrescriptionNotifier, NoOpPrescriptionNotifier>();
+        // Notificações (INotificationService da feature Notifications), chamadas depois do SaveChanges.
+        services.AddScoped<IPrescriptionNotifier, PrescriptionNotifier>();
         return services;
     }
 }

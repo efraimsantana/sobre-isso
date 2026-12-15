@@ -27,11 +27,12 @@ calendário). Retornam `Resultado<T>` (Features/Catalog): `NaoEncontrado` = não
 
 Conteúdo: `ConteudoTreino.De(template | scheduledWorkout | trainingPlanItem)`.
 
-### Notificações (Fase 5)
+### Notificações
 
-`IPrescriptionNotifier` é chamado depois de salvar: `TreinosPrescritosAsync`, `TreinoAlteradoAsync`,
-`TreinosRemovidosAsync`. Padrão = `NoOpPrescriptionNotifier` (`TryAddScoped`). A feature Notifications registra a sua
-com `services.AddScoped<IPrescriptionNotifier, ...>()`.
+`PrescriptionNotifier` (implementa `IPrescriptionNotifier` sobre o `INotificationService`), chamado pelo serviço
+DEPOIS do SaveChanges, em melhor esforço: treinos novos → **uma** `NovoTreino` por atleta por operação
+(avulso, envio, cópia de semana, plano); treino alterado/remarcado ou removido → atleta, só se for de hoje em diante.
+URL: `/calendario?data=yyyy-MM-dd`. `NoOpPrescriptionNotifier` fica disponível para testes.
 
 ## Renderização da estrutura (reutilizável)
 
@@ -64,6 +65,7 @@ var view = await structureViews.ParaTreinoAsync(treino, currentUser.Unidade); //
 
 Sem vínculo ativo, treino de outro treinador → **404**. Atleta (sem papel Coach) → AccessDenied.
 
-**Integração:** a lista `/atletas` e a ficha do atleta (Coaching) devem linkar para `/atletas/{id}/treinos`,
-`/atletas/{id}/zonas` e `/enviar?atleta={id}`; o calendário (Fase 3) pode linkar "novo treino" para
+**Integração:** a lista `/atletas` (atalhos Catálogo / Enviar treino / Modelo de zonas e ícones por atleta), a ficha
+`/atletas/{id}` e o perfil já linkam estas rotas; Feedback usa `_WorkoutStructure`, e a lista do treinador linka
+"Ver execução" (`FeedbackRoutes.Detalhe`). O calendário (Fase 3) pode linkar "novo treino" para
 `/atletas/{id}/treinos/novo?data=yyyy-MM-dd` e "editar" para `/treinos/{id}/editar`.

@@ -56,7 +56,8 @@ public sealed record PreviaEnvio(WorkoutTemplate Modelo, IReadOnlyList<DateOnly>
 public sealed record DesfazerResultado(int Removidos, int Mantidos);
 
 /// <summary>Treino na lista de um atleta. <see cref="Proprio"/> = false → treino de outro treinador: mostrar só o resumo.</summary>
-public sealed record TreinoListado(ScheduledWorkout Treino, bool Proprio, string NomeTreinador, string CorTreinador);
+/// <param name="TemExecucao">O atleta já registrou a execução (detalhe em FeedbackRoutes.Detalhe, só para o treinador que prescreveu).</param>
+public sealed record TreinoListado(ScheduledWorkout Treino, bool Proprio, string NomeTreinador, string CorTreinador, bool TemExecucao = false);
 
 public sealed record LoteResumo(AssignmentBatch Lote, string? NomeModelo, int Treinos, int Planejados);
 
