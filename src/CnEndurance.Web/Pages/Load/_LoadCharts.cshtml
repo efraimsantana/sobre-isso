@@ -1,0 +1,98 @@
+@model CnEndurance.Web.Pages.Load.LoadChartsVm
+@using CnEndurance.Web.Features.Load
+@using System.Globalization
+@*
+    Gráficos semanais em SVG gerado no servidor (sem JS, funciona offline e no tema claro/escuro via tokens).
+    Volume: planejado (contorno) × realizado (laranja), na unidade do usuário. Carga: sRPE semanal.
+*@
+@{
+    var inv = CultureInfo.InvariantCulture;
+    var semanas = Model.Semanas;
+    var n = Math.Max(1, semanas.Count);
+    const int H = 150, topo = 14, base_ = 128, larguraSemana = 34;
+    var W = n * larguraSemana + 8;
+    double Km(int metros) => UnitFormatter.MetrosParaUnidade(metros, Model.Unidade);
+    var maxVol = Math.Max(1, semanas.Max(s => Math.Max(Km(s.VolumePlanejado(Model.Modalidade)), Km(s.VolumeReal(Model.Modalidade)))));
+    var maxCarga = Math.Max(1, semanas.Max(s => s.CargaSrpe));
+    double Y(double v, double max) => base_ - (base_ - topo) * v / max;
+    var sufixo = UnitFormatter.Sufixo(Model.Unidade);
+    var semanaAtual = LoadCalculator.InicioSemana(Model.Hoje);
+}
+<div class="cn-load-chart mb-3">
+    <div class="d-flex justify-content-between align-items-baseline">
+        <h3 class="h6 m-0">Volume de @LoadAlertRules.NomeModalidade(Model.Modalidade) (@sufixo)</h3>
+        <div class="small text-muted"><span class="cn-load-key cn-load-key-plan"></span> planejado <span class="cn-load-key cn-load-key-real ms-2"></span> realizado</div>
+    </div>
+    <svg viewBox="0 0 @W @H" class="w-100" role="img" aria-labelledby="vol-title">
+        <title id="vol-title">Volume semanal planejado e realizado das últimas @semanas.Count semanas</title>
+        <text x="2" y="10" class="cn-load-axis">@maxVol.ToString("0.#", UnitFormatter.Cultura)</text>
+        <line x1="0" x2="@W" y1="@base_" y2="@base_" class="cn-load-base" />
+        @for (var i = 0; i < semanas.Count; i++)
+        {
+            var s = semanas[i];
+            var x = 4 + i * larguraSemana;
+            var plan = Km(s.VolumePlanejado(Model.Modalidade));
+            var real = Km(s.VolumeReal(Model.Modalidade));
+            var yPlan = Y(plan, maxVol); var yReal = Y(real, maxVol);
+            <g class="@(s.Inicio == semanaAtual ? "cn-load-current" : "")">
+                <title>Semana de @s.Inicio.ToString("dd/MM"): planejado @plan.ToString("0.#", UnitFormatter.Cultura) @sufixo, realizado @real.ToString("0.#", UnitFormatter.Cultura) @sufixo</title>
+                <rect x="@((x + 3).ToString(inv))" y="@yPlan.ToString("0.##", inv)" width="13" height="@((base_ - yPlan).ToString("0.##", inv))" class="cn-load-plan" rx="2" />
+                <rect x="@((x + 16).ToString(inv))" y="@yReal.ToString("0.##", inv)" width="13" height="@((base_ - yReal).ToString("0.##", inv))" class="cn-load-real" rx="2" />
+                @if (i % 2 == (semanas.Count - 1) % 2)
+                {
+                    @* <text> é reservado no Razor dentro de blocos de código: @: emite a linha como markup. *@
+                    @:<text x="@((x + 16).ToString(inv))" y="@(H - 6)" text-anchor="middle" class="cn-load-axis">@s.Inicio.ToString("dd/MM")</text>
+                }
+            </g>
+        }
+    </svg>
+</div>
+
+<div class="cn-load-chart mb-3">
+    <h3 class="h6 m-0">Carga semanal (sRPE)</h3>
+    <svg viewBox="0 0 @W @H" class="w-100" role="img" aria-labelledby="carga-title">
+        <title id="carga-title">Carga semanal (soma de RPE × minutos) das últimas @semanas.Count semanas</title>
+        <text x="2" y="10" class="cn-load-axis">@maxCarga</text>
+        <line x1="0" x2="@W" y1="@base_" y2="@base_" class="cn-load-base" />
+        @for (var i = 0; i < semanas.Count; i++)
+        {
+            var s = semanas[i];
+            var x = 4 + i * larguraSemana;
+            var y = Y(s.CargaSrpe, maxCarga);
+            <g class="@(s.Inicio == semanaAtual ? "cn-load-current" : "")">
+                <title>Semana de @s.Inicio.ToString("dd/MM"): carga @s.CargaSrpe</title>
+                <rect x="@((x + 5).ToString(inv))" y="@y.ToString("0.##", inv)" width="22" height="@((base_ - y).ToString("0.##", inv))" class="cn-load-srpe" rx="2" />
+                @if (i % 2 == (semanas.Count - 1) % 2)
+                {
+                    @* <text> é reservado no Razor dentro de blocos de código: @: emite a linha como markup. *@
+                    @:<text x="@((x + 16).ToString(inv))" y="@(H - 6)" text-anchor="middle" class="cn-load-axis">@s.Inicio.ToString("dd/MM")</text>
+                }
+            </g>
+        }
+    </svg>
+</div>
+
+<details class="mb-3">
+    <summary class="small text-muted">Ver números</summary>
+    <div class="table-responsive mt-2">
+        <table class="table table-sm cn-num align-middle">
+            <thead>
+                <tr><th>Semana</th><th class="text-end">Treinos</th><th class="text-end">Planejado</th><th class="text-end">Realizado</th><th class="text-end">Tempo</th><th class="text-end">sRPE</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in semanas.Reverse())
+                {
+                    <tr>
+                        <td>@s.Inicio.ToString("dd/MM")</td>
+                        <td class="text-end">@s.TreinosRealizados/@s.TreinosPlanejados</td>
+                        <td class="text-end">@UnitFormatter.FormatarDistancia(s.VolumePlanejado(Model.Modalidade), Model.Unidade)</td>
+                        <td class="text-end">@UnitFormatter.FormatarDistancia(s.VolumeReal(Model.Modalidade), Model.Unidade)</td>
+                        <td class="text-end">@UnitFormatter.FormatarDuracao(s.DuracaoRealSeg)</td>
+                        <td class="text-end">@s.CargaSrpe</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="small text-muted">Planejado estimado pelos passos com distância definida. sRPE = esforço (0–10) × minutos; a carga soma todas as modalidades e todos os treinadores.</p>
+</details>

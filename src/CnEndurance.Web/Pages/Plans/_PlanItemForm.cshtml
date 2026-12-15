@@ -1,0 +1,54 @@
+@model CnEndurance.Web.Pages.Plans.PlanItemFormVm
+@using CnEndurance.Web.Features.Plans
+@{
+    var c = Model.Celula;
+    var id = c.ElementId;
+    var sufixo = UnitFormatter.Sufixo(c.Unidade);
+}
+<div class="cn-plan-cell cn-plan-cell-form" id="@id">
+    <div class="cn-plan-day">@PlanDates.RotuloDia(c.Dia) · semana @c.Semana</div>
+    @if (Model.Erros.Count > 0)
+    {
+        <div class="alert alert-danger py-1 px-2 small mb-2" role="alert">@foreach (var e in Model.Erros) { <div>@e</div> }</div>
+    }
+    <form hx-post="@c.Url("AdicionarItem")" hx-target="#@id" hx-swap="outerHTML" class="vstack gap-2">
+        <div class="btn-group btn-group-sm w-100" role="group" aria-label="Origem do treino">
+            <input type="radio" class="btn-check" name="origem" value="modelo" id="@id-o-m" checked="@(Model.Origem != "avulso")" />
+            <label class="btn btn-outline-primary" for="@id-o-m">Catálogo</label>
+            <input type="radio" class="btn-check" name="origem" value="avulso" id="@id-o-a" checked="@(Model.Origem == "avulso")" />
+            <label class="btn btn-outline-primary" for="@id-o-a">Avulso</label>
+        </div>
+        <div class="cn-plan-origem-modelo">
+            @if (Model.Modelos.Count == 0)
+            {
+                <div class="small text-muted">Catálogo vazio. <a href="/catalogo/treino">Criar modelo</a></div>
+            }
+            else
+            {
+                <label class="visually-hidden" for="@id-tpl">Modelo do catálogo</label>
+                <select class="form-select form-select-sm" name="templateId" id="@id-tpl">
+                    @foreach (var m in Model.Modelos) { <option value="@m.Id">@m.Nome · @TiposTreino.Rotulo(m.Tipo)</option> }
+                </select>
+            }
+        </div>
+        <div class="cn-plan-origem-avulso vstack gap-1">
+            <input class="form-control form-control-sm" name="Avulso.Nome" value="@Model.Avulso.Nome" placeholder="Nome (ex.: Rodagem leve)" maxlength="120" aria-label="Nome" />
+            <select class="form-select form-select-sm" name="Avulso.Tipo" aria-label="Tipo">
+                @foreach (var t in TiposTreino.PorModalidade[Modalidade.Corrida]) { <option value="@t" selected="@(Model.Avulso.Tipo == t)">@TiposTreino.Rotulo(t)</option> }
+            </select>
+            <div class="input-group input-group-sm">
+                <select class="form-select" name="Avulso.DuracaoTipo" aria-label="Medida" style="max-width:6.5rem">
+                    <option value="Tempo" selected="@(Model.Avulso.DuracaoTipo == TipoDuracao.Tempo)">Tempo</option>
+                    <option value="Distancia" selected="@(Model.Avulso.DuracaoTipo == TipoDuracao.Distancia)">@sufixo</option>
+                </select>
+                <input class="form-control cn-num" name="Avulso.Duracao" value="@Model.Avulso.Duracao" placeholder="45:00 ou 8" aria-label="Duração ou distância" />
+            </div>
+            <input class="form-control form-control-sm" name="Avulso.Zona" value="@Model.Avulso.Zona" placeholder="Zona (ex.: Z2)" aria-label="Zona" />
+            <input class="form-control form-control-sm" name="Avulso.Observacoes" value="@Model.Avulso.Observacoes" placeholder="Observações" maxlength="2000" aria-label="Observações" />
+        </div>
+        <div class="d-flex gap-1 cn-plan-acoes">
+            <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Adicionar</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" hx-get="@c.Url("Celula")" hx-target="#@id" hx-swap="outerHTML">Cancelar</button>
+        </div>
+    </form>
+</div>

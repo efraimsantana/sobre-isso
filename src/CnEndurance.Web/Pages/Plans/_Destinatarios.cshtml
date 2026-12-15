@@ -1,0 +1,30 @@
+@model CnEndurance.Web.Pages.Plans.DestinatariosVm
+@if (Model.Grupos.Count > 0)
+{
+    <div class="small text-muted mb-1">Grupos</div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @foreach (var g in Model.Grupos)
+        {
+            <input type="checkbox" class="btn-check" name="Grupos" value="@g.Id" id="g-@g.Id" autocomplete="off" checked="@Model.GruposMarcados.Contains(g.Id)" />
+            <label class="btn btn-sm btn-outline-primary" for="g-@g.Id"><i class="bi bi-people"></i> @g.Nome <span class="opacity-75">(@g.Atletas)</span></label>
+        }
+    </div>
+}
+@if (Model.Atletas.Count == 0)
+{
+    <p class="text-muted mb-0">Você ainda não tem atletas com vínculo ativo.</p>
+}
+else
+{
+    <div class="small text-muted mb-1">Atletas</div>
+    <div class="vstack gap-1" style="max-height:18rem;overflow:auto">
+        @foreach (var a in Model.Atletas)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="Atletas" value="@a.Id" id="a-@a.Id" checked="@Model.AtletasMarcados.Contains(a.Id)" />
+                <label class="form-check-label" for="a-@a.Id">@a.Nome</label>
+            </div>
+        }
+    </div>
+}
+@if (Model.Dica is not null) { <div class="form-text">@Model.Dica</div> }

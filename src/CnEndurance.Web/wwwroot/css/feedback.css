@@ -1,0 +1,32 @@
+/* CN Endurance — feature Feedback (registro, detalhe do treino executado, conversa). Usa só tokens --cn-*. */
+.cn-fb-item { color: var(--cn-text); }
+.cn-fb-item:hover { border-color: var(--cn-brand); }
+.cn-fb-dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; vertical-align: middle; }
+
+.cn-fb-rpe { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: .25rem; }
+.cn-fb-rpe .btn { padding: .35rem 0; min-height: var(--cn-touch); }
+.cn-fb-emojis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; }
+.cn-fb-emojis .btn { font-size: 1.6rem; line-height: 1; padding: .4rem 0; }
+.cn-fb-rpe .btn-check:checked + .btn,
+.cn-fb-emojis .btn-check:checked + .btn { background: var(--cn-brand); border-color: var(--cn-brand); color: var(--cn-on-brand); }
+
+.cn-fb-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .5rem; }
+.cn-fb-photo { position: relative; aspect-ratio: 1; border-radius: var(--cn-radius); overflow: hidden; background: var(--cn-surface-2); }
+.cn-fb-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cn-fb-photo-del { position: absolute; top: .25rem; right: .25rem; }
+.cn-fb-photo-del .btn { min-height: 32px; padding: .15rem .45rem; opacity: .85; }
+
+.cn-fb-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .75rem; }
+.cn-fb-metric .lbl { font-size: .75rem; color: var(--cn-text-muted); text-transform: uppercase; letter-spacing: .03em; }
+.cn-fb-metric .val { font-family: var(--cn-font-display); font-style: italic; font-weight: 700; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+
+.cn-fb-chat { display: flex; flex-direction: column; gap: .5rem; }
+.cn-fb-msg { max-width: 85%; padding: .5rem .75rem; border-radius: var(--cn-radius); background: var(--cn-surface-2); }
+.cn-fb-msg.mine { align-self: flex-end; background: color-mix(in srgb, var(--cn-brand) 18%, var(--cn-surface)); }
+.cn-fb-msg .meta { font-size: .75rem; color: var(--cn-text-muted); }
+
+.cn-fb-stars { display: inline-flex; flex-direction: row-reverse; gap: .15rem; }
+.cn-fb-stars input { position: absolute; opacity: 0; pointer-events: none; }
+.cn-fb-stars label { font-size: 1.75rem; color: var(--cn-border); cursor: pointer; min-width: var(--cn-touch); text-align: center; }
+.cn-fb-stars input:checked ~ label, .cn-fb-stars label:hover, .cn-fb-stars label:hover ~ label { color: var(--cn-brand); }
+.cn-fb-stars input:focus-visible + label { outline: 2px solid var(--cn-brand); border-radius: 6px; }

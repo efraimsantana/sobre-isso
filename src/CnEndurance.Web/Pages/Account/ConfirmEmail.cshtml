@@ -1,0 +1,22 @@
+@page
+@model ConfirmEmailModel
+@{
+    ViewData["Title"] = "Confirmação de e-mail";
+    ViewData["HideNav"] = true;
+}
+<div class="cn-auth">
+    <partial name="_AuthHeader" model='Model.Sucesso ? "E-mail confirmado!" : "Link inválido"' />
+    <div class="card cn-card-accent">
+        <div class="card-body">
+            @if (Model.Sucesso)
+            {
+                <p class="mb-0">Tudo certo. Agora é só entrar e começar. Bora?</p>
+            }
+            else
+            {
+                <p class="mb-0">Este link expirou ou já foi usado. <a asp-page="./ResendEmailConfirmation">Peça um novo link</a>.</p>
+            }
+        </div>
+    </div>
+    <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-primary btn-wide mt-3">Entrar</a>
+</div>

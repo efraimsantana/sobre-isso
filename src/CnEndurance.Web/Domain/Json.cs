@@ -1,0 +1,101 @@
+using System.Text.Json.Serialization;
+
+namespace CnEndurance.Web.Domain;
+
+// Tipos gravados em colunas jsonb (§4.6). Serializados com System.Text.Json (camelCase, enums como
+// texto camelCase) por DomainJson.Options. A estrutura do treino é recursiva (repetição contém passos),
+// o que o ToJson()/owned do EF não suporta — por isso usamos um ValueConverter (ver Data/JsonbConversion).
+
+/// <summary>Estrutura do treino: formato único para catálogo, plano e treino prescrito.</summary>
+public class EstruturaTreino
+{
+    public List<PassoTreino> Passos { get; set; } = [];
+    public string? Observacoes { get; set; }
+}
+
+public enum TipoPasso { Aquecimento, Corrida, Tiro, Recuperacao, Repeticao, Desaquecimento, Descanso, Exercicio, Outro }
+
+public class PassoTreino
+{
+    public TipoPasso Tipo { get; set; }
+    /// <summary>Só para <see cref="TipoPasso.Repeticao"/>.</summary>
+    public int? Vezes { get; set; }
+    /// <summary>Sub-passos (só para repetição).</summary>
+    public List<PassoTreino>? Passos { get; set; }
+    public DuracaoPasso? Duracao { get; set; }
+    public AlvoPasso? Alvo { get; set; }
+    public string? Observacao { get; set; }
+}
+
+public enum TipoDuracao { Tempo, Distancia, Livre }
+
+public class DuracaoPasso
+{
+    public TipoDuracao Tipo { get; set; }
+    /// <summary>Segundos (tempo) ou metros (distância). Nulo quando livre.</summary>
+    public int? Valor { get; set; }
+}
+
+/// <summary>Tipos de alvo. MVP: Zona, Pace, Fc, Rpe, Livre. Futuro: Potencia, Cadencia (ciclismo), Pace100m (natação).</summary>
+public enum TipoAlvo { Zona, Pace, Fc, Rpe, Livre, Potencia, Cadencia, Pace100m }
+
+public class AlvoPasso
+{
+    public TipoAlvo Tipo { get; set; }
+    /// <summary>Para zona: "Z4" ou faixa "Z1-Z2".</summary>
+    public string? Valor { get; set; }
+    /// <summary>Para pace (s/km), fc (bpm), rpe, potência: limite inferior.</summary>
+    public int? Min { get; set; }
+    public int? Max { get; set; }
+}
+
+/// <summary>Destinatários de um envio em massa.</summary>
+public class DestinatariosEnvio
+{
+    public List<Guid> AtletaIds { get; set; } = [];
+    public List<Guid> GrupoIds { get; set; } = [];
+}
+
+/// <summary>Modelo de zonas (padrão do treinador ou sobrescrita do atleta).</summary>
+public class ModeloZonas
+{
+    public List<DefinicaoZona> Zonas { get; set; } = [];
+
+    /// <summary>Modelo padrão de 5 zonas (§4.7 b). Pace em % do pace de limiar (maior = mais lento); FC em % da FC de referência.</summary>
+    public static ModeloZonas Padrao() => new()
+    {
+        // Valores da tabela do plano. Pace: limites abertos em Z1 (> 129%) e Z5 (< 99%). FC: Z1 < 81%, Z5 >= 100%.
+        Zonas =
+        [
+            new() { Codigo = "Z1", Nome = "Regenerativo",     PacePctMin = 129, PacePctMax = null, FcPctMin = null, FcPctMax = 81, FcMaxPctMin = 50, FcMaxPctMax = 60 },
+            new() { Codigo = "Z2", Nome = "Aeróbico",         PacePctMin = 114, PacePctMax = 129,  FcPctMin = 81,   FcPctMax = 89, FcMaxPctMin = 60, FcMaxPctMax = 70 },
+            new() { Codigo = "Z3", Nome = "Moderado",         PacePctMin = 106, PacePctMax = 113,  FcPctMin = 90,   FcPctMax = 93, FcMaxPctMin = 70, FcMaxPctMax = 80 },
+            new() { Codigo = "Z4", Nome = "Limiar",           PacePctMin = 99,  PacePctMax = 105,  FcPctMin = 94,   FcPctMax = 99, FcMaxPctMin = 80, FcMaxPctMax = 90 },
+            new() { Codigo = "Z5", Nome = "VO2 / Anaeróbico", PacePctMin = null, PacePctMax = 99,  FcPctMin = 100,  FcPctMax = null, FcMaxPctMin = 90, FcMaxPctMax = 100 },
+        ],
+    };
+}
+
+public class DefinicaoZona
+{
+    public string Codigo { get; set; } = "";
+    public string Nome { get; set; } = "";
+    /// <summary>% do pace de limiar (tempo por km; maior % = mais lento). Min = lado rápido, Max = lado lento. Nulo = aberto.</summary>
+    public decimal? PacePctMin { get; set; }
+    public decimal? PacePctMax { get; set; }
+    /// <summary>% da FC de limiar (MetodoFc.Limiar). Nulo = aberto.</summary>
+    public decimal? FcPctMin { get; set; }
+    public decimal? FcPctMax { get; set; }
+    /// <summary>% da FC máxima (MetodoFc.PercentualMax) ou da FC de reserva (MetodoFc.Karvonen).</summary>
+    public decimal? FcMaxPctMin { get; set; }
+    public decimal? FcMaxPctMax { get; set; }
+}
+
+public static class DomainJson
+{
+    public static readonly System.Text.Json.JsonSerializerOptions Options = new(System.Text.Json.JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        Converters = { new JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase) },
+    };
+}

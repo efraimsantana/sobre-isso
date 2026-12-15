@@ -1,0 +1,21 @@
+@model (CnEndurance.Web.Features.Coaching.TreinadorResumo Treinador, string? FotoUrl)
+@using CnEndurance.Web.Features.Coaching
+<div class="card cn-card-accent mb-3">
+    <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-2">
+            <partial name="/Pages/Coaching/_Avatar.cshtml" model="new AvatarModel(Model.Treinador.Nome, Model.FotoUrl, 64, Model.Treinador.Cor)" />
+            <div class="min-w-0">
+                <h1 class="h4 mb-0 text-truncate">@Model.Treinador.Nome</h1>
+                @if (Model.Treinador.Cref is not null) { <div class="small text-muted">CREF @Model.Treinador.Cref <span title="Informado pelo treinador">(informativo)</span></div> }
+            </div>
+        </div>
+        @if (Model.Treinador.Especialidades is not null)
+        {
+            <p class="mb-2"><i class="bi bi-stars text-brand" aria-hidden="true"></i> @Model.Treinador.Especialidades</p>
+        }
+        @if (Model.Treinador.Bio is not null)
+        {
+            <p class="mb-0" style="white-space:pre-line">@Model.Treinador.Bio</p>
+        }
+    </div>
+</div>

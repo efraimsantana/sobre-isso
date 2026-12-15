@@ -1,0 +1,58 @@
+@page "/privacidade/politica"
+@using CnEndurance.Web.Features.Account
+@{
+    ViewData["Title"] = "Política de privacidade";
+}
+<article class="cn-legal">
+    <h1 class="h3">Política de privacidade</h1>
+    <p class="text-muted small">Versão @AccountConstants.TermosVersaoAtual</p>
+    <partial name="_RascunhoJuridico" model="AccountConstants.TermosVersaoAtual" />
+
+    <h2 class="h5 mt-4">1. Quem somos</h2>
+    <p>O CN Endurance é uma plataforma para treinadores de endurance prescreverem treinos e acompanharem seus atletas.
+        O controlador dos dados é [razão social], CNPJ [número], com sede em [endereço]. Encarregado de dados (DPO):
+        [nome], e-mail [privacidade@dominio].</p>
+
+    <h2 class="h5 mt-4">2. Quais dados coletamos</h2>
+    <ul>
+        <li><strong>Cadastro:</strong> nome, e-mail, senha (guardada de forma irreversível), telefone e data de nascimento (opcionais), preferências (unidade, tema).</li>
+        <li><strong>Treino:</strong> treinos prescritos, execuções (distância, tempo, pace), comentários, avaliações, provas e objetivos.</li>
+        <li><strong>Dados de saúde (dados sensíveis):</strong> frequência cardíaca, zonas, esforço percebido (RPE), sensação, dor (local e intensidade), peso e observações de saúde.</li>
+        <li><strong>Fotos</strong> que você envia ao registrar um treino (removemos a localização/EXIF).</li>
+        <li><strong>Técnicos:</strong> registros de acesso (IP, data/hora, navegador) e inscrições de notificação do seu aparelho.</li>
+    </ul>
+
+    <h2 class="h5 mt-4">3. Para que usamos e com qual base legal (LGPD)</h2>
+    <ul>
+        <li>Executar o serviço que você contratou — prescrição, registro e acompanhamento de treinos (art. 7º, V).</li>
+        <li>Dados de saúde: somente com o seu <strong>consentimento específico e destacado</strong> (art. 11, I), para que seus treinadores ajustem o treino. Você pode retirá-lo a qualquer momento em <a href="/privacidade">Privacidade</a>.</li>
+        <li>Segurança, prevenção a fraudes e guarda de registros de acesso por 6 meses (Marco Civil da Internet, art. 15; LGPD art. 7º, II).</li>
+        <li>Avisos do serviço (e-mail e notificações), que você pode desligar.</li>
+    </ul>
+    <p>Não vendemos seus dados e não os usamos para publicidade.</p>
+
+    <h2 class="h5 mt-4">4. Com quem compartilhamos</h2>
+    <ul>
+        <li><strong>Seus treinadores:</strong> somente os que você aceitou e enquanto o vínculo estiver ativo. Cada treinador vê os detalhes apenas dos treinos que ele prescreveu; dos demais, só um resumo. Ao encerrar o vínculo, o treinador perde o acesso.</li>
+        <li><strong>Operadores</strong> que nos ajudam a funcionar: hospedagem [provedor/país], envio de e-mail [provedor], serviços de notificação push do seu navegador (Google, Apple, Mozilla — recebem apenas o conteúdo do aviso).</li>
+        <li>Autoridades, quando exigido por lei.</li>
+    </ul>
+
+    <h2 class="h5 mt-4">5. Por quanto tempo guardamos</h2>
+    <p>Enquanto sua conta existir. Ao excluir a conta, apagamos seus dados e fotos; cópias de segurança são sobrescritas em até [30] dias.
+        Registros de acesso ficam 6 meses. Se você é treinador, os treinos que prescreveu permanecem no histórico dos atletas, sem identificar você.</p>
+
+    <h2 class="h5 mt-4">6. Seus direitos</h2>
+    <p>Você pode, a qualquer momento: confirmar e acessar seus dados, corrigi-los no perfil, <a href="/privacidade">baixar uma cópia</a>
+        (portabilidade), retirar o consentimento, e <a href="/privacidade">excluir sua conta</a>. Para outros pedidos, escreva para [privacidade@dominio].
+        Você também pode reclamar à ANPD.</p>
+
+    <h2 class="h5 mt-4">7. Segurança</h2>
+    <p>Conexão sempre criptografada (HTTPS), senhas com hash, fotos em armazenamento privado com links temporários, acesso restrito por permissão e cópias de segurança diárias.</p>
+
+    <h2 class="h5 mt-4">8. Menores de idade</h2>
+    <p>O uso por menores de 18 anos depende do consentimento de um dos pais ou responsável legal. [Definir política.]</p>
+
+    <h2 class="h5 mt-4">9. Mudanças</h2>
+    <p>Avisaremos no app quando esta política mudar; mudanças relevantes pedem um novo aceite.</p>
+</article>

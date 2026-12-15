@@ -1,0 +1,24 @@
+@page "/zonas/modelo"
+@model CnEndurance.Web.Pages.Zones.ModelModel
+@{
+    ViewData["Title"] = "Modelo de zonas";
+}
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<h1 class="h3 mb-1">Meu modelo de zonas</h1>
+<p class="text-muted">Limites usados para converter Z1…Z5 em pace e FC dos seus atletas (quando o atleta não tem limites próprios).</p>
+
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="card">
+        <div class="card-body">
+            <partial name="_ModeloZonasCampos" model="new CnEndurance.Web.Features.Zones.ModeloZonasCamposView(Model.Zonas, nameof(Model.Zonas))" />
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-wide mt-3">Salvar modelo</button>
+</form>
+@if (Model.Personalizado)
+{
+    <form method="post" asp-page-handler="Restaurar" class="mt-2">
+        <button type="submit" class="btn btn-outline-secondary btn-wide">Voltar ao modelo padrão</button>
+    </form>
+}

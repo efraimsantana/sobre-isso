@@ -1,0 +1,176 @@
+// Calendário (feature Calendar): FullCalendar com eventos do handler ?handler=Eventos.
+// Treinador: arrastar os próprios treinos remarca (POST ?handler=Remarcar); clique abre o detalhe (htmx → modal).
+(function () {
+  'use strict';
+  var el = document.getElementById('cn-calendar');
+  if (!el || !window.FullCalendar) return;
+
+  var ds = el.dataset;
+  var treinador = ds.treinador === 'true';
+  var token = (document.querySelector('meta[name="request-verification-token"]') || {}).content || '';
+  var mq = window.matchMedia('(max-width: 767.98px)');
+  var msg = document.getElementById('cn-cal-msg');
+  var modalEl = document.getElementById('cn-cal-modal');
+  var modal = modalEl && window.bootstrap ? bootstrap.Modal.getOrCreateInstance(modalEl) : null;
+
+  function aviso(texto, tipo) {
+    if (!msg) return;
+    msg.innerHTML = '';
+    if (!texto) return;
+    var div = document.createElement('div');
+    div.className = 'alert alert-' + (tipo || 'info') + ' alert-dismissible py-2';
+    div.setAttribute('role', 'alert');
+    div.textContent = texto;
+    var fechar = document.createElement('button');
+    fechar.type = 'button';
+    fechar.className = 'btn-close';
+    fechar.setAttribute('data-bs-dismiss', 'alert');
+    fechar.setAttribute('aria-label', 'Fechar');
+    div.appendChild(fechar);
+    msg.appendChild(div);
+  }
+
+  function iso(d) {
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var dia = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + dia;
+  }
+
+  function inicioDaSemana(d) {
+    var r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    r.setDate(r.getDate() - ((r.getDay() + 6) % 7));
+    return r;
+  }
+
+  function span(cls, texto, titulo) {
+    var s = document.createElement('span');
+    if (cls) s.className = cls;
+    if (texto) s.textContent = texto;
+    if (titulo) { s.title = titulo; s.setAttribute('aria-label', titulo); }
+    return s;
+  }
+
+  function conteudo(arg) {
+    var p = arg.event.extendedProps;
+    var wrap = document.createElement('div');
+    wrap.className = 'cn-fc-ev';
+    if (p.kind === 'treino') {
+      var dot = span('cn-cal-dot', '', 'Treinador: ' + p.treinador);
+      dot.style.background = p.corTreinador || '#FD5602';
+      wrap.appendChild(dot);
+      wrap.appendChild(span('cn-fc-status', p.statusIcone, p.status));
+      if (p.conflito) wrap.appendChild(span('bi bi-exclamation-triangle-fill cn-fc-conflito-ico', '', 'Outro treinador tem treino neste dia'));
+      if (p.resumo) wrap.appendChild(span('bi bi-lock cn-fc-lock', '', 'Somente leitura'));
+      wrap.appendChild(span('cn-fc-titulo', arg.event.title));
+      if (p.estimativa && arg.view.type.indexOf('list') === 0) wrap.appendChild(span('cn-fc-est text-muted', ' ' + p.estimativa));
+      if (arg.view.type.indexOf('list') === 0) wrap.appendChild(span('cn-fc-coach text-muted', ' · ' + p.treinador));
+    } else {
+      wrap.appendChild(span('cn-fc-titulo', arg.event.title));
+      if (p.prioridade) wrap.appendChild(span('badge cn-fc-prio', p.prioridade, 'Prioridade ' + p.prioridade));
+    }
+    return { domNodes: [wrap] };
+  }
+
+  function abrirDetalhe(id) {
+    if (!modal || !window.htmx) { return; }
+    var alvo = document.getElementById('cn-cal-detalhe');
+    alvo.innerHTML = '<div class="modal-body text-muted">Carregando…</div>';
+    modal.show();
+    htmx.ajax('GET', ds.detalhe + (ds.detalhe.indexOf('?') >= 0 ? '&' : '?') + 'id=' + encodeURIComponent(id),
+      { target: '#cn-cal-detalhe', swap: 'innerHTML' });
+  }
+
+  function remarcar(info) {
+    var p = info.event.extendedProps;
+    var body = new URLSearchParams();
+    body.set('workoutId', p.workoutId);
+    body.set('data', info.event.startStr.substring(0, 10));
+    fetch(ds.remarcar, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': token },
+      body: body.toString(),
+      credentials: 'same-origin'
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status === 404 ? 'Você só pode remarcar os treinos que prescreveu.' : 'Não foi possível remarcar.');
+      return r.json();
+    }).then(function (j) {
+      if (!j.ok) {
+        info.revert();
+        aviso((j.erros || []).join(' ') || 'Não foi possível remarcar.', 'danger');
+        return;
+      }
+      if (j.avisos && j.avisos.length) aviso('Treino remarcado. ' + j.avisos.join(' '), 'warning');
+      else aviso('Treino remarcado para ' + info.event.start.toLocaleDateString('pt-BR') + '.', 'success');
+      cal.refetchEvents(); // atualiza os avisos de conflito
+    }).catch(function (e) {
+      info.revert();
+      aviso(e.message, 'danger');
+    });
+  }
+
+  document.body.addEventListener('htmx:responseError', function (e) {
+    var alvo = document.getElementById('cn-cal-detalhe');
+    if (alvo && e.detail.target === alvo) alvo.innerHTML = '<div class="modal-body text-muted">Treino não encontrado.</div>';
+  });
+
+  var cal = new FullCalendar.Calendar(el, {
+    locale: 'pt-br',
+    firstDay: 1,
+    height: 'auto',
+    initialDate: ds.data || undefined,
+    initialView: mq.matches ? 'listWeek' : 'dayGridMonth',
+    headerToolbar: mq.matches
+      ? { left: 'prev,next', center: 'title', right: 'today' }
+      : { left: 'prev,next today', center: 'title', right: 'dayGridMonth,dayGridWeek,listWeek' },
+    buttonText: { listWeek: 'Lista' },
+    listDayFormat: { weekday: 'long' },
+    listDaySideFormat: { day: '2-digit', month: '2-digit' },
+    noEventsContent: 'Nada por aqui nesta semana.',
+    dayMaxEvents: 4,
+    editable: false,
+    eventDurationEditable: false,
+    eventOrder: 'kind,start',
+    events: {
+      url: ds.eventos,
+      extraParams: { atleta: ds.atleta },
+      failure: function () { aviso('Não foi possível carregar o calendário. Confira sua conexão.', 'danger'); }
+    },
+    eventContent: conteudo,
+    eventClick: function (info) {
+      info.jsEvent.preventDefault();
+      var p = info.event.extendedProps;
+      if (p.kind === 'prova') { window.location.href = '/provas/editar/' + p.goalId; return; }
+      abrirDetalhe(p.workoutId);
+    },
+    eventDrop: remarcar,
+    dateClick: treinador ? function (info) {
+      window.location.href = ds.novo + '?data=' + info.dateStr.substring(0, 10);
+    } : undefined,
+    datesSet: function (info) {
+      // Mantém ?data= na URL e atualiza os atalhos "Treino" e "Copiar semana" para o período visível.
+      // Se a data pedida (?data=) está no período visível, mantém; senão usa o início do período.
+      var ref = info.view.currentStart;
+      var url = new URL(window.location.href);
+      var pedida = url.searchParams.get('data');
+      if (pedida && /^\d{4}-\d{2}-\d{2}$/.test(pedida)) {
+        var p = pedida.split('-');
+        var d = new Date(+p[0], +p[1] - 1, +p[2]);
+        if (d >= info.view.currentStart && d < info.view.currentEnd) ref = d;
+      }
+      url.searchParams.set('data', iso(ref));
+      window.history.replaceState(null, '', url);
+      var copiar = document.getElementById('cn-cal-copiar');
+      if (copiar) copiar.href = ds.copiar + '?semana=' + iso(inicioDaSemana(ref));
+      var novo = document.getElementById('cn-cal-novo');
+      if (novo) novo.href = ds.novo + '?data=' + iso(ref);
+    }
+  });
+  cal.render();
+
+  mq.addEventListener('change', function (e) {
+    cal.changeView(e.matches ? 'listWeek' : 'dayGridMonth');
+    cal.setOption('headerToolbar', e.matches
+      ? { left: 'prev,next', center: 'title', right: 'today' }
+      : { left: 'prev,next today', center: 'title', right: 'dayGridMonth,dayGridWeek,listWeek' });
+  });
+})();

@@ -1,0 +1,90 @@
+@page "/calendario"
+@model CnEndurance.Web.Pages.Calendar.IndexModel
+@using CnEndurance.Web.Features.Prescription
+@{
+    ViewData["Title"] = Model.VisaoTreinador ? "Calendário de " + Model.NomeAtleta : "Calendário";
+}
+@section Head { <link rel="stylesheet" href="~/css/calendar.css" asp-append-version="true" /> }
+
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<partial name="/Pages/Prescription/_Avisos.cshtml" />
+
+@if (Model.AthleteId is null)
+{
+    <h1 class="h3">Calendário</h1>
+    <p class="text-muted">Escolha o atleta para ver o calendário completo dele.</p>
+    @if (Model.Atletas.Count == 0)
+    {
+        <p class="text-muted">Você ainda não tem atletas ativos. <a href="/atletas">Convide alguém</a>.</p>
+    }
+    <div class="list-group">
+        @foreach (var a in Model.Atletas)
+        {
+            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+               href="/calendario?atleta=@a.Id&data=@Datas.Iso(Model.DataInicial)">
+                @a.Nome <i class="bi bi-calendar3" aria-hidden="true"></i>
+            </a>
+        }
+    </div>
+    return;
+}
+
+@{
+    var atletaId = Model.AthleteId.Value;
+    var semana = Datas.InicioDaSemana(Model.DataInicial);
+}
+@if (Model.VisaoTreinador)
+{
+    <a href="/atletas/@atletaId" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> @Model.NomeAtleta</a>
+}
+<div class="d-flex align-items-center justify-content-between mt-1 mb-2 gap-2 flex-wrap">
+    <h1 class="h3 mb-0">@(Model.VisaoTreinador ? Model.NomeAtleta : "Calendário")</h1>
+    <div class="d-flex gap-2 flex-wrap">
+        @if (Model.VisaoTreinador)
+        {
+            <a class="btn btn-sm btn-primary" id="cn-cal-novo" href="/atletas/@atletaId/treinos/novo?data=@Datas.Iso(Model.DataInicial)"><i class="bi bi-plus-lg"></i> Treino</a>
+            <a class="btn btn-sm btn-outline-primary" id="cn-cal-copiar" href="/atletas/@atletaId/copiar-semana?semana=@Datas.Iso(semana)"><i class="bi bi-copy"></i> Copiar semana</a>
+            <a class="btn btn-sm btn-outline-secondary" href="/provas?atleta=@atletaId"><i class="bi bi-flag"></i> Provas</a>
+        }
+        else
+        {
+            <a class="btn btn-sm btn-outline-secondary" href="/provas"><i class="bi bi-flag"></i> Minhas provas</a>
+        }
+    </div>
+</div>
+
+<div id="cn-cal-msg" class="cn-cal-msg" role="status" aria-live="polite"></div>
+
+<div id="cn-calendar"
+     data-eventos="@Url.Page("/Calendar/Index", "Eventos")"
+     data-detalhe="@Url.Page("/Calendar/Index", "Detalhe")"
+     data-remarcar="@Url.Page("/Calendar/Index", "Remarcar")"
+     data-atleta="@atletaId"
+     data-treinador="@(Model.VisaoTreinador ? "true" : "false")"
+     data-data="@Datas.Iso(Model.DataInicial)"
+     data-novo="/atletas/@atletaId/treinos/novo"
+     data-copiar="/atletas/@atletaId/copiar-semana"></div>
+
+<div class="small text-muted mt-2 cn-cal-legenda">
+    <span>✓ concluído</span>
+    <span>◐ parcial</span>
+    <span>✕ não realizado</span>
+    <span>○ planejado</span>
+    <span>🏁 prova</span>
+    <span><i class="bi bi-exclamation-triangle-fill text-warning"></i> outro treinador no mesmo dia</span>
+    @if (Model.VisaoTreinador) { <span><i class="bi bi-lock"></i> somente leitura</span> <span><i class="bi bi-arrows-move"></i> arraste seus treinos para remarcar</span> }
+</div>
+
+<div class="modal fade" id="cn-cal-modal" tabindex="-1" aria-labelledby="cn-cal-modal-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content" id="cn-cal-detalhe">
+            <div class="modal-body text-muted">Carregando…</div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/fullcalendar/index.global.min.js"></script>
+    <script src="~/lib/fullcalendar/locales/pt-br.global.min.js"></script>
+    <script src="~/js/calendar.js" asp-append-version="true"></script>
+}

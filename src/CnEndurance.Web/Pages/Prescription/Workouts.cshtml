@@ -1,0 +1,124 @@
+@page "/atletas/{athleteId:guid}/treinos"
+@model CnEndurance.Web.Pages.Prescription.WorkoutsModel
+@using CnEndurance.Web.Features.Prescription
+@{
+    ViewData["Title"] = "Treinos de " + Model.NomeAtleta;
+    var baseUrl = $"/atletas/{Model.AthleteId}/treinos";
+    var porDia = Model.Treinos.GroupBy(t => t.Treino.Data).ToDictionary(g => g.Key, g => g.ToList());
+    var u = CurrentUser.Unidade;
+}
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<partial name="_Avisos" />
+<a href="/atletas" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Atletas</a>
+<div class="d-flex align-items-center justify-content-between mt-2 mb-2 gap-2">
+    <h1 class="h3 mb-0">@Model.NomeAtleta</h1>
+    <a class="btn btn-primary" href="@baseUrl/novo"><i class="bi bi-plus-lg"></i> Treino</a>
+</div>
+<div class="d-flex gap-2 mb-3 flex-wrap">
+    <a class="btn btn-sm btn-outline-secondary" href="/atletas/@Model.AthleteId/zonas"><i class="bi bi-speedometer2"></i> Zonas</a>
+    <a class="btn btn-sm btn-outline-secondary" href="/enviar?atleta=@Model.AthleteId"><i class="bi bi-send"></i> Do catálogo</a>
+</div>
+
+@if (Model.SemZonas)
+{
+    <div class="alert alert-warning d-flex gap-2" role="alert">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        <div>@Model.NomeAtleta ainda não tem pace de limiar nem FC. Os treinos por zona aparecem sem pace. <a href="/atletas/@Model.AthleteId/zonas?editar=true">Preencher zonas</a></div>
+    </div>
+}
+
+<nav class="d-flex align-items-center justify-content-between mb-2" aria-label="Período">
+    <a class="btn btn-sm btn-outline-secondary" href="@baseUrl?de=@Datas.Iso(Model.Inicio.AddDays(-WorkoutsModel.DiasPorPagina))" aria-label="Período anterior"><i class="bi bi-chevron-left"></i></a>
+    <span class="small fw-semibold">@Model.Inicio.ToString("dd/MM") – @Model.Fim.ToString("dd/MM/yyyy")</span>
+    <a class="btn btn-sm btn-outline-secondary" href="@baseUrl?de=@Datas.Iso(Model.Inicio.AddDays(WorkoutsModel.DiasPorPagina))" aria-label="Próximo período"><i class="bi bi-chevron-right"></i></a>
+</nav>
+
+<div class="vstack gap-2">
+@for (var dia = Model.Inicio; dia <= Model.Fim; dia = dia.AddDays(1))
+{
+    var hoje = dia == Datas.Hoje();
+    porDia.TryGetValue(dia, out var doDia);
+    <section aria-label="@Datas.Longa(dia)">
+        <div class="d-flex align-items-center justify-content-between">
+            <h2 class="h6 mb-1 @(hoje ? "text-brand" : "text-muted")">@Datas.Curta(dia)@(hoje ? " · hoje" : "")</h2>
+            <a class="small text-decoration-none" href="@baseUrl/novo?data=@Datas.Iso(dia)" aria-label="Novo treino em @Datas.Curta(dia)"><i class="bi bi-plus-circle"></i></a>
+        </div>
+        @if (doDia is null)
+        {
+            <div class="small text-muted ps-1 pb-1">—</div>
+        }
+        else
+        {
+            @foreach (var item in doDia)
+            {
+                var t = item.Treino;
+                <div class="card mb-2" style="border-left:4px solid @TiposTreino.Cor(t.Tipo)">
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <div class="fw-semibold">@(item.Proprio ? t.Nome : TiposTreino.Rotulo(t.Tipo))</div>
+                                <div class="small text-muted">
+                                    <span class="d-inline-block rounded-circle me-1" style="width:.6rem;height:.6rem;background:@item.CorTreinador" aria-hidden="true"></span>@(item.Proprio ? "Você" : item.NomeTreinador)
+                                    · @TiposTreino.Rotulo(t.Tipo)
+                                    @if (t.Customizado) { <span>· customizado</span> }
+                                    @switch (t.Status)
+                                    {
+                                        case WorkoutStatus.Completed: <span class="cn-status-completed">· ✓ concluído</span> break;
+                                        case WorkoutStatus.Partial: <span class="cn-status-partial">· ◐ parcial</span> break;
+                                        case WorkoutStatus.Skipped: <span class="cn-status-skipped">· ✕ não realizado</span> break;
+                                    }
+                                </div>
+                            </div>
+                            @if (!item.Proprio)
+                            {
+                                <div class="text-end small">
+                                    <span class="badge text-bg-secondary">Somente leitura</span>
+                                    @if (CnEndurance.Web.Features.Catalog.WorkoutEstimator.Estimar(t.Estrutura).Texto(u) is string resumo) { <div class="text-muted cn-num mt-1">@resumo</div> }
+                                </div>
+                            }
+                        </div>
+
+                        @if (item.Proprio && Model.Estruturas.TryGetValue(t.Id, out var est))
+                        {
+                            <details class="mt-2">
+                                <summary class="small">
+                                    Ver treino
+                                    @if (est.Estimativa.Texto(u) is string e) { <span class="text-muted cn-num ms-1">@e</span> }
+                                </summary>
+                                <div class="mt-2">
+                                    @if (!string.IsNullOrWhiteSpace(t.NotaDoTreinador)) { <p class="small mb-2"><i class="bi bi-chat-quote"></i> @t.NotaDoTreinador</p> }
+                                    <partial name="_WorkoutStructure" model="est" />
+                                </div>
+                            </details>
+                            @if (item.TemExecucao)
+                            {
+                                <a class="btn btn-sm btn-outline-primary mt-2" href="@CnEndurance.Web.Features.Feedback.FeedbackRoutes.Detalhe(t.Id)"><i class="bi bi-clipboard-check"></i> Ver execução</a>
+                            }
+                            @if (t.Status == WorkoutStatus.Planned)
+                            {
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    <a class="btn btn-sm btn-outline-primary" href="/treinos/@t.Id/editar"><i class="bi bi-pencil"></i> Editar</a>
+                                    <form method="post" asp-page-handler="Remarcar" asp-route-de="@Model.De" class="d-flex gap-1">
+                                        <input type="hidden" name="workoutId" value="@t.Id" />
+                                        <input type="date" name="data" class="form-control form-control-sm" style="max-width:10rem" value="@Datas.Iso(t.Data)" aria-label="Nova data" required />
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit" title="Remarcar"><i class="bi bi-calendar-check"></i><span class="visually-hidden">Remarcar</span></button>
+                                    </form>
+                                    <form method="post" asp-page-handler="Duplicar" asp-route-de="@Model.De" class="d-flex gap-1">
+                                        <input type="hidden" name="workoutId" value="@t.Id" />
+                                        <input type="date" name="data" class="form-control form-control-sm" style="max-width:10rem" value="@Datas.Iso(t.Data.AddDays(7))" aria-label="Data da cópia" required />
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit" title="Duplicar"><i class="bi bi-copy"></i><span class="visually-hidden">Duplicar</span></button>
+                                    </form>
+                                    <form method="post" asp-page-handler="Excluir" asp-route-de="@Model.De" onsubmit="return confirm('Excluir este treino?')">
+                                        <input type="hidden" name="workoutId" value="@t.Id" />
+                                        <button class="btn btn-sm btn-outline-danger" type="submit" title="Excluir"><i class="bi bi-trash"></i><span class="visually-hidden">Excluir</span></button>
+                                    </form>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </section>
+}
+</div>

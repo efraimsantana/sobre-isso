@@ -1,0 +1,51 @@
+@page "/notificacoes"
+@model CnEndurance.Web.Pages.Notifications.IndexModel
+@{
+    ViewData["Title"] = "Notificações";
+}
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h3 mb-0">Notificações</h1>
+    @if (Model.NaoLidas > 0)
+    {
+        <form method="post" asp-page-handler="Todas" class="m-0">
+            <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-check2-all" aria-hidden="true"></i> Marcar todas como lidas</button>
+        </form>
+    }
+</div>
+
+@* Web Push: o pedido de permissão só acontece num toque (exigência do iOS). *@
+<div id="cn-push-card" class="card mb-3 d-none" data-vapid-key="@Model.VapidPublicKey">
+    <div class="card-body d-flex align-items-center gap-3">
+        <i class="bi bi-phone-vibrate fs-3 text-brand" aria-hidden="true"></i>
+        <div class="flex-grow-1">
+            <div class="fw-semibold" data-push-titulo>Receba avisos no celular</div>
+            <div class="small text-muted" data-push-texto>Novo treino, lembrete do treino de amanhã e recados do treinador.</div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-push-ativar>Ativar</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm d-none" data-push-desativar>Desativar</button>
+    </div>
+</div>
+
+@if (Model.Itens.Count == 0)
+{
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-bell-slash display-5 text-muted" aria-hidden="true"></i>
+            <p class="mt-3 mb-0">Nada por aqui ainda.</p>
+            <p class="text-muted small mb-0">Quando chegar treino novo ou recado do treinador, aparece aqui.</p>
+        </div>
+    </div>
+}
+else
+{
+    <ul class="list-unstyled cn-notif-list mb-0">
+        @foreach (var n in Model.Itens)
+        {
+            <partial name="_Item" model="n" />
+        }
+    </ul>
+}
+
+@section Scripts {
+    <script src="~/js/notifications-push.js" asp-append-version="true"></script>
+}

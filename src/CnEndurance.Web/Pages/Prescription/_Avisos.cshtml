@@ -1,0 +1,10 @@
+@* Avisos de conflito com treinos de outros treinadores (TempData["Avisos"], uma linha por aviso). *@
+@if (TempData["Avisos"] is string avisos && !string.IsNullOrWhiteSpace(avisos))
+{
+    <div class="alert alert-warning d-flex gap-2" role="alert">
+        <i class="bi bi-calendar-event" aria-hidden="true"></i>
+        <div>
+            @foreach (var a in avisos.Split('\n', StringSplitOptions.RemoveEmptyEntries)) { <div>@a</div> }
+        </div>
+    </div>
+}

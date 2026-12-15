@@ -1,0 +1,57 @@
+@page "/catalogo/treino/{id:guid?}"
+@model CnEndurance.Web.Pages.Catalog.EditModel
+@using CnEndurance.Web.Features.Catalog
+@{
+    var novo = Model.Template is null;
+    ViewData["Title"] = novo ? "Novo treino" : Model.Template!.Nome;
+}
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<a href="/catalogo" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Catálogo</a>
+<h1 class="h3 mt-2">@(novo ? "Novo treino" : "Editar treino")</h1>
+@if (Model.Template?.Arquivado == true)
+{
+    <div class="alert alert-secondary py-2">Este treino está arquivado.</div>
+}
+
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <partial name="_TreinoCampos" model="Model.Input" />
+    <div class="mb-3">
+        <label class="form-label" for="Input_Tags">Tags</label>
+        <input class="form-control" id="Input_Tags" name="Input.Tags" value="@Model.Input.Tags" placeholder="pista, vo2, base" list="cn-tags" autocomplete="off" />
+        <datalist id="cn-tags">
+            @foreach (var t in Model.TagsExistentes) { <option value="@t"></option> }
+        </datalist>
+        <div class="form-text">Separe por vírgula. Ajuda a achar o treino depois.</div>
+    </div>
+
+    <h2 class="h5 mt-4">Passos</h2>
+    <partial name="_EditorPassos" model="Model.Editor" />
+
+    <div class="mb-3 mt-3">
+        <label class="form-label" for="Input_Observacoes">Observações para o atleta</label>
+        <textarea class="form-control" id="Input_Observacoes" name="Input.Observacoes" rows="2" maxlength="2000" placeholder="Ex.: manter cadência alta nos tiros.">@Model.Input.Observacoes</textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-wide">@(novo ? "Criar treino" : "Salvar alterações")</button>
+    @if (!novo)
+    {
+        <p class="small text-muted mt-2 mb-0">Treinos já enviados aos atletas são cópias e não mudam.</p>
+    }
+</form>
+
+@if (!novo)
+{
+    <div class="d-flex gap-2 mt-3">
+        <a class="btn btn-outline-primary flex-fill" href="/enviar?modelo=@Model.Template!.Id"><i class="bi bi-send"></i> Enviar</a>
+        <form method="post" asp-page-handler="Duplicar" class="flex-fill">
+            <button type="submit" class="btn btn-outline-secondary w-100"><i class="bi bi-copy"></i> Duplicar</button>
+        </form>
+        <form method="post" asp-page-handler="Arquivar" class="flex-fill">
+            <input type="hidden" name="arquivar" value="@(!Model.Template.Arquivado ? "true" : "false")" />
+            <button type="submit" class="btn btn-outline-secondary w-100">
+                <i class="bi @(Model.Template.Arquivado ? "bi-box-arrow-up" : "bi-archive")"></i> @(Model.Template.Arquivado ? "Desarquivar" : "Arquivar")
+            </button>
+        </form>
+    </div>
+}

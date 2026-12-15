@@ -1,0 +1,44 @@
+@model CnEndurance.Web.Pages.Coaching.GroupModel
+@using CnEndurance.Web.Features.Coaching
+@{
+    string? Foto(string? key) => key is not null && Model.Fotos.TryGetValue(key, out var u) ? u : null;
+}
+<div id="grupo-membros">
+    <h2 class="cn-section-title">No grupo (@Model.Membros.Count)</h2>
+    <div class="card mb-3">
+        <div class="card-body py-1">
+            @if (Model.Membros.Count == 0) { <p class="text-muted my-3">Nenhum atleta neste grupo ainda.</p> }
+            @foreach (var m in Model.Membros)
+            {
+                <div class="cn-list-item">
+                    <partial name="/Pages/Coaching/_Avatar.cshtml" model="new AvatarModel(m.Nome, Foto(m.FotoKey), 36)" />
+                    <span class="cn-grow text-truncate">@m.Nome</span>
+                    <form method="post" asp-page="/Coaching/Group" asp-route-id="@Model.Id" asp-page-handler="Remover" hx-post="/grupos/@Model.Id?handler=Remover" hx-target="#grupo-membros" hx-swap="outerHTML" class="m-0">
+                        <input type="hidden" name="athleteId" value="@m.AthleteId" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Remover @m.Nome do grupo"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (Model.Disponiveis.Count > 0)
+    {
+        <h2 class="cn-section-title">Adicionar atletas</h2>
+        <div class="card mb-3">
+            <div class="card-body py-1">
+                @foreach (var m in Model.Disponiveis)
+                {
+                    <div class="cn-list-item">
+                        <partial name="/Pages/Coaching/_Avatar.cshtml" model="new AvatarModel(m.Nome, Foto(m.FotoKey), 36)" />
+                        <span class="cn-grow text-truncate">@m.Nome</span>
+                        <form method="post" asp-page="/Coaching/Group" asp-route-id="@Model.Id" asp-page-handler="Adicionar" hx-post="/grupos/@Model.Id?handler=Adicionar" hx-target="#grupo-membros" hx-swap="outerHTML" class="m-0">
+                            <input type="hidden" name="athleteId" value="@m.AthleteId" />
+                            <button type="submit" class="btn btn-sm btn-primary" aria-label="Adicionar @m.Nome ao grupo"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,36 @@
+@page "/enviar/lote/{id:guid}"
+@model CnEndurance.Web.Pages.Prescription.BatchModel
+@using CnEndurance.Web.Features.Prescription
+@{
+    var l = Model.Lote;
+    var copia = l.Lote.Origem == AssignmentBatchOrigem.CopiaSemana;
+    ViewData["Title"] = copia ? "Cópia de semana" : "Envio";
+    var planejados = l.Treinos.Count(t => t.Treino.Status == WorkoutStatus.Planned);
+}
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<partial name="_Avisos" />
+<a href="/enviar" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Enviar treino</a>
+<h1 class="h3 mt-2 mb-1">@l.Titulo</h1>
+<p class="text-muted">@(copia ? "Copiada em" : "Enviado em") @l.Lote.CriadoEm.ToLocalTime().ToString("dd/MM/yyyy 'às' HH:mm") · @l.Treinos.Count treino(s)</p>
+
+<div class="list-group mb-3">
+    @foreach (var (t, nome) in l.Treinos)
+    {
+        <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="/treinos/@t.Id/editar">
+            <span>
+                <span class="fw-semibold">@nome</span>
+                <span class="small text-muted d-block">@Datas.Curta(t.Data)@(t.Customizado ? " · customizado" : "")</span>
+            </span>
+            @if (t.Status == WorkoutStatus.Planned) { <span class="badge cn-status-planned text-body">Planejado</span> }
+            else { <span class="badge text-bg-success">Registrado</span> }
+        </a>
+    }
+</div>
+
+@if (planejados > 0)
+{
+    <form method="post" asp-page-handler="Desfazer" onsubmit="return confirm('Remover os @planejados treino(s) ainda não realizados deste envio?')">
+        <button type="submit" class="btn btn-outline-danger btn-wide"><i class="bi bi-arrow-counterclockwise"></i> @(copia ? "Desfazer cópia" : "Desfazer envio")</button>
+    </form>
+    <p class="small text-muted mt-2">Desfazer remove só os treinos ainda não realizados. O que o atleta já registrou fica.</p>
+}

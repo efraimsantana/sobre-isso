@@ -1,0 +1,11 @@
+@model CnEndurance.Web.Pages.Coaching.SolicitacaoInput
+<div class="mb-3">
+    <label asp-for="Foco" class="form-label"></label>
+    <input asp-for="Foco" class="form-control" placeholder="Ex.: Maratona, Fortalecimento, 10 km" maxlength="100" />
+    <span asp-validation-for="Foco" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Mensagem" class="form-label"></label>
+    <textarea asp-for="Mensagem" class="form-control" rows="3" maxlength="1000" placeholder="Conte um pouco do seu momento e do seu objetivo."></textarea>
+    <span asp-validation-for="Mensagem" class="text-danger small"></span>
+</div>

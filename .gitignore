@@ -1,0 +1,24 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+TestResults/
+*.trx
+coverage*/
+
+# Segredos / ambiente local
+.env
+.env.prod
+.env.*.local
+appsettings.*.local.json
+
+# SO
+.DS_Store
+Thumbs.db
+
+# logs do script expor-tailscale.ps1
+logs/

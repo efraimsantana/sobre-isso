@@ -1,0 +1,46 @@
+@page "/treinadores/buscar"
+@model SearchModel
+@using CnEndurance.Web.Features.Coaching
+@{
+    ViewData["Title"] = "Buscar treinador";
+    string? Foto(string? key) => key is not null && Model.Fotos.TryGetValue(key, out var u) ? u : null;
+}
+@section Head { <link rel="stylesheet" href="~/css/coaching.css" asp-append-version="true" /> }
+
+<a asp-page="/Coaching/Coaches" class="small text-muted text-decoration-none"><i class="bi bi-chevron-left" aria-hidden="true"></i> Meus treinadores</a>
+<h1 class="h3 mt-1 mb-3">Buscar treinador</h1>
+
+<form method="get" role="search" class="mb-3">
+    <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+        <input type="search" name="q" value="@Model.Termo" class="form-control" placeholder="Nome ou especialidade (ex.: maratona)"
+               aria-label="Buscar treinador" autocomplete="off"
+               hx-get="/treinadores/buscar" hx-trigger="input changed delay:300ms, search" hx-target="#resultados"
+               hx-select="#resultados" hx-swap="outerHTML" hx-push-url="true" />
+    </div>
+</form>
+
+<div id="resultados">
+    @if (Model.Resultados.Count == 0)
+    {
+        <p class="text-muted">Nenhum treinador encontrado@(string.IsNullOrWhiteSpace(Model.Termo) ? "" : " para essa busca"). Tem um link de convite? Abra direto nele.</p>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body py-1">
+                @foreach (var t in Model.Resultados)
+                {
+                    <a class="cn-list-item text-decoration-none" asp-page="/Coaching/Coach" asp-route-id="@t.Id">
+                        <partial name="_Avatar" model="new AvatarModel(t.Nome, Foto(t.FotoKey), 48, t.Cor)" />
+                        <div class="cn-grow">
+                            <span class="cn-titulo d-block text-truncate">@t.Nome</span>
+                            @if (t.Especialidades is not null) { <div class="small text-muted text-truncate">@t.Especialidades</div> }
+                        </div>
+                        <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+                    </a>
+                }
+            </div>
+        </div>
+    }
+</div>

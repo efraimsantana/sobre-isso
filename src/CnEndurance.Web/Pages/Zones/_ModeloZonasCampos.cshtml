@@ -1,0 +1,37 @@
+@model CnEndurance.Web.Features.Zones.ModeloZonasCamposView
+@{
+    string V(decimal? d) => d?.ToString("0.##", UnitFormatter.Cultura) ?? "";
+}
+<p class="small text-muted">Pace em % do pace de limiar (maior % = mais lento). FC em % da FC de limiar ou da máxima/reserva, conforme o método. Em branco = sem limite.</p>
+<div class="table-responsive">
+    <table class="table table-sm align-middle cn-num mb-0">
+        <thead class="small">
+            <tr>
+                <th>Zona</th>
+                <th colspan="2">Pace %</th>
+                <th colspan="2">FC % limiar</th>
+                <th colspan="2">FC % máx.</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < Model.Zonas.Count; i++)
+            {
+                var z = Model.Zonas[i];
+                var p = $"{Model.Prefixo}[{i}]";
+                <tr>
+                    <td style="min-width:8rem">
+                        <input type="hidden" name="@(p).Codigo" value="@z.Codigo" />
+                        <span class="cn-zone cn-zone-@z.Codigo.ToLowerInvariant()">@z.Codigo</span>
+                        <input class="form-control form-control-sm mt-1" name="@(p).Nome" value="@z.Nome" aria-label="Nome da @z.Codigo" />
+                    </td>
+                    <td><input class="form-control form-control-sm" name="@(p).PacePctMin" value="@V(z.PacePctMin)" inputmode="decimal" aria-label="@z.Codigo pace % mínimo" /></td>
+                    <td><input class="form-control form-control-sm" name="@(p).PacePctMax" value="@V(z.PacePctMax)" inputmode="decimal" aria-label="@z.Codigo pace % máximo" /></td>
+                    <td><input class="form-control form-control-sm" name="@(p).FcPctMin" value="@V(z.FcPctMin)" inputmode="decimal" aria-label="@z.Codigo FC % limiar mínimo" /></td>
+                    <td><input class="form-control form-control-sm" name="@(p).FcPctMax" value="@V(z.FcPctMax)" inputmode="decimal" aria-label="@z.Codigo FC % limiar máximo" /></td>
+                    <td><input class="form-control form-control-sm" name="@(p).FcMaxPctMin" value="@V(z.FcMaxPctMin)" inputmode="decimal" aria-label="@z.Codigo FC % máxima mínimo" /></td>
+                    <td><input class="form-control form-control-sm" name="@(p).FcMaxPctMax" value="@V(z.FcMaxPctMax)" inputmode="decimal" aria-label="@z.Codigo FC % máxima máximo" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,157 @@
+@page "/registrar/{id:guid}"
+@model CnEndurance.Web.Pages.Feedback.WorkoutModel
+@using CnEndurance.Web.Features.Feedback
+@inject CnEndurance.Web.Features.Prescription.IWorkoutStructureViewService Estruturas
+@{
+    ViewData["Title"] = "Registrar treino";
+    var w = Model.Workout;
+    var sufixo = UnitFormatter.Sufixo(Model.Unidade);
+    var restantes = WorkoutPhoto.MaxPorTreino - Model.Fotos.Count;
+}
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+
+<a href="@FeedbackRoutes.Registrar" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left"></i> Voltar</a>
+<div class="card cn-card-accent my-3">
+    <div class="card-body">
+        <div class="small text-muted">@w.Data.ToString("dddd, dd/MM") · @FeedbackUi.NomeTipo(w.Tipo) · @Model.TreinadorNome</div>
+        <h1 class="h4 mb-2">@w.Nome</h1>
+        <partial name="_WorkoutStructure" model="await Estruturas.ParaTreinoAsync(w, CurrentUser.Unidade)" />
+    </div>
+</div>
+
+<form method="post" id="cn-fb-form" novalidate data-unidade="@sufixo">
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+    <fieldset class="mb-3">
+        <legend class="form-label fw-semibold">Como foi?</legend>
+        <div class="btn-group w-100" role="group">
+            @foreach (var (valor, texto, icone) in new[] { (ResultadoTreino.Concluido, "Concluído", "bi-check-circle"), (ResultadoTreino.Parcial, "Parcial", "bi-circle-half"), (ResultadoTreino.NaoFiz, "Não fiz", "bi-x-circle") })
+            {
+                <input type="radio" class="btn-check" name="Input.Resultado" id="res-@valor" value="@valor" checked="@(Model.Input.Resultado == valor)" />
+                <label class="btn btn-outline-primary" for="res-@valor"><i class="bi @icone" aria-hidden="true"></i> @texto</label>
+            }
+        </div>
+    </fieldset>
+
+    <div id="cn-fb-detalhes">
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label asp-for="Input.Distancia" class="form-label">Distância (@sufixo)</label>
+                <input asp-for="Input.Distancia" class="form-control cn-num" inputmode="decimal" placeholder="8,0" autocomplete="off" />
+                <span asp-validation-for="Input.Distancia" class="text-danger small"></span>
+            </div>
+            <div class="col-6">
+                <label asp-for="Input.Tempo" class="form-label">Tempo</label>
+                <input asp-for="Input.Tempo" class="form-control cn-num" inputmode="numeric" placeholder="45:00" autocomplete="off" />
+                <span asp-validation-for="Input.Tempo" class="text-danger small"></span>
+            </div>
+            <div class="col-6">
+                <span class="form-label d-block">Pace médio</span>
+                <output id="cn-fb-pace" class="cn-big-num d-block" aria-live="polite">@(Model.PaceCalculado ?? "–")</output>
+            </div>
+            <div class="col-6">
+                <label asp-for="Input.FcMedia" class="form-label">FC média (bpm)</label>
+                <input asp-for="Input.FcMedia" class="form-control cn-num" inputmode="numeric" min="30" max="250" placeholder="150" />
+                <span asp-validation-for="Input.FcMedia" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <fieldset class="mb-3">
+            <legend class="form-label fw-semibold mb-1">Esforço percebido (RPE 0–10)</legend>
+            <div class="cn-fb-rpe" role="radiogroup">
+                @for (var i = 0; i <= 10; i++)
+                {
+                    <input type="radio" class="btn-check" name="Input.Rpe" id="rpe-@i" value="@i" checked="@(Model.Input.Rpe == i)" />
+                    <label class="btn btn-outline-secondary cn-num" for="rpe-@i" title="@FeedbackUi.RotuloRpe(i)">@i</label>
+                }
+            </div>
+            <div class="small text-muted mt-1">0 = repouso · 5 = moderado · 10 = máximo</div>
+            <span asp-validation-for="Input.Rpe" class="text-danger small"></span>
+        </fieldset>
+
+        <fieldset class="mb-3">
+            <legend class="form-label fw-semibold mb-1">Sensação</legend>
+            <div class="cn-fb-emojis" role="radiogroup">
+                @foreach (var (valor, emoji, rotulo) in FeedbackUi.Sensacoes)
+                {
+                    <input type="radio" class="btn-check" name="Input.Sensacao" id="sens-@valor" value="@valor" checked="@(Model.Input.Sensacao == valor)" />
+                    <label class="btn btn-outline-secondary" for="sens-@valor" title="@rotulo"><span aria-hidden="true">@emoji</span><span class="visually-hidden">@rotulo</span></label>
+                }
+            </div>
+            <span asp-validation-for="Input.Sensacao" class="text-danger small"></span>
+        </fieldset>
+
+        <div class="mb-3">
+            <div class="form-check form-switch">
+                <input asp-for="Input.TeveDor" class="form-check-input" role="switch" />
+                <label asp-for="Input.TeveDor" class="form-check-label">Senti dor</label>
+            </div>
+            <div id="cn-fb-dor" class="row g-2 mt-1">
+                <div class="col-7">
+                    <label asp-for="Input.DorLocal" class="form-label">Onde?</label>
+                    <input asp-for="Input.DorLocal" class="form-control" maxlength="120" placeholder="Joelho direito" />
+                    <span asp-validation-for="Input.DorLocal" class="text-danger small"></span>
+                </div>
+                <div class="col-5">
+                    <label asp-for="Input.DorIntensidade" class="form-label">Intensidade</label>
+                    <select asp-for="Input.DorIntensidade" class="form-select">
+                        <option value="">–</option>
+                        @for (var i = 0; i <= 10; i++) { <option value="@i">@i</option> }
+                    </select>
+                    <span asp-validation-for="Input.DorIntensidade" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Metricas.Count > 0)
+        {
+            <div class="row g-2 mb-3">
+                @foreach (var m in Model.Metricas)
+                {
+                    <div class="col-6">
+                        <label class="form-label" for="met-@m.Chave">@m.Rotulo @(m.Unidade.Length > 0 ? $"({m.Unidade})" : "")</label>
+                        <input class="form-control cn-num" id="met-@m.Chave" name="Input.Metricas[@m.Chave]" value="@Model.Input.Metricas.GetValueOrDefault(m.Chave)" inputmode="decimal" />
+                        <span asp-validation-for="Input.Metricas[m.Chave]" class="text-danger small"></span>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="mb-3">
+            <label asp-for="Input.Link" class="form-label">Link da atividade (opcional)</label>
+            <input asp-for="Input.Link" class="form-control" inputmode="url" placeholder="https://www.strava.com/activities/…" />
+            <span asp-validation-for="Input.Link" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Input.Comentario" class="form-label">Comentário</label>
+        <textarea asp-for="Input.Comentario" class="form-control" rows="3" maxlength="4000" placeholder="Como foi o treino?"></textarea>
+        <span asp-validation-for="Input.Comentario" class="text-danger small"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-wide">Salvar registro</button>
+</form>
+
+<section id="fotos" class="mt-4" aria-labelledby="fotos-titulo">
+    <h2 id="fotos-titulo" class="h6 text-uppercase text-muted">Fotos (@Model.Fotos.Count/@WorkoutPhoto.MaxPorTreino)</h2>
+    <partial name="_FeedbackPhotos" model="Model.Fotos" />
+    @if (restantes > 0)
+    {
+        <form method="post" asp-page-handler="Fotos" enctype="multipart/form-data" id="cn-fb-fotos-form" class="mt-2"
+              data-max="@restantes" data-max-bytes="@WorkoutPhoto.MaxBytesUpload">
+            <label for="cn-fb-fotos" class="btn btn-outline-primary btn-wide"><i class="bi bi-camera" aria-hidden="true"></i> Adicionar fotos</label>
+            <input type="file" id="cn-fb-fotos" name="fotosEnviadas" accept="image/*" multiple class="visually-hidden" />
+            <div class="small text-muted mt-1">Até @restantes foto(s), 10 MB cada. A gente reduz o tamanho e remove a localização antes de enviar.</div>
+            <div id="cn-fb-fotos-status" class="small mt-1" aria-live="polite"></div>
+            <noscript><button type="submit" class="btn btn-primary mt-2">Enviar fotos</button></noscript>
+        </form>
+    }
+    else
+    {
+        <p class="small text-muted">Limite de @WorkoutPhoto.MaxPorTreino fotos atingido. Exclua uma para enviar outra.</p>
+    }
+</section>
+
+@section Head { <link rel="stylesheet" href="~/css/feedback.css" asp-append-version="true" /> }
+@section Scripts { <script src="~/js/feedback-register.js" asp-append-version="true"></script> }

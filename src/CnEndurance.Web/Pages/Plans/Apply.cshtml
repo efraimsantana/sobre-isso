@@ -1,0 +1,22 @@
+@page "/planos/{id:guid}/aplicar"
+@model CnEndurance.Web.Pages.Plans.ApplyModel
+@{
+    ViewData["Title"] = "Aplicar plano";
+}
+<a href="/planos/@Model.Id" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> @Model.Plano.Nome</a>
+<h1 class="h3 mt-2 mb-1">Aplicar plano</h1>
+<p class="text-muted">@Model.Plano.NumeroSemanas semana(s) · @Model.Plano.Itens.Count treino(s). Cada atleta recebe uma cópia, com os paces dele.</p>
+
+<form method="post">
+    @if (!ViewData.ModelState.IsValid) { <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div> }
+    <div class="card mb-3"><div class="card-body">
+        <h2 class="h6"><span class="badge text-bg-secondary me-1">1</span> Para quem</h2>
+        <partial name="_Destinatarios" model="Model.Destinatarios" />
+    </div></div>
+    <div class="card mb-3"><div class="card-body">
+        <h2 class="h6"><span class="badge text-bg-secondary me-1">2</span> A partir de</h2>
+        <input class="form-control" type="date" name="DataInicio" value="@Model.DataInicio" aria-label="Data de início" required />
+        <div class="form-text">A semana 1 é a semana (segunda a domingo) da data de início. Começou no meio da semana? Os treinos dos dias anteriores ficam de fora.</div>
+    </div></div>
+    <button type="submit" class="btn btn-primary btn-wide"><i class="bi bi-send"></i> Aplicar</button>
+</form>

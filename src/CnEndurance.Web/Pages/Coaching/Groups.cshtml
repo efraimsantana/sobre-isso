@@ -1,0 +1,41 @@
+@page "/grupos"
+@model GroupsModel
+@{
+    ViewData["Title"] = "Grupos";
+}
+@section Head { <link rel="stylesheet" href="~/css/coaching.css" asp-append-version="true" /> }
+
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<a asp-page="/Coaching/Athletes" class="small text-muted text-decoration-none"><i class="bi bi-chevron-left" aria-hidden="true"></i> Meus atletas</a>
+<h1 class="h3 mt-1 mb-3">Grupos</h1>
+
+<div class="card mb-3">
+    <div class="card-body py-1">
+        @if (Model.Grupos.Count == 0)
+        {
+            <p class="text-muted my-3">Organize seus atletas em grupos (turmas, provas-alvo, níveis) para filtrar e, depois, enviar treinos para todos de uma vez.</p>
+        }
+        @foreach (var g in Model.Grupos)
+        {
+            <a class="cn-list-item text-decoration-none" asp-page="/Coaching/Group" asp-route-id="@g.Id">
+                <span class="cn-dot" style="width:1rem;height:1rem;background:@(g.Cor ?? "var(--cn-text-muted)")"></span>
+                <div class="cn-grow">
+                    <span class="cn-titulo d-block text-truncate">@g.Nome</span>
+                    <div class="small text-muted">@g.Membros @(g.Membros == 1 ? "atleta" : "atletas")@(g.Descricao is null ? "" : " · " + g.Descricao)</div>
+                </div>
+                <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+            </a>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="h5">Novo grupo</h2>
+        <form method="post" novalidate>
+            <partial name="_GrupoForm" for="Input" />
+            <button type="submit" class="btn btn-primary btn-wide">Criar grupo</button>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,99 @@
+@page "/atletas/{id:guid}"
+@model AthleteModel
+@using CnEndurance.Web.Features.Coaching
+@using CnEndurance.Web.Pages.Account
+@{
+    var a = Model.Ficha.Atleta;
+    var p = a.AthleteProfile;
+    var v = Model.Ficha.Vinculo;
+    ViewData["Title"] = a.Nome;
+    int? idade = null;
+    if (a.DataNascimento is { } dn)
+    {
+        var hoje = DateOnly.FromDateTime(DateTime.Today);
+        idade = hoje.Year - dn.Year - (hoje < dn.AddYears(hoje.Year - dn.Year) ? 1 : 0);
+    }
+}
+@section Head { <link rel="stylesheet" href="~/css/coaching.css" asp-append-version="true" /> }
+
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<a asp-page="/Coaching/Athletes" class="small text-muted text-decoration-none"><i class="bi bi-chevron-left" aria-hidden="true"></i> Meus atletas</a>
+
+<div class="d-flex align-items-center gap-3 my-3">
+    <partial name="_Avatar" model="new AvatarModel(a.Nome, Model.FotoUrl, 72)" />
+    <div class="min-w-0">
+        <h1 class="h4 mb-0 text-truncate">@a.Nome</h1>
+        <div class="small text-muted">
+            Atleta desde @((v.RespondidoEm ?? v.SolicitadoEm).ToLocalTime().ToString("dd/MM/yyyy"))
+            @if (v.Foco is not null) { <span> · Foco: @v.Foco</span> }
+        </div>
+    </div>
+</div>
+
+@* Atalhos: calendário, treinos, provas, zonas, carga e enviar do catálogo. *@
+<div class="row g-2 mb-3">
+    <div class="col-4"><a class="btn btn-outline-primary w-100 px-1" href="/atletas/@a.Id/calendario"><i class="bi bi-calendar3 d-block" aria-hidden="true"></i><small>Calendário</small></a></div>
+    <div class="col-4"><a class="btn btn-outline-primary w-100 px-1" href="/atletas/@a.Id/treinos"><i class="bi bi-list-check d-block" aria-hidden="true"></i><small>Treinos</small></a></div>
+    <div class="col-4"><a class="btn btn-outline-primary w-100 px-1" href="/provas?atleta=@a.Id"><i class="bi bi-flag d-block" aria-hidden="true"></i><small>Provas</small></a></div>
+    <div class="col-4"><a class="btn btn-outline-primary w-100 px-1" href="/atletas/@a.Id/zonas"><i class="bi bi-speedometer2 d-block" aria-hidden="true"></i><small>Zonas</small></a></div>
+    <div class="col-4"><a class="btn btn-outline-primary w-100 px-1" href="/atletas/@a.Id/carga"><i class="bi bi-graph-up d-block" aria-hidden="true"></i><small>Carga</small></a></div>
+    <div class="col-4"><a class="btn btn-primary w-100 px-1" href="/enviar?atleta=@a.Id"><i class="bi bi-send d-block" aria-hidden="true"></i><small>Enviar</small></a></div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 text-muted">Dados</h2>
+        <dl class="row mb-0 small">
+            <dt class="col-5">E-mail</dt><dd class="col-7 text-break">@a.Email</dd>
+            @if (a.Telefone is not null) { <dt class="col-5">Telefone</dt><dd class="col-7">@a.Telefone</dd> }
+            @if (idade is not null) { <dt class="col-5">Idade</dt><dd class="col-7 cn-num">@idade anos</dd> }
+            @if (p?.Sexo is { } s) { <dt class="col-5">Sexo</dt><dd class="col-7">@ProfileModel.Rotulo(s)</dd> }
+            @if (p?.NivelExperiencia is { } n) { <dt class="col-5">Nível</dt><dd class="col-7">@ProfileModel.Rotulo(n)</dd> }
+            @if (p?.PesoKg is { } peso) { <dt class="col-5">Peso</dt><dd class="col-7 cn-num">@peso.ToString("0.#") kg</dd> }
+            @if (p?.Objetivo is not null) { <dt class="col-5">Objetivo</dt><dd class="col-7">@p.Objetivo</dd> }
+            @if (Model.Ficha.OutrosTreinadores.Count > 0)
+            {
+                <dt class="col-5">Outros treinadores</dt><dd class="col-7">@string.Join(", ", Model.Ficha.OutrosTreinadores)</dd>
+            }
+        </dl>
+        @if (p?.ObservacoesSaude is not null)
+        {
+            <div class="alert alert-warning small mt-3 mb-0"><i class="bi bi-heart-pulse" aria-hidden="true"></i> <strong>Saúde:</strong> <span style="white-space:pre-line">@p.ObservacoesSaude</span></div>
+        }
+        @if (v.MensagemSolicitacao is not null)
+        {
+            <div class="small text-muted mt-3">Mensagem da solicitação: “@v.MensagemSolicitacao”</div>
+        }
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="h6 text-muted mb-0">Grupos</h2>
+            <a asp-page="/Coaching/Groups" class="small">Gerenciar</a>
+        </div>
+        @if (Model.Grupos.Count == 0)
+        {
+            <p class="small text-muted mb-0 mt-2">Você ainda não criou grupos.</p>
+        }
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            @foreach (var (g, membro) in Model.Grupos)
+            {
+                <form method="post" asp-page-handler="Grupo" asp-route-id="@a.Id" class="m-0">
+                    <input type="hidden" name="grupoId" value="@g.Id" />
+                    <input type="hidden" name="membro" value="@(membro ? "false" : "true")" />
+                    <button type="submit" class="btn btn-sm @(membro ? "btn-primary" : "btn-outline-secondary")" aria-pressed="@(membro ? "true" : "false")">
+                        <i class="bi @(membro ? "bi-check2" : "bi-plus")" aria-hidden="true"></i> @g.Nome
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+<form method="post" asp-page-handler="Encerrar" asp-route-id="@a.Id" data-cn-confirm="Encerrar o vínculo com @a.Nome? Você perde o acesso aos dados e treinos deste atleta.">
+    <input type="hidden" name="vinculoId" value="@v.Id" />
+    <button type="submit" class="btn btn-link text-danger w-100">Encerrar vínculo</button>
+</form>
+@section Scripts { <script src="~/js/coaching.js" asp-append-version="true"></script> }

@@ -1,0 +1,181 @@
+@model CnEndurance.Web.Features.Catalog.EditorPassosView
+@using CnEndurance.Web.Features.Catalog
+@*
+    Editor de passos (htmx). Cada ação posta o formulário inteiro para Model.UrlHandler e o servidor devolve
+    este partial de novo. Campos de texto na unidade de quem edita (UnitFormatter).
+*@
+@{
+    var url = Model.UrlHandler;
+    var sufixo = UnitFormatter.Sufixo(Model.Unidade);
+    string Id(string nome) => nome.Replace('[', '_').Replace(']', '_').Replace('.', '_');
+
+    async Task MenuAdicionar(string? caminho, int nivel, string rotulo)
+    {
+        <div class="dropdown">
+            <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> @rotulo
+            </button>
+            <ul class="dropdown-menu">
+                @foreach (var t in RotulosPasso.TiposEditor)
+                {
+                    if (t == TipoPasso.Repeticao && nivel > EstruturaValidator.MaxNivelRepeticao) { continue; }
+                    <li>
+                        <button type="button" class="dropdown-item" hx-post="@url"
+                                hx-vals='{"acao":"adicionar","caminho":"@caminho","tipo":"@t"}'>
+                            <i class="bi @RotulosPasso.Icone(t)" aria-hidden="true"></i> @RotulosPasso.Tipo(t)
+                        </button>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+
+    async Task Passos(List<PassoForm> passos, string prefixo, string caminhoPai, int nivel)
+    {
+        for (var i = 0; i < passos.Count; i++)
+        {
+            var p = passos[i];
+            var n = $"{prefixo}[{i}]";
+            var c = string.IsNullOrEmpty(caminhoPai) ? $"{i}" : $"{caminhoPai}.{i}";
+            var numero = string.Join(".", c.Split('.').Select(x => int.Parse(x) + 1));
+            <div class="cn-step-edit @(p.Tipo == TipoPasso.Repeticao ? "cn-step-repeat" : "")">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge text-bg-secondary cn-num">@numero</span>
+                    <select class="form-select form-select-sm" id="@Id(n + ".Tipo")" name="@(n).Tipo" aria-label="Tipo do passo @numero"
+                            hx-post="@url" hx-trigger="change" hx-vals='{"acao":"atualizar"}'>
+                        @foreach (var t in RotulosPasso.TiposEditor)
+                        {
+                            if (t == TipoPasso.Repeticao && p.Tipo != TipoPasso.Repeticao) { continue; }
+                            if (t != TipoPasso.Repeticao && p.Tipo == TipoPasso.Repeticao) { continue; }
+                            <option value="@t" selected="@(t == p.Tipo)">@RotulosPasso.Tipo(t)</option>
+                        }
+                    </select>
+                    <div class="btn-group btn-group-sm ms-auto" role="group" aria-label="Ações do passo @numero">
+                        <button type="button" class="btn btn-outline-secondary" title="Subir" aria-label="Subir passo @numero" disabled="@(i == 0)"
+                                hx-post="@url" hx-vals='{"acao":"subir","caminho":"@c"}'><i class="bi bi-arrow-up"></i></button>
+                        <button type="button" class="btn btn-outline-secondary" title="Descer" aria-label="Descer passo @numero" disabled="@(i == passos.Count - 1)"
+                                hx-post="@url" hx-vals='{"acao":"descer","caminho":"@c"}'><i class="bi bi-arrow-down"></i></button>
+                        <button type="button" class="btn btn-outline-danger" title="Remover" aria-label="Remover passo @numero"
+                                hx-post="@url" hx-vals='{"acao":"remover","caminho":"@c"}'><i class="bi bi-trash"></i></button>
+                    </div>
+                </div>
+
+                @if (p.Tipo == TipoPasso.Repeticao)
+                {
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <label class="form-label mb-0 small" for="@Id(n + ".Vezes")">Repetir</label>
+                        <input class="form-control form-control-sm cn-num" style="max-width:5.5rem" type="number" min="1" max="@EstruturaValidator.MaxVezes"
+                               id="@Id(n + ".Vezes")" name="@(n).Vezes" value="@p.Vezes" inputmode="numeric" />
+                        <span class="small text-muted">vezes</span>
+                    </div>
+                    <div class="cn-step-children">
+                        @{ await Passos(p.Passos, n + ".Passos", c, nivel + 1); }
+                        @{ await MenuAdicionar(c, nivel + 1, "Passo na repetição"); }
+                    </div>
+                }
+                else
+                {
+                    <div class="row g-2">
+                        <div class="col-5 col-sm-3">
+                            <select class="form-select form-select-sm" id="@Id(n + ".DuracaoTipo")" name="@(n).DuracaoTipo" aria-label="Duração por"
+                                    hx-post="@url" hx-trigger="change" hx-vals='{"acao":"atualizar"}'>
+                                @foreach (var d in Enum.GetValues<TipoDuracao>())
+                                {
+                                    <option value="@d" selected="@(d == p.DuracaoTipo)">@RotulosPasso.Duracao(d)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-7 col-sm-3">
+                            @if (p.DuracaoTipo != TipoDuracao.Livre)
+                            {
+                                <input class="form-control form-control-sm cn-num" id="@Id(n + ".DuracaoValor")" name="@(n).DuracaoValor" value="@p.DuracaoValor"
+                                       placeholder="@(p.DuracaoTipo == TipoDuracao.Tempo ? "10:00" : "800 m ou 1,5")"
+                                       aria-label="@(p.DuracaoTipo == TipoDuracao.Tempo ? "Tempo (min:seg)" : $"Distância (m ou {sufixo})")" autocomplete="off" />
+                            }
+                        </div>
+                        <div class="col-5 col-sm-2">
+                            <select class="form-select form-select-sm" id="@Id(n + ".AlvoTipo")" name="@(n).AlvoTipo" aria-label="Alvo"
+                                    hx-post="@url" hx-trigger="change" hx-vals='{"acao":"atualizar"}'>
+                                @foreach (var a in RotulosPasso.AlvosMvp)
+                                {
+                                    <option value="@a" selected="@(a == p.AlvoTipo)">@RotulosPasso.Alvo(a)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-7 col-sm-4">
+                            @switch (p.AlvoTipo)
+                            {
+                                case TipoAlvo.Zona:
+                                    <select class="form-select form-select-sm" id="@Id(n + ".Zona")" name="@(n).Zona" aria-label="Zona">
+                                        @foreach (var z in EditorPassosView.OpcoesZona)
+                                        {
+                                            <option value="@z" selected="@(string.Equals(z, p.Zona, StringComparison.OrdinalIgnoreCase))">@z</option>
+                                        }
+                                    </select>
+                                    break;
+                                case TipoAlvo.Pace:
+                                    <div class="input-group input-group-sm">
+                                        <input class="form-control cn-pace" id="@Id(n + ".AlvoMin")" name="@(n).AlvoMin" value="@p.AlvoMin" placeholder="4:30" aria-label="Pace mais rápido" autocomplete="off" />
+                                        <span class="input-group-text">–</span>
+                                        <input class="form-control cn-pace" id="@Id(n + ".AlvoMax")" name="@(n).AlvoMax" value="@p.AlvoMax" placeholder="4:45" aria-label="Pace mais lento" autocomplete="off" />
+                                        <span class="input-group-text">/@sufixo</span>
+                                    </div>
+                                    break;
+                                case TipoAlvo.Fc or TipoAlvo.Rpe:
+                                    var fc = p.AlvoTipo == TipoAlvo.Fc;
+                                    <div class="input-group input-group-sm">
+                                        <input class="form-control cn-num" type="number" id="@Id(n + ".AlvoMin")" name="@(n).AlvoMin" value="@p.AlvoMin" min="0" max="@(fc ? 250 : 10)" placeholder="@(fc ? "150" : "6")" aria-label="Mínimo" inputmode="numeric" />
+                                        <span class="input-group-text">–</span>
+                                        <input class="form-control cn-num" type="number" id="@Id(n + ".AlvoMax")" name="@(n).AlvoMax" value="@p.AlvoMax" min="0" max="@(fc ? 250 : 10)" placeholder="@(fc ? "160" : "7")" aria-label="Máximo" inputmode="numeric" />
+                                        <span class="input-group-text">@(fc ? "bpm" : "RPE")</span>
+                                    </div>
+                                    break;
+                            }
+                        </div>
+                    </div>
+                }
+                <input class="form-control form-control-sm mt-2" id="@Id(n + ".Observacao")" name="@(n).Observacao" value="@p.Observacao" maxlength="500"
+                       placeholder="Observação do passo (opcional)" aria-label="Observação do passo @numero" />
+            </div>
+        }
+    }
+}
+<div id="cn-editor-passos" hx-target="this" hx-swap="outerHTML" hx-include="closest form">
+    @if (Model.Erros.Count > 0)
+    {
+        <div class="alert alert-danger py-2 small" role="alert">
+            <ul class="mb-0 ps-3">
+                @foreach (var e in Model.Erros) { <li>@e</li> }
+            </ul>
+        </div>
+    }
+    @if (Model.Passos.Count == 0)
+    {
+        <p class="text-muted small">Nenhum passo ainda. Comece pelo aquecimento.</p>
+    }
+    @{ await Passos(Model.Passos, Model.Prefixo, "", 1); }
+    <div class="d-flex flex-wrap gap-2 mt-2">
+        @{ await MenuAdicionar(null, 1, "Adicionar passo"); }
+        <button type="button" class="btn btn-sm btn-outline-secondary" hx-post="@url" hx-vals='{"acao":"atualizar"}'>
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Atualizar prévia
+        </button>
+    </div>
+
+    @if (Model.Previa is { } previa && !previa.Vazia)
+    {
+        <div class="card mt-3">
+            <div class="card-body">
+                <h3 class="h6 mb-2">Prévia</h3>
+                <partial name="_WorkoutStructure" model="previa" />
+            </div>
+        </div>
+    }
+    <style>
+        .cn-step-edit { background: var(--cn-surface-2); border: 1px solid var(--cn-border); border-radius: var(--cn-radius); padding: .75rem; margin-bottom: .5rem; }
+        .cn-step-repeat { border-left: 4px solid var(--cn-brand); }
+        .cn-step-children { padding-left: .5rem; }
+        .cn-step-children .cn-step-edit { background: var(--cn-surface); }
+        .cn-step-edit .form-select-sm, .cn-step-edit .form-control-sm { min-height: 38px; }
+        .cn-step-edit .btn-group-sm .btn { min-height: 38px; min-width: 38px; }
+    </style>
+</div>

@@ -1,0 +1,10 @@
+@page "/alertas"
+@model CnEndurance.Web.Pages.Load.AlertsModel
+@{
+    ViewData["Title"] = "Alertas de carga";
+}
+<h1 class="h3 mb-1">Alertas</h1>
+<p class="text-muted small mb-3">Aumento brusco de volume ou carga, dor relatada e treinos seguidos não realizados.</p>
+<partial name="_LoadAlertsPanel" model="Model.Painel" />
+
+@section Head { <link rel="stylesheet" href="~/css/load.css" asp-append-version="true" /> }

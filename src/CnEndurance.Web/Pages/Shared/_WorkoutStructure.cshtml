@@ -1,0 +1,91 @@
+@model CnEndurance.Web.Features.Prescription.EstruturaView
+@using CnEndurance.Web.Features.Prescription
+@*
+    Renderização da estrutura de um treino (feature Prescription). Reutilizável por Calendar/Today/Feedback:
+      var view = await structureViews.ParaTreinoAsync(treino, CurrentUser.Unidade);   // IWorkoutStructureViewService
+      <partial name="_WorkoutStructure" model="view" />
+    Zonas já vêm convertidas para o pace/FC do atleta (ZoneResolver) e na unidade de quem vê.
+*@
+@{
+    void Lista(IReadOnlyList<PassoView> passos, bool aninhado)
+    {
+        <ol class="cn-ws-list @(aninhado ? "cn-ws-nested" : "")">
+            @foreach (var p in passos)
+            {
+                if (p.Vezes is int vezes)
+                {
+                    <li class="cn-ws-step cn-ws-repeat">
+                        <div class="cn-ws-head">
+                            <i class="bi @p.Icone" aria-hidden="true"></i>
+                            <span class="cn-ws-label cn-num">@(vezes)×</span>
+                            @if (!string.IsNullOrWhiteSpace(p.Observacao)) { <span class="cn-ws-obs">@p.Observacao</span> }
+                        </div>
+                        @{ Lista(p.Filhos, true); }
+                    </li>
+                }
+                else
+                {
+                    <li class="cn-ws-step">
+                        <div class="cn-ws-head">
+                            <i class="bi @p.Icone" aria-hidden="true"></i>
+                            <span class="cn-ws-label">@p.Rotulo</span>
+                            @if (p.Duracao is not null) { <span class="cn-ws-dur cn-num">@p.Duracao</span> }
+                        </div>
+                        @if (p.Alvo is not null)
+                        {
+                            <div class="cn-ws-target cn-pace">
+                                @if (p.ZonaCss is not null)
+                                {
+                                    var partes = p.Alvo.Split(" · ", 2);
+                                    <span class="cn-zone @p.ZonaCss">@partes[0]</span>
+                                    if (partes.Length > 1) { <span>@partes[1]</span> }
+                                }
+                                else
+                                {
+                                    <span>@p.Alvo</span>
+                                }
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(p.Observacao)) { <div class="cn-ws-obs">@p.Observacao</div> }
+                    </li>
+                }
+            }
+        </ol>
+    }
+}
+<div class="cn-ws">
+    @if (Model.AvisoSemZonas)
+    {
+        <div class="alert alert-warning py-2 small d-flex gap-2 mb-2" role="alert">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <span>Atleta sem pace de limiar/FC cadastrados: mostrando só a zona. Treinador, preencha as zonas para converter.</span>
+        </div>
+    }
+    @if (Model.Passos.Count > 0)
+    {
+        Lista(Model.Passos, false);
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.Observacoes))
+    {
+        <p class="cn-ws-notes small mb-1"><i class="bi bi-chat-left-text" aria-hidden="true"></i> @Model.Observacoes</p>
+    }
+    @if (Model.Estimativa.Texto(Model.Unidade) is string est)
+    {
+        <p class="small text-muted mb-0 cn-num" title="Estimativa">@est</p>
+    }
+</div>
+@if (Context.Items.TryAdd("cn-ws-css", true))
+{
+<style>
+    .cn-ws-list { list-style: none; margin: 0 0 .5rem; padding: 0; }
+    .cn-ws-step { padding: .45rem 0; border-bottom: 1px solid var(--cn-border); }
+    .cn-ws-step:last-child { border-bottom: 0; }
+    .cn-ws-nested { margin: .35rem 0 0 .6rem; padding-left: .75rem; border-left: 2px solid var(--cn-brand); }
+    .cn-ws-head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .cn-ws-label { font-weight: 600; }
+    .cn-ws-dur { margin-left: auto; font-weight: 600; }
+    .cn-ws-target { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; font-size: .9rem; color: var(--cn-text-muted); margin-top: .15rem; padding-left: 1.5rem; }
+    .cn-ws-obs { font-size: .85rem; color: var(--cn-text-muted); padding-left: 1.5rem; }
+    .cn-ws-notes { color: var(--cn-text-muted); }
+</style>
+}

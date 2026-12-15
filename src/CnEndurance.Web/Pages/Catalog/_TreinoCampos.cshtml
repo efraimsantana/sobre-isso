@@ -1,0 +1,23 @@
+@model CnEndurance.Web.Features.Catalog.TreinoForm
+@inject IModalidades Modalidades
+@* Nome, tipo e descrição do treino (catálogo e treino do atleta). Nomes de campo com prefixo "Input.". *@
+<div class="mb-3">
+    <label class="form-label" for="Input_Nome">Nome</label>
+    <input class="form-control" id="Input_Nome" name="Input.Nome" value="@Model.Nome" maxlength="120" required placeholder="Ex.: 6×800 m no limiar" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="Input_Tipo">Tipo</label>
+    <select class="form-select" id="Input_Tipo" name="Input.Tipo">
+        @foreach (var m in Modalidades.Habilitadas)
+        {
+            foreach (var t in TiposTreino.PorModalidade[m])
+            {
+                <option value="@t" selected="@(t == Model.Tipo)">@TiposTreino.Rotulo(t)</option>
+            }
+        }
+    </select>
+</div>
+<div class="mb-3">
+    <label class="form-label" for="Input_Descricao">Descrição</label>
+    <textarea class="form-control" id="Input_Descricao" name="Input.Descricao" rows="2" maxlength="4000">@Model.Descricao</textarea>
+</div>

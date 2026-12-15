@@ -1,0 +1,149 @@
+@page "/enviar"
+@model CnEndurance.Web.Pages.Prescription.SendModel
+@using CnEndurance.Web.Features.Prescription
+@{
+    ViewData["Title"] = "Enviar treino";
+}
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<h1 class="h3 mb-1">Enviar treino</h1>
+<p class="text-muted">Escolha o treino, quem recebe e quando. Cada atleta ganha uma cópia com os paces dele.</p>
+
+@if (Model.Modelos.Count == 0)
+{
+    <div class="card cn-card-accent"><div class="card-body">
+        <p class="mb-2">Seu catálogo está vazio. Crie um treino primeiro.</p>
+        <a href="/catalogo/treino" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo treino</a>
+    </div></div>
+}
+else
+{
+<form method="post" id="cn-envio">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="card mb-3"><div class="card-body">
+        <h2 class="h6"><span class="badge text-bg-secondary me-1">1</span> Treino</h2>
+        <select class="form-select" name="Modelo" aria-label="Treino do catálogo" required>
+            <option value="">Escolha…</option>
+            @foreach (var m in Model.Modelos)
+            {
+                <option value="@m.Id" selected="@(Model.Modelo == m.Id)">@m.Nome · @TiposTreino.Rotulo(m.Tipo)</option>
+            }
+        </select>
+    </div></div>
+
+    <div class="card mb-3"><div class="card-body">
+        <h2 class="h6"><span class="badge text-bg-secondary me-1">2</span> Para quem</h2>
+        @if (Model.GruposDoTreinador.Count > 0)
+        {
+            <div class="small text-muted mb-1">Grupos</div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                @foreach (var g in Model.GruposDoTreinador)
+                {
+                    <input type="checkbox" class="btn-check" name="Grupos" value="@g.Id" id="g-@g.Id" autocomplete="off" checked="@Model.Grupos.Contains(g.Id)" />
+                    <label class="btn btn-sm btn-outline-primary" for="g-@g.Id"><i class="bi bi-people"></i> @g.Nome <span class="opacity-75">(@g.Atletas)</span></label>
+                }
+            </div>
+        }
+        @if (Model.AtletasAtivos.Count == 0)
+        {
+            <p class="text-muted mb-0">Você ainda não tem atletas com vínculo ativo.</p>
+        }
+        else
+        {
+            <div class="small text-muted mb-1">Atletas</div>
+            <div class="vstack gap-1" style="max-height:18rem;overflow:auto">
+                @foreach (var a in Model.AtletasAtivos)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="Atletas" value="@a.Id" id="a-@a.Id" checked="@Model.Atletas.Contains(a.Id)" />
+                        <label class="form-check-label" for="a-@a.Id">@a.Nome</label>
+                    </div>
+                }
+            </div>
+        }
+    </div></div>
+
+    <div class="card mb-3"><div class="card-body">
+        <h2 class="h6"><span class="badge text-bg-secondary me-1">3</span> Quando</h2>
+        <div id="cn-datas" class="vstack gap-2">
+            @foreach (var d in Model.Datas)
+            {
+                <div class="input-group cn-data">
+                    <input type="date" class="form-control" name="Datas" value="@d" aria-label="Data" />
+                    <button type="button" class="btn btn-outline-secondary" aria-label="Remover data" onclick="cnRemoverData(this)"><i class="bi bi-x-lg"></i></button>
+                </div>
+            }
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="cnAdicionarData()"><i class="bi bi-plus-lg"></i> Outra data</button>
+        <label class="form-label mt-3" for="Nota">Nota para os atletas (opcional)</label>
+        <textarea class="form-control" id="Nota" name="Nota" rows="2" maxlength="2000">@Model.Nota</textarea>
+    </div></div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-fill" asp-page-handler="Previa"><i class="bi bi-eye"></i> Pré-visualizar</button>
+        <button type="submit" class="btn btn-primary flex-fill" asp-page-handler="Enviar"><i class="bi bi-send"></i> Enviar</button>
+    </div>
+</form>
+}
+
+@if (Model.Previa is { } previa)
+{
+    <h2 class="h5 mt-4" id="previa">Pré-visualização</h2>
+    <p class="small text-muted">
+        <strong>@previa.Modelo.Nome</strong> · @previa.TotalTreinos treino(s) ·
+        @string.Join(", ", previa.Datas.Select(Datas.Curta))
+    </p>
+    <div class="vstack gap-2">
+        @foreach (var a in previa.Atletas)
+        {
+            <div class="card">
+                <div class="card-body">
+                    <div class="fw-semibold mb-2">@a.Nome</div>
+                    @foreach (var c in a.Conflitos)
+                    {
+                        <div class="alert alert-warning py-1 px-2 small mb-2"><i class="bi bi-calendar-event"></i> @c.Mensagem</div>
+                    }
+                    <partial name="_WorkoutStructure" model="a.Estrutura" />
+                    <a class="small" href="/atletas/@a.AthleteId/zonas">Zonas de @a.Nome</a>
+                </div>
+            </div>
+        }
+    </div>
+    <button type="submit" form="cn-envio" class="btn btn-primary btn-wide mt-3" formaction="?handler=Enviar"><i class="bi bi-send"></i> Enviar para @previa.Atletas.Count atleta(s)</button>
+}
+
+@if (Model.Lotes.Count > 0)
+{
+    <h2 class="h5 mt-4">Envios recentes</h2>
+    <div class="list-group">
+        @foreach (var l in Model.Lotes)
+        {
+            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="/enviar/lote/@l.Lote.Id">
+                <span>
+                    <span class="fw-semibold">@l.Titulo</span>
+                    <span class="small text-muted d-block">@l.Lote.CriadoEm.ToLocalTime().ToString("dd/MM HH:mm") · @l.Treinos treino(s)</span>
+                </span>
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        }
+    </div>
+}
+
+@section Scripts {
+<script>
+    function cnAdicionarData() {
+        const lista = document.getElementById('cn-datas');
+        const ultima = lista.querySelector('.cn-data:last-child');
+        const nova = ultima.cloneNode(true);
+        const input = nova.querySelector('input');
+        const atual = ultima.querySelector('input').value;
+        if (atual) { const d = new Date(atual + 'T12:00:00'); d.setDate(d.getDate() + 1); input.value = d.toISOString().slice(0, 10); }
+        lista.appendChild(nova);
+    }
+    function cnRemoverData(btn) {
+        const lista = document.getElementById('cn-datas');
+        if (lista.querySelectorAll('.cn-data').length > 1) btn.closest('.cn-data').remove();
+        else btn.closest('.cn-data').querySelector('input').value = '';
+    }
+</script>
+}

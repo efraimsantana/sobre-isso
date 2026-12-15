@@ -1,0 +1,43 @@
+@page "/convite/{codigo}"
+@model InviteAcceptModel
+@{
+    ViewData["Title"] = $"Convite de {Model.Treinador.Nome}";
+    ViewData["HideNav"] = !CurrentUser.IsAuthenticated;
+    var proprio = CurrentUser.IdOrNull == Model.Treinador.Id;
+}
+@section Head { <link rel="stylesheet" href="~/css/coaching.css" asp-append-version="true" /> }
+
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<p class="text-muted mb-2"><i class="bi bi-envelope-paper-heart text-brand" aria-hidden="true"></i> Você foi convidado para treinar com</p>
+<partial name="_CoachCard" model="(Model.Treinador, Model.FotoUrl)" />
+
+@if (!CurrentUser.IsAuthenticated)
+{
+    <p>Crie sua conta de atleta (leva 1 minuto) ou entre. Depois é só confirmar a solicitação.</p>
+    <div class="d-grid gap-2">
+        <a class="btn btn-primary btn-lg" asp-page="/Account/Register" asp-route-returnUrl="@Model.ReturnUrl">Criar conta</a>
+        <a class="btn btn-outline-primary" asp-page="/Account/Login" asp-route-returnUrl="@Model.ReturnUrl">Já tenho conta — entrar</a>
+    </div>
+}
+else if (proprio)
+{
+    <div class="alert alert-secondary">Este é o seu convite. Compartilhe com seus atletas!</div>
+    <a asp-page="/Coaching/Invite" class="btn btn-outline-primary btn-wide">Ver meu convite</a>
+}
+else if (!CurrentUser.IsAthlete)
+{
+    <div class="alert alert-secondary">Para treinar com um treinador, ative o perfil de atleta.</div>
+    <a href="/perfil#papel" class="btn btn-primary btn-wide">Ativar perfil de atleta</a>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <h2 class="h5">Confirmar solicitação</h2>
+            <form method="post" novalidate>
+                <partial name="_SolicitacaoForm" for="Solicitacao" />
+                <button type="submit" class="btn btn-primary btn-wide">Quero treinar com @Model.Treinador.Nome</button>
+            </form>
+        </div>
+    </div>
+}
