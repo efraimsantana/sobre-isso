@@ -26,9 +26,10 @@
         <form method="post" asp-page="/Feedback/Detail" asp-page-handler="Comentar" asp-route-id="@Model.WorkoutId"
               hx-post="@Url.Page("/Feedback/Detail", "Comentar", new { id = Model.WorkoutId })" hx-target="#cn-fb-conversa" hx-swap="outerHTML">
             <label for="cn-fb-texto" class="visually-hidden">Mensagem</label>
-            <div class="d-flex gap-2">
-                <textarea id="cn-fb-texto" name="texto" class="form-control" rows="1" maxlength="2000" placeholder="Escreva uma mensagem…" required></textarea>
-                <button type="submit" class="btn btn-primary" aria-label="Enviar"><i class="bi bi-send"></i></button>
+            <div class="d-flex align-items-end gap-2">
+                <textarea id="cn-fb-texto" name="texto" class="form-control" rows="2" maxlength="2000" placeholder="Escreva uma mensagem…" required></textarea>
+                @* Neutro: na tela do treino o laranja fica com registrar/avaliar (The Laranja Escasso Rule). *@
+                <button type="submit" class="btn btn-outline-secondary cn-btn-icone" aria-label="Enviar"><i class="bi bi-send" aria-hidden="true"></i></button>
             </div>
             @if (Model.Erro is not null) { <div class="text-danger small mt-1">@Model.Erro</div> }
         </form>
