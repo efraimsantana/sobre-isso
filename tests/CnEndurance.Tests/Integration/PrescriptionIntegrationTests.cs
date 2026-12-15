@@ -87,7 +87,8 @@ public class PrescriptionIntegrationTests(AppFixture app)
 
         var client = await app.LoginAsync(coach.Email!);
         var ficha = await (await client.GetAsync($"/atletas/{atleta.Id}")).Content.ReadAsStringAsync();
-        foreach (var link in new[] { $"/atletas/{atleta.Id}/treinos", $"/atletas/{atleta.Id}/zonas", $"/atletas/{atleta.Id}/carga", $"/enviar?atleta={atleta.Id}" })
+        foreach (var link in new[] { $"/atletas/{atleta.Id}/treinos", $"/atletas/{atleta.Id}/zonas", $"/atletas/{atleta.Id}/carga", $"/enviar?atleta={atleta.Id}",
+                     $"/atletas/{atleta.Id}/calendario", $"/provas?atleta={atleta.Id}" })
             Assert.Contains($"href=\"{link}\"", ficha);
         var lista = await (await client.GetAsync("/atletas")).Content.ReadAsStringAsync();
         Assert.Contains("href=\"/catalogo\"", lista);
