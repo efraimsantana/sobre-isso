@@ -24,9 +24,16 @@ public static class NotificationTypes
     public const string VinculoEncerrado = "VinculoEncerrado";
     /// <summary>Alerta de carga/dor → todos os treinadores ativos do atleta (Load).</summary>
     public const string AlertaCarga = "AlertaCarga";
+    /// <summary>Usuário pediu para ser treinador → todos os admins (Account).</summary>
+    public const string SolicitacaoTreinador = "SolicitacaoTreinador";
+    /// <summary>Admin aprovou a solicitação de treinador → solicitante (Account).</summary>
+    public const string TreinadorAprovado = "TreinadorAprovado";
+    /// <summary>Admin recusou a solicitação de treinador → solicitante, com o motivo (Account).</summary>
+    public const string TreinadorRecusado = "TreinadorRecusado";
 
     public static readonly string[] Todos =
-        [NovoTreino, LembreteTreino, TreinoRegistrado, Comentario, Avaliacao, SolicitacaoVinculo, VinculoAceito, VinculoEncerrado, AlertaCarga];
+        [NovoTreino, LembreteTreino, TreinoRegistrado, Comentario, Avaliacao, SolicitacaoVinculo, VinculoAceito, VinculoEncerrado, AlertaCarga,
+         SolicitacaoTreinador, TreinadorAprovado, TreinadorRecusado];
 
     /// <summary>Ícone (Bootstrap Icons) por tipo.</summary>
     public static string Icone(string tipo) => tipo switch
@@ -40,6 +47,9 @@ public static class NotificationTypes
         VinculoAceito => "bi-people",
         VinculoEncerrado => "bi-person-dash",
         AlertaCarga => "bi-exclamation-triangle",
+        SolicitacaoTreinador => "bi-person-badge",
+        TreinadorAprovado => "bi-patch-check",
+        TreinadorRecusado => "bi-x-circle",
         _ => "bi-bell",
     };
 
@@ -50,7 +60,7 @@ public static class NotificationTypes
     public static string? TomIcone(string tipo) => tipo switch
     {
         AlertaCarga => "cn-ico-atencao",
-        TreinoRegistrado or VinculoAceito => "cn-ico-ok",
+        TreinoRegistrado or VinculoAceito or TreinadorAprovado => "cn-ico-ok",
         _ => null,
     };
 }

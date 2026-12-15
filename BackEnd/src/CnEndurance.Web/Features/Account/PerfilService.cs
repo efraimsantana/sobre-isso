@@ -5,7 +5,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CnEndurance.Web.Features.Account;
 
-/// <summary>Ativação do segundo papel (cadastro de treinador é livre, sem aprovação — §10.2).</summary>
+/// <summary>
+/// Ativação do segundo papel. O de atleta é livre; o de treinador NÃO é mais: passa pela solicitação
+/// aprovada por um Admin (<see cref="SolicitacaoTreinadorService"/>, docs/PLANO-APROVACAO-TREINADOR.md).
+/// </summary>
 public sealed class PerfilService(AppDbContext db, UserManager<ApplicationUser> users, TimeProvider clock)
 {
     /// <summary>Ativa o papel de atleta. Exige o consentimento de dados de saúde (LGPD), se ainda não houver.</summary>
@@ -23,7 +26,11 @@ public sealed class PerfilService(AppDbContext db, UserManager<ApplicationUser> 
         return true;
     }
 
-    /// <summary>Ativa o papel de treinador, criando o perfil com um código de convite novo.</summary>
+    /// <summary>
+    /// Ativa o papel de treinador, criando o perfil com um código de convite novo.
+    /// Público só para a aprovação (<see cref="SolicitacaoTreinadorService.AprovarAsync"/>), o DevSeeder e os testes:
+    /// nenhuma página deve chamá-lo diretamente (ativar treinador exige aprovação de um Admin).
+    /// </summary>
     public async Task AtivarTreinadorAsync(ApplicationUser user, CancellationToken ct = default)
     {
         if (!await db.CoachProfiles.AnyAsync(p => p.UserId == user.Id, ct))
