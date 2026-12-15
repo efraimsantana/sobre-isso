@@ -300,6 +300,11 @@ a:not(.btn):focus-visible, summary:focus-visible {
 @media (max-width: 359.98px) {
   .btn-group > .btn .bi { display: none; }
   .btn-group > .btn { padding-inline: .5rem; }
+  /* Tabela de zonas: pace e FC não quebram (o "bpm" sozinho numa linha não se lê), então a tabela encolhe. */
+  .cn-tabela-zonas { font-size: var(--cn-fs-meta); }
+  .cn-tabela-zonas > :not(caption) > * > * { padding-inline: .25rem; }
+  .cn-tabela-zonas > :not(caption) > * > :first-child { padding-left: .5rem !important; }
+  .cn-tabela-zonas > :not(caption) > * > :last-child { padding-right: .5rem !important; }
 }
 
 /* Rótulo de seção (Label do DESIGN.md): Inter em caixa-alta, nunca Saira itálico, mesmo num h2. */
