@@ -20,7 +20,7 @@ Plataforma para treinadores de **endurance** prescreverem treinos de **corrida, 
 
 No MVP (corrida):
 
-- Qualquer pessoa se cadastra e ativa o perfil de **Atleta**, de **Treinador** ou **ambos** — o cadastro de treinador é **livre**, sem aprovação.
+- Qualquer pessoa se cadastra como **Atleta**. Para ser **Treinador**, solicita pelo perfil e um **administrador aprova** (ver `docs/PLANO-APROVACAO-TREINADOR.md`).
 - O atleta **solicita** ser treinado por um ou **mais treinadores** (ex.: corrida + fortalecimento), por busca ou **link/QR code de convite**; cada treinador aceita ou recusa.
 - Somente treinadores prescrevem: o atleta **não cria treinos próprios**.
 - Distâncias e paces exibidos em **km (min/km) ou milhas (min/mi)**, conforme a preferência de cada usuário.
@@ -231,7 +231,12 @@ Regras para o MVP de corrida não travar a chegada de natação e ciclismo:
 
 **CoachProfile** (1:1 opcional)
 `UserId, Bio, Cref? (informativo, sem validação), Modalidades[] (no MVP: Corrida), Especialidades, CodigoConvite (único, regenerável), AceitandoAlunos (bool), ModeloZonasPadrao (jsonb), CorNoCalendario`
-- Cadastro de treinador **livre**: qualquer usuário ativa o papel sem aprovação. Mitigação de abuso: e-mail confirmado obrigatório para receber solicitações e opção "denunciar perfil".
+- Papel de treinador **com aprovação**: o usuário envia uma **SolicitacaoTreinador** (bio, CREF opcional, modalidades, especialidades, mensagem) e um usuário com papel **Admin** aprova ou recusa (com motivo). A aprovação cria o `CoachProfile` com os dados da solicitação. Pré-requisito: e-mail confirmado. Treinadores anteriores a essa regra continuam ativos.
+
+**SolicitacaoTreinador**
+`Id, UserId, Bio?, Cref?, Modalidades[], Especialidades?, Mensagem?, Status (Pendente | Aprovada | Recusada | Cancelada), CriadoEm, DecididoEm?, DecididoPorId?, MotivoRecusa?`
+- Índice único parcial: uma `Pendente` por usuário. Pendente não expira; recusa não impede um novo pedido.
+- Admin vem da configuração `Admin:Emails` (concedido a contas com e-mail confirmado, no startup, na confirmação de e-mail e no login).
 
 **CoachingRelationship** — vínculo / solicitação
 `Id, AthleteId, CoachId, Status (Pending | Active | Rejected | Cancelled | Ended), Origem (Busca | Convite), Modalidades[] (no MVP: Corrida), Foco? (texto livre, ex.: "Fortalecimento", "Maratona"), MensagemSolicitacao?, SolicitadoEm, RespondidoEm?, EncerradoEm?`
@@ -390,10 +395,11 @@ Ao encerrar um vínculo, o treinador **perde todo o acesso** aos dados do atleta
 
 ### Comum
 - Landing page + "Instalar app" (instruções Android e iOS)
-- Cadastro (Atleta / Treinador / Ambos) com aceite de termos e **consentimento para dados de saúde**; login; esqueci a senha; confirmação de e-mail
-- Meu perfil (ativar o outro papel, dados de atleta, zonas, dados de treinador, **unidade km/milhas**, tema claro/escuro)
+- Cadastro (sempre como Atleta) com aceite de termos e **consentimento para dados de saúde**; login; esqueci a senha; confirmação de e-mail
+- Meu perfil (solicitar o perfil de treinador / ativar o de atleta, dados de atleta, zonas, dados de treinador, **unidade km/milhas**, tema claro/escuro)
 - Seletor de modo para quem tem os dois papéis ("Modo Atleta" / "Modo Treinador")
 - Central de notificações
+- Administração (`/admin/treinadores`, só Admin): fila de solicitações de treinador, histórico e lista de todos os treinadores
 - **Privacidade**: exportar meus dados (JSON + fotos em ZIP), excluir minha conta
 
 ### Atleta
@@ -533,7 +539,7 @@ Ao encerrar um vínculo, o treinador **perde todo o acesso** aos dados do atleta
 | # | Pergunta | Decisão | Onde impacta |
 |---|---|---|---|
 | 1 | Atleta com mais de um treinador ativo? | **Sim** | §4.1, §4.7 d, §5, calendário |
-| 2 | Cadastro de treinador precisa de aprovação? | **Não, é livre** (CREF opcional e informativo) | §4.1 |
+| 2 | Cadastro de treinador precisa de aprovação? | **Sim** (revisto em 2026-12-15): solicitação pelo perfil, aprovada por um Admin; CREF opcional e informativo | §4.1, `docs/PLANO-APROVACAO-TREINADOR.md` |
 | 3 | Atleta cria treinos próprios? | **Não**, só treinadores prescrevem | §1, §5 |
 | 4 | Treinador vê treinos antigos após o fim do vínculo? | **Não** | §5 |
 | 5 | Limites de fotos | **5 fotos por treino, 10 MB por arquivo** | §4.3, Fase 4 |

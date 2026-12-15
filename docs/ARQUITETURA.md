@@ -62,7 +62,9 @@ BackEnd/tests/CnEndurance.Tests/
    | `/notificacoes` | `Pages/Notifications/Index.cshtml` | Notifications |
    | `/perfil` | `Pages/Account/Profile.cshtml` | Account |
    Demais páginas: rotas em português e minúsculas (`/catalogo`, `/planos`, `/convite/{codigo}`, `/provas`, `/zonas`…).
-4. **Autorização:** todas as páginas exigem login por padrão (`AuthorizeFolder("/")`). Página pública → acrescente em `PublicPages.All` (Program.cs) — é a única edição permitida lá. Papéis: `[Authorize(Policy = Policies.Coach)]` / `Policies.Athlete`.
+4. **Autorização:** todas as páginas exigem login por padrão (`AuthorizeFolder("/")`). Página pública → acrescente em `PublicPages.All` (Program.cs) — é a única edição permitida lá. Papéis: `[Authorize(Policy = Policies.Coach)]` / `Policies.Athlete` / `Policies.Admin`.
+   - `Admin` é um papel de gestão (aprova treinadores), sem modo de uso; vem só da configuração `Admin:Emails` (`AdminBootstrapper`). Páginas de admin ficam em `Pages/Admin/` e checam `ICurrentUser.IsAdmin`, respondendo 404 para os demais.
+   - Ninguém vira `Coach` sozinho: o papel só é dado pela aprovação de uma `SolicitacaoTreinador` (`SolicitacaoTreinadorService`).
    - **Nunca confie no id da URL.** Use `ICoachingAccess` (ou `IAuthorizationService` com `WorkoutOperations`, `AthleteOperations`, `CoachResourceOperations`) e filtre consultas pelo usuário (`ICurrentUser.Id`, `ICoachingAccess.ActiveAthleteIds(coachId)`).
    - Sem permissão → responda **404** (não revela existência).
    - Treinos de outros treinadores: só resumo (`CanViewWorkoutSummaryAsync`); detalhes só para o treinador que prescreveu (`CanViewWorkoutDetailsAsync`).
@@ -82,7 +84,7 @@ BackEnd/tests/CnEndurance.Tests/
 - Precisa alterar o modelo? Edite a entidade + sua configuração e gere a migration com **prefixo da feature**:
   `dotnet ef migrations add Coaching_AddMotivoRecusa --project BackEnd/src/CnEndurance.Web -o Data/Migrations`
   Se duas branches gerarem migrations, quem mergear depois regenera a sua sobre a mais recente (`migrations remove` + `add`) para o snapshot ficar consistente.
-- Papéis `Athlete`/`Coach` são semeados pela migration (`ApplicationRoleConfiguration`).
+- Papéis `Athlete`/`Coach`/`Admin` são semeados pelas migrations (`ApplicationRoleConfiguration`).
 - `Database:MigrateOnStartup=true` aplica migrations ao subir (usado nos testes e no container).
 
 ## Testes
