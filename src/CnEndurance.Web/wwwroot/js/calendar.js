@@ -62,8 +62,10 @@
       if (p.conflito) wrap.appendChild(span('bi bi-exclamation-triangle-fill cn-fc-conflito-ico', '', 'Outro treinador tem treino neste dia'));
       if (p.resumo) wrap.appendChild(span('bi bi-lock cn-fc-lock', '', 'Somente leitura'));
       wrap.appendChild(span('cn-fc-titulo', arg.event.title));
-      if (p.estimativa && arg.view.type.indexOf('list') === 0) wrap.appendChild(span('cn-fc-est text-muted', ' ' + p.estimativa));
-      if (arg.view.type.indexOf('list') === 0) wrap.appendChild(span('cn-fc-coach text-muted', ' · ' + p.treinador));
+      // Na lista, estimativa e treinador vão numa linha própria abaixo do título: o "·" nunca abre linha.
+      if (arg.view.type.indexOf('list') === 0) {
+        wrap.appendChild(span('cn-fc-sub text-muted cn-num', [p.estimativa, p.treinador].filter(Boolean).join(' · ')));
+      }
     } else {
       wrap.appendChild(span('cn-fc-titulo', arg.event.title));
       if (p.prioridade) wrap.appendChild(span('badge cn-fc-prio', p.prioridade, 'Prioridade ' + p.prioridade));

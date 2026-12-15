@@ -70,7 +70,7 @@
 #cn-calendar .fc-list-event-graphic { width: 1.25rem; padding-right: 0; }
 .fc-list .cn-fc-ev { flex-wrap: wrap; font-size: 1rem; }
 .fc-list .cn-fc-titulo { overflow: visible; }
-.fc-list .cn-fc-est, .fc-list .cn-fc-coach { font-size: var(--cn-fs-meta); }
+.fc-list .cn-fc-sub { flex-basis: 100%; font-size: var(--cn-fs-meta); }
 @media (max-width: 767.98px) {
   #cn-calendar { padding: .35rem; }
   #cn-calendar .fc-toolbar-title { font-size: 1rem; }
