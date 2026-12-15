@@ -1,0 +1,12 @@
+@model CnEndurance.Web.Features.Coaching.AvatarModel
+@{
+    var estilo = $"width:{Model.Tamanho}px;height:{Model.Tamanho}px;font-size:{Model.Tamanho * 0.38:0}px;" + (Model.Cor is null ? "" : $"box-shadow:0 0 0 2px {Model.Cor};");
+}
+@if (Model.Url is not null)
+{
+    <img src="@Model.Url" alt="" class="cn-avatar" style="@estilo" loading="lazy" />
+}
+else
+{
+    <span class="cn-avatar cn-avatar-iniciais" style="@estilo" aria-hidden="true">@Model.Iniciais</span>
+}
