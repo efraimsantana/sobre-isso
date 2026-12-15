@@ -82,11 +82,11 @@
                 <span asp-validation-for="Dados.Nome" class="text-danger small"></span>
             </div>
             <div class="row g-2 mb-3">
-                <div class="col-7">
+                <div class="col-12 col-sm-7">
                     <label asp-for="Dados.Telefone" class="form-label"></label>
                     <input asp-for="Dados.Telefone" class="form-control" inputmode="tel" autocomplete="tel" />
                 </div>
-                <div class="col-5">
+                <div class="col-12 col-sm-5">
                     <label asp-for="Dados.DataNascimento" class="form-label">Nascimento</label>
                     <input asp-for="Dados.DataNascimento" type="date" class="form-control" value="@Model.Dados.DataNascimento?.ToString("yyyy-MM-dd")" />
                     <span asp-validation-for="Dados.DataNascimento" class="text-danger small"></span>
@@ -158,7 +158,7 @@
                     <textarea asp-for="Atleta.ObservacoesSaude" class="form-control" rows="3" placeholder="Lesões, restrições, medicamentos…"></textarea>
                 </div>
                 <p class="small text-muted"><i class="bi bi-speedometer2" aria-hidden="true"></i> Suas zonas de treino (limiar e FC) ficam em <a href="/zonas">Minhas zonas</a>.</p>
-                <button type="submit" class="btn btn-primary btn-wide">Salvar dados de atleta</button>
+                <button type="submit" class="btn btn-outline-primary btn-wide">Salvar dados de atleta</button>
             </form>
         </div>
     </div>
@@ -197,7 +197,7 @@
                     <label asp-for="Treinador.AceitandoAlunos" class="form-check-label"></label>
                     <div class="form-text">Desligado, você some da busca. Seu link de convite continua funcionando.</div>
                 </div>
-                <button type="submit" class="btn btn-primary btn-wide">Salvar dados de treinador</button>
+                <button type="submit" class="btn btn-outline-primary btn-wide">Salvar dados de treinador</button>
             </form>
         </div>
     </div>
