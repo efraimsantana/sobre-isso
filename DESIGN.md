@@ -275,7 +275,7 @@ Largos, firmes, legíveis com o polegar.
 - **Escolha segmentada** (`.btn-check` + `.btn-outline-primary`: unidade, tema, origem; ou links num grupo `.cn-seg` com `.active`/`aria-current`: período da carga, filtro de grupo, modo Atleta/Treinador): opções neutras; a marcada ganha tinta laranja, borda laranja e texto laranja. Assim a escolha não compete com o botão primário da tela.
 - **Só ícone** (`.cn-btn-icone`): quadrado de 44px, sempre com `title` e texto para leitor de tela.
 - **Alinhamento:** todo `.btn` é `inline-flex` centralizado com 0,375rem entre ícone e texto, para o rótulo não grudar no topo da altura mínima de 44px.
-- **Foco:** anel laranja a 35%.
+- **Foco:** anel laranja a 35% em botões e campos; links e `summary` ganham contorno laranja de 2px (no claro, o laranja de texto). A página tem `scroll-padding` do tamanho das barras fixas, para o foco por teclado nunca parar escondido sob elas.
 
 ### Cards
 A unidade de conteúdo: fundo de superfície, borda de 1px, cantos de 12px, corpo com 1rem de respiro. A variante **destaque** (`.cn-card-accent`) leva a barra lateral laranja de 4px e marca o treino do dia ou o item que pede ação.
