@@ -1,0 +1,43 @@
+@model CnEndurance.Web.Pages.Load.LoadAlertsPanelVm
+@using CnEndurance.Web.Features.Load
+@*
+    Lista de alertas de carga/dor. Reutilizável no PAINEL DO TREINADOR:
+      var alertas = await loadAlertService.OpenForCoachAsync(coachId, 5);
+      <partial name="/Pages/Load/_LoadAlertsPanel.cshtml" model="new LoadAlertsPanelVm(alertas, MostrarAtleta: true)" />
+    "Resolver" usa htmx (POST /alertas?handler=Resolver) e remove o cartão.
+*@
+@if (Model.Alertas.Count == 0)
+{
+    <p class="text-muted small mb-0"><i class="bi bi-shield-check text-brand" aria-hidden="true"></i> Nenhum alerta em aberto.</p>
+}
+else
+{
+    <div class="d-grid gap-2">
+        @foreach (var a in Model.Alertas)
+        {
+            var dor = a.Tipo == LoadAlertTipo.DorRelatada;
+            <div class="card cn-load-alert @(dor ? "cn-load-alert-danger" : "cn-load-alert-warning") @(a.ResolvidoEm is null ? "" : "opacity-75")" id="alerta-@a.Id">
+                <div class="card-body py-2 d-flex gap-3 align-items-start">
+                    <i class="bi @a.Icone fs-4" aria-hidden="true"></i>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold">@a.Titulo
+                            @if (Model.MostrarAtleta) { <span class="fw-normal">· <a href="@LoadRoutes.CargaDoAtleta(a.AthleteId)">@a.AthleteNome</a></span> }
+                        </div>
+                        <div class="small">@a.Detalhe</div>
+                        <div class="small text-muted">@CnEndurance.Web.Features.Feedback.FeedbackUi.HoraLocal(a.CriadoEm)
+                            @if (a.ResolvidoEm is DateTime r) { <span>· resolvido em @CnEndurance.Web.Features.Feedback.FeedbackUi.HoraLocal(r)</span> }
+                        </div>
+                    </div>
+                    @if (a.ResolvidoEm is null)
+                    {
+                        <form method="post" asp-page="/Load/Alerts" asp-page-handler="Resolver" asp-route-alertId="@a.Id"
+                              hx-post="@Url.Page("/Load/Alerts", "Resolver", new { alertId = a.Id })" hx-target="#alerta-@a.Id" hx-swap="outerHTML">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Resolver</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+    <p class="small text-muted mt-2 mb-0">Alertas são apoio à decisão, não diagnóstico.</p>
+}

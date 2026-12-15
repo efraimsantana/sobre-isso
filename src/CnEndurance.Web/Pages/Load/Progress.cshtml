@@ -1,0 +1,38 @@
+@page "/progresso"
+@model CnEndurance.Web.Pages.Load.ProgressModel
+@{
+    ViewData["Title"] = "Meu progresso";
+    var atual = Model.SemanaAtual;
+    var g = Model.Graficos;
+}
+<h1 class="h3 mb-3">Meu progresso</h1>
+
+<div class="row g-2 mb-3">
+    <div class="col-4"><div class="card h-100"><div class="card-body p-2 text-center">
+        <div class="small text-muted">Semana</div>
+        <div class="cn-big-num fs-4">@UnitFormatter.FormatarDistancia(atual.VolumeReal(g.Modalidade), g.Unidade)</div>
+        <div class="small text-muted cn-num">de @UnitFormatter.FormatarDistancia(atual.VolumePlanejado(g.Modalidade), g.Unidade)</div>
+    </div></div></div>
+    <div class="col-4"><div class="card h-100"><div class="card-body p-2 text-center">
+        <div class="small text-muted">Treinos</div>
+        <div class="cn-big-num fs-4">@atual.TreinosRealizados/@atual.TreinosPlanejados</div>
+    </div></div></div>
+    <div class="col-4"><div class="card h-100"><div class="card-body p-2 text-center">
+        <div class="small text-muted">Carga</div>
+        <div class="cn-big-num fs-4">@atual.CargaSrpe</div>
+        <div class="small text-muted">sRPE</div>
+    </div></div></div>
+</div>
+
+<nav class="mb-3" aria-label="Período">
+    <div class="btn-group btn-group-sm">
+        @foreach (var p in CnEndurance.Web.Pages.Load.ProgressModel.Periodos)
+        {
+            <a class="btn @(p == Model.Semanas ? "btn-primary" : "btn-outline-primary")" href="?semanas=@p" aria-current="@(p == Model.Semanas ? "true" : null)">@p sem.</a>
+        }
+    </div>
+</nav>
+
+<partial name="_LoadCharts" model="g" />
+
+@section Head { <link rel="stylesheet" href="~/css/load.css" asp-append-version="true" /> }

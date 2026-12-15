@@ -1,0 +1,25 @@
+@page "/atletas/{athleteId:guid}/carga"
+@model CnEndurance.Web.Pages.Load.AthleteModel
+@{
+    ViewData["Title"] = "Carga de " + Model.AtletaNome;
+}
+<div class="small text-muted">Carga do atleta</div>
+<h1 class="h3 mb-3">@Model.AtletaNome</h1>
+
+<nav class="mb-3" aria-label="Período">
+    <div class="btn-group btn-group-sm">
+        @foreach (var p in CnEndurance.Web.Pages.Load.ProgressModel.Periodos)
+        {
+            <a class="btn @(p == Model.Semanas ? "btn-primary" : "btn-outline-primary")" href="?semanas=@p" aria-current="@(p == Model.Semanas ? "true" : null)">@p sem.</a>
+        }
+    </div>
+</nav>
+
+<partial name="_LoadCharts" model="Model.Graficos" />
+
+<section aria-labelledby="hist-alertas">
+    <h2 id="hist-alertas" class="h6 text-uppercase text-muted">Alertas</h2>
+    <partial name="_LoadAlertsPanel" model="Model.Alertas" />
+</section>
+
+@section Head { <link rel="stylesheet" href="~/css/load.css" asp-append-version="true" /> }
