@@ -169,5 +169,6 @@ public static class PublicPages
         "/Account/Register", "/Account/RegisterConfirmation", "/Account/Login", "/Account/Logout",
         "/Account/ConfirmEmail", "/Account/ResendEmailConfirmation", "/Account/ForgotPassword",
         "/Account/ForgotPasswordConfirmation", "/Account/ResetPassword", "/Account/AccessDenied",
+        "/Privacy/Policy", "/Privacy/Terms", "/Privacy/Deleted",
     ];
 }
