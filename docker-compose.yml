@@ -60,6 +60,28 @@ services:
       - "${MAILPIT_SMTP_PORT:-1025}:1025"
       - "${MAILPIT_UI_PORT:-8025}:8025"
 
+  # Opcional: a app em container (o dia a dia é `dotnet watch` no host).
+  #   docker compose --profile app up -d --build   → http://localhost:8088
+  app:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: src/CnEndurance.Web/Dockerfile
+    depends_on:
+      postgres: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=cnendurance;Username=cnendurance;Password=${POSTGRES_PASSWORD:-dev_password}
+      Database__MigrateOnStartup: "true"
+      Storage__ServiceUrl: http://minio:9000
+      Storage__PublicUrl: http://localhost:${MINIO_API_PORT:-9000}
+      Storage__AccessKey: ${MINIO_ROOT_USER:-minioadmin}
+      Storage__SecretKey: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      Email__Smtp__Host: mailpit
+      Email__Smtp__Port: "1025"
+    ports: ["${APP_PORT:-8088}:8080"]
+
 volumes:
   pgdata:
   miniodata:
