@@ -457,7 +457,9 @@ legend { font-size: 1rem; }
   }
   .cn-bottom-nav a .bi { font-size: 1.125rem; }
   /* O contador fica sobre a quina do sino; com o rótulo ao lado, abre espaço para ele não cobrir o texto. */
-  .cn-bottom-nav a > .position-relative { margin-right: .5rem; }
+  .cn-bottom-nav a > .position-relative { margin-right: .875rem; }
+  /* Sino menor que no celular: o contador sobe e sai para a direita, sem cobrir o ícone. */
+  .cn-bottom-nav #cn-notif-badge { top: -.4rem !important; transform: translateX(-35%) !important; }
   .cn-bottom-nav a.active, .cn-bottom-nav a[aria-current="page"] { border-bottom-color: var(--cn-brand); }
   .cn-bottom-nav a:focus-visible { outline-offset: -2px; }
   .cn-main { padding-bottom: 3rem; }
