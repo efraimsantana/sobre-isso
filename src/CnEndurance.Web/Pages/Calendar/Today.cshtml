@@ -1,6 +1,218 @@
 @page "/hoje"
-@* Placeholder da rota /hoje — a feature Calendar substitui este conteúdo. *@
+@model CnEndurance.Web.Pages.Calendar.TodayModel
+@using CnEndurance.Web.Features.Calendar
+@using CnEndurance.Web.Features.Feedback
+@using CnEndurance.Web.Features.Goals
+@using CnEndurance.Web.Features.Prescription
+@using CnEndurance.Web.Pages.Load
 @{
-    ViewData["Title"] = "Hoje";
+    ViewData["Title"] = Model.ModoTreinador ? "Painel" : "Hoje";
+    var u = CurrentUser.Unidade;
+    var primeiroNome = (CurrentUser.Nome ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
 }
-<partial name="_EmConstrucao" model='"Hoje"' />
+@section Head {
+    <link rel="stylesheet" href="~/css/load.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/calendar.css" asp-append-version="true" />
+}
+
+@if (Model.ModoTreinador)
+{
+    var p = Model.Painel!;
+    <h1 class="h3 mb-3">Painel</h1>
+
+    @if (Model.Pendentes.Count > 0)
+    {
+        <section class="mb-4" aria-labelledby="sec-pendentes">
+            <h2 class="h5" id="sec-pendentes"><i class="bi bi-person-plus text-brand" aria-hidden="true"></i> Solicitações pendentes (@Model.Pendentes.Count)</h2>
+            <div class="list-group">
+                @foreach (var s in Model.Pendentes.Take(5))
+                {
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between" href="/atletas">
+                        <span>@s.OutroNome @if (s.Foco is not null) { <span class="small text-muted">· @s.Foco</span> }</span>
+                        <span class="small text-muted">@s.SolicitadoEm.ToLocalTime().ToString("dd/MM")</span>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+
+    <section class="mb-4" aria-labelledby="sec-alertas">
+        <h2 class="h5" id="sec-alertas"><i class="bi bi-activity text-brand" aria-hidden="true"></i> Alertas de carga e dor</h2>
+        <partial name="/Pages/Load/_LoadAlertsPanel.cshtml" model="new LoadAlertsPanelVm(Model.Alertas, true)" />
+        @if (Model.Alertas.Count > 0) { <a class="small" href="/alertas">Ver todos</a> }
+    </section>
+
+    <section class="mb-4" aria-labelledby="sec-avaliar">
+        <h2 class="h5" id="sec-avaliar"><i class="bi bi-clipboard-check text-brand" aria-hidden="true"></i> Aguardando sua avaliação</h2>
+        @if (p.AguardandoAvaliacao.Count == 0)
+        {
+            <p class="small text-muted">Tudo avaliado. 👊</p>
+        }
+        else
+        {
+            <div class="list-group">
+                @foreach (var t in p.AguardandoAvaliacao)
+                {
+                    <a class="list-group-item list-group-item-action" href="@FeedbackRoutes.Detalhe(t.WorkoutId)">
+                        <div class="d-flex justify-content-between gap-2">
+                            <span class="fw-semibold">@t.NomeAtleta</span>
+                            <span class="small text-muted">@Datas.Curta(t.Data)</span>
+                        </div>
+                        <div class="small text-muted">@t.NomeTreino · @CalendarService.StatusIcone(t.Status) @CalendarService.StatusRotulo(t.Status)</div>
+                    </a>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="mb-4" aria-labelledby="sec-semtreino">
+        <h2 class="h5" id="sec-semtreino"><i class="bi bi-calendar-x text-brand" aria-hidden="true"></i> Sem treino na próxima semana</h2>
+        <p class="small text-muted mb-2">Semana de @Datas.Curta(p.ProximaSemanaInicio) a @Datas.Curta(p.ProximaSemanaInicio.AddDays(6)) (treinos seus).</p>
+        @if (p.SemTreinoNaProximaSemana.Count == 0)
+        {
+            <p class="small text-muted">Todos os atletas já têm treino. Boa!</p>
+        }
+        else
+        {
+            <div class="list-group">
+                @foreach (var a in p.SemTreinoNaProximaSemana)
+                {
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                       href="/calendario?atleta=@a.AthleteId&data=@Datas.Iso(p.ProximaSemanaInicio)">
+                        @a.Nome <i class="bi bi-calendar-plus" aria-hidden="true"></i>
+                    </a>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="mb-4" aria-labelledby="sec-provas">
+        <h2 class="h5" id="sec-provas"><i class="bi bi-flag-fill text-brand" aria-hidden="true"></i> Provas próximas</h2>
+        @if (p.ProvasProximas.Count == 0)
+        {
+            <p class="small text-muted">Nenhuma prova dos seus atletas nos próximos @ITodayService.DiasProvasProximas dias.</p>
+        }
+        else
+        {
+            <div class="list-group">
+                @foreach (var pr in p.ProvasProximas)
+                {
+                    var g = pr.Goal;
+                    var faltam = g.Data!.Value.DayNumber - p.Hoje.DayNumber;
+                    <a class="list-group-item list-group-item-action" href="/calendario?atleta=@g.AthleteId&data=@Datas.Iso(g.Data.Value)">
+                        <div class="d-flex justify-content-between gap-2">
+                            <span class="fw-semibold">@g.Nome <span class="badge @(g.Prioridade == GoalPrioridade.A ? "text-bg-primary" : "text-bg-secondary")">@g.Prioridade</span></span>
+                            <span class="small cn-num">@(faltam == 0 ? "hoje" : $"{faltam} d")</span>
+                        </div>
+                        <div class="small text-muted">@pr.NomeAtleta · @Datas.Curta(g.Data.Value)
+                            @if (g.DistanciaM is int m) { <span class="cn-num">· @UnitFormatter.FormatarDistancia(m, u)</span> }
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    </section>
+    return;
+}
+
+@{
+    var h = Model.Atleta!;
+}
+<h1 class="h3 mb-1">@(string.IsNullOrEmpty(primeiroNome) ? "Hoje" : $"Bora, {primeiroNome}!")</h1>
+<p class="text-muted text-capitalize mb-3">@Datas.Longa(h.Hoje)</p>
+
+@if (h.ProximaProva is AthleteGoal prova && h.DiasParaProva is int dias)
+{
+    <a class="card cn-card-accent mb-3 text-decoration-none text-reset" href="/provas">
+        <div class="card-body d-flex align-items-center gap-3">
+            <div class="text-center">
+                <div class="cn-big-num text-brand">@(dias == 0 ? "É hoje!" : dias.ToString())</div>
+                @if (dias > 0) { <div class="small text-muted">@(dias == 1 ? "dia" : "dias")</div> }
+            </div>
+            <div>
+                <div class="small text-muted">Próxima prova</div>
+                <div class="fw-semibold"><i class="bi bi-flag-fill text-brand" aria-hidden="true"></i> @prova.Nome</div>
+                <div class="small text-muted">@Datas.Curta(prova.Data!.Value)
+                    @if (prova.DistanciaM is int m) { <span class="cn-num">· @UnitFormatter.FormatarDistancia(m, u)</span> }
+                    @if (prova.TempoAlvoSeg is int s) { <span class="cn-num">· alvo @UnitFormatter.FormatarDuracao(s)</span> }
+                </div>
+            </div>
+        </div>
+    </a>
+}
+
+<section class="mb-4" aria-labelledby="sec-hoje">
+    <h2 class="h5" id="sec-hoje">Treino de hoje</h2>
+    @if (h.TreinosDeHoje.Count == 0)
+    {
+        <div class="card"><div class="card-body text-muted">
+            <i class="bi bi-cup-hot" aria-hidden="true"></i> Nenhum treino para hoje. Descanso também é treino.
+        </div></div>
+    }
+    @foreach (var item in h.TreinosDeHoje)
+    {
+        var t = item.Treino;
+        <article class="card mb-3" style="border-left:4px solid @TiposTreino.Cor(t.Tipo)">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <h3 class="h5 mb-0">@t.Nome</h3>
+                        <div class="small text-muted">
+                            <span class="cn-cal-dot" style="background:@item.CorTreinador" aria-hidden="true"></span>@item.NomeTreinador · @TiposTreino.Rotulo(t.Tipo)
+                            @if (item.Estrutura?.Estimativa.Texto(u) is string e) { <span class="cn-num">· @e</span> }
+                        </div>
+                    </div>
+                    @if (t.Status != WorkoutStatus.Planned)
+                    {
+                        <span class="small cn-status-@(t.Status switch { WorkoutStatus.Completed => "completed", WorkoutStatus.Partial => "partial", _ => "skipped" })">@CalendarService.StatusIcone(t.Status) @CalendarService.StatusRotulo(t.Status)</span>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(t.NotaDoTreinador))
+                {
+                    <p class="small mt-2 mb-2"><i class="bi bi-chat-quote" aria-hidden="true"></i> @t.NotaDoTreinador</p>
+                }
+                @if (item.Estrutura is not null) { <div class="mt-2"><partial name="_WorkoutStructure" model="item.Estrutura" /></div> }
+                <div class="mt-3">
+                    @if (item.TemExecucao)
+                    {
+                        <a class="btn btn-outline-primary btn-wide" href="@FeedbackRoutes.Detalhe(t.Id)"><i class="bi bi-clipboard-check"></i> Ver execução</a>
+                    }
+                    else if (t.Status == WorkoutStatus.Planned)
+                    {
+                        <a class="btn btn-primary btn-wide" href="@FeedbackRoutes.RegistrarTreino(t.Id)"><i class="bi bi-check2-circle"></i> Registrar treino</a>
+                    }
+                </div>
+            </div>
+        </article>
+    }
+</section>
+
+<section class="mb-4" aria-labelledby="sec-proximos">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-2" id="sec-proximos">Próximos treinos</h2>
+        <a class="small" href="/calendario">Calendário <i class="bi bi-chevron-right"></i></a>
+    </div>
+    @if (h.Proximos.Count == 0)
+    {
+        <p class="small text-muted">Nada agendado para os próximos @ITodayService.DiasProximos dias.</p>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var item in h.Proximos)
+            {
+                var t = item.Treino;
+                <a class="list-group-item list-group-item-action" href="/calendario?data=@Datas.Iso(t.Data)" style="border-left:4px solid @TiposTreino.Cor(t.Tipo)">
+                    <div class="d-flex justify-content-between gap-2">
+                        <span class="fw-semibold">@t.Nome</span>
+                        <span class="small text-muted text-capitalize">@Datas.Curta(t.Data)</span>
+                    </div>
+                    <div class="small text-muted">
+                        <span class="cn-cal-dot" style="background:@item.CorTreinador" aria-hidden="true"></span>@item.NomeTreinador · @TiposTreino.Rotulo(t.Tipo)
+                        @if (CnEndurance.Web.Features.Catalog.WorkoutEstimator.Estimar(t.Estrutura).Texto(u) is string e) { <span class="cn-num">· @e</span> }
+                    </div>
+                </a>
+            }
+        </div>
+    }
+</section>
