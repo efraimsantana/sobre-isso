@@ -21,7 +21,6 @@ public class AccountFlowTests(AppFixture app)
             ["Input.Email"] = email,
             ["Input.Senha"] = TestData.Senha,
             ["Input.ConfirmarSenha"] = TestData.Senha,
-            ["Input.Papel"] = "Ambos",
             ["Input.AceitoTermos"] = "true",
             ["Input.ConsentimentoDadosSaude"] = "true",
         });
@@ -35,10 +34,9 @@ public class AccountFlowTests(AppFixture app)
             Assert.NotNull(user.ConsentimentoDadosSaudeEm);
             Assert.False(string.IsNullOrEmpty(user.TermosAceitosVersao));
             Assert.True(await db.AthleteProfiles.AnyAsync(p => p.UserId == user.Id));
-            var coach = await db.CoachProfiles.SingleAsync(p => p.UserId == user.Id);
-            Assert.Equal(8, coach.CodigoConvite.Length);
+            Assert.False(await db.CoachProfiles.AnyAsync(p => p.UserId == user.Id));
             var roles = await db.UserRoles.Where(r => r.UserId == user.Id).CountAsync();
-            Assert.Equal(2, roles);
+            Assert.Equal(1, roles); // só Athlete
         });
 
         // Login antes de confirmar: bloqueado com aviso.
@@ -56,9 +54,7 @@ public class AccountFlowTests(AppFixture app)
         var logado = await app.LoginAsync(email);
         var hoje = await logado.GetAsync("/hoje");
         Assert.Equal(HttpStatusCode.OK, hoje.StatusCode);
-        var html = await hoje.Content.ReadAsStringAsync();
-        Assert.Contains("cn-bottom-nav", html);
-        Assert.Contains("Treinador", html); // seletor de modo para quem tem os dois papéis
+        Assert.Contains("cn-bottom-nav", await hoje.Content.ReadAsStringAsync());
     }
 
     [Fact]
@@ -71,7 +67,6 @@ public class AccountFlowTests(AppFixture app)
             ["Input.Email"] = email,
             ["Input.Senha"] = TestData.Senha,
             ["Input.ConfirmarSenha"] = TestData.Senha,
-            ["Input.Papel"] = "Atleta",
             ["Input.AceitoTermos"] = "false",
             ["Input.ConsentimentoDadosSaude"] = "true",
         });

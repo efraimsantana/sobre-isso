@@ -52,7 +52,6 @@ public class CoachingInviteTests(AppFixture app)
             ["Input.Email"] = email,
             ["Input.Senha"] = TestData.Senha,
             ["Input.ConfirmarSenha"] = TestData.Senha,
-            ["Input.Papel"] = "Atleta",
             ["Input.AceitoTermos"] = "true",
             ["Input.ConsentimentoDadosSaude"] = "true",
         });

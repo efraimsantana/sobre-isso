@@ -30,19 +30,6 @@
             <span asp-validation-for="Input.ConfirmarSenha" class="text-danger small"></span>
         </div>
 
-        <fieldset class="mb-3">
-            <legend class="form-label fs-6">Como você vai usar o CN Endurance?</legend>
-            <div class="btn-group w-100" role="group">
-                @foreach (var p in Enum.GetValues<CnEndurance.Web.Features.Account.PapelCadastro>())
-                {
-                    var id = $"papel-{p}";
-                    <input type="radio" class="btn-check" asp-for="Input.Papel" value="@p" id="@id" />
-                    <label class="btn btn-outline-primary" for="@id">@(p switch { CnEndurance.Web.Features.Account.PapelCadastro.Atleta => "Atleta", CnEndurance.Web.Features.Account.PapelCadastro.Treinador => "Treinador", _ => "Ambos" })</label>
-                }
-            </div>
-            <div class="form-text">Você pode ativar o outro perfil depois.</div>
-        </fieldset>
-
         <div class="form-check mb-2">
             <input asp-for="Input.AceitoTermos" class="form-check-input" />
             <label asp-for="Input.AceitoTermos" class="form-check-label">Li e aceito os <a href="/termos" target="_blank" rel="noopener">termos de uso</a> e a <a href="/privacidade/politica" target="_blank" rel="noopener">política de privacidade</a>.</label>
@@ -51,12 +38,13 @@
         <div class="form-check mb-3">
             <input asp-for="Input.ConsentimentoDadosSaude" class="form-check-input" />
             <label asp-for="Input.ConsentimentoDadosSaude" class="form-check-label">
-                Autorizo o tratamento dos meus dados de saúde e desempenho (FC, esforço, dor, peso) para acompanhamento dos treinos. <span class="text-muted">(obrigatório para atletas)</span>
+                Autorizo o tratamento dos meus dados de saúde e desempenho (FC, esforço, dor, peso) para acompanhamento dos treinos.
             </label>
             <div><span asp-validation-for="Input.ConsentimentoDadosSaude" class="text-danger small"></span></div>
         </div>
 
         <button type="submit" class="btn btn-primary btn-wide btn-lg">Criar conta</button>
+        <p class="small text-muted text-center mt-3 mb-0"><i class="bi bi-stopwatch" aria-hidden="true"></i> É treinador? Crie sua conta e peça o perfil de treinador no seu perfil.</p>
         <p class="text-center mt-3">Já tem conta? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Entrar</a></p>
     </form>
 </div>

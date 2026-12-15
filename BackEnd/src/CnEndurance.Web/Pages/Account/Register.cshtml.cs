@@ -42,8 +42,6 @@ public class RegisterModel(
         [Display(Name = "Confirmar senha")]
         public string ConfirmarSenha { get; set; } = "";
 
-        public PapelCadastro Papel { get; set; } = PapelCadastro.Atleta;
-
         [Display(Name = "Termos")]
         public bool AceitoTermos { get; set; }
 
@@ -56,13 +54,10 @@ public class RegisterModel(
     public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
     {
         ReturnUrl = returnUrl;
-        var atleta = Input.Papel is PapelCadastro.Atleta or PapelCadastro.Ambos;
-        var treinador = Input.Papel is PapelCadastro.Treinador or PapelCadastro.Ambos;
-
         if (!Input.AceitoTermos)
             ModelState.AddModelError("Input.AceitoTermos", "É preciso aceitar os termos para continuar.");
-        if (atleta && !Input.ConsentimentoDadosSaude)
-            ModelState.AddModelError("Input.ConsentimentoDadosSaude", "Atletas precisam autorizar o uso dos dados de saúde.");
+        if (!Input.ConsentimentoDadosSaude)
+            ModelState.AddModelError("Input.ConsentimentoDadosSaude", "É preciso autorizar o uso dos dados de saúde para continuar.");
         if (!ModelState.IsValid) return Page();
 
         var agora = DateTime.UtcNow;
@@ -72,7 +67,7 @@ public class RegisterModel(
             Email = Input.Email.Trim(),
             Nome = Input.Nome.Trim(),
             TermosAceitosVersao = AccountConstants.TermosVersaoAtual,
-            ConsentimentoDadosSaudeEm = Input.ConsentimentoDadosSaude ? agora : null,
+            ConsentimentoDadosSaudeEm = agora,
             CriadoEm = agora,
         };
 
@@ -85,15 +80,14 @@ public class RegisterModel(
                 return Page();
             }
 
-            var roles = new List<string>();
-            if (atleta) { roles.Add(Roles.Athlete); db.AthleteProfiles.Add(new AthleteProfile { UserId = user.Id }); }
-            if (treinador) { roles.Add(Roles.Coach); db.CoachProfiles.Add(new CoachProfile { UserId = user.Id, CodigoConvite = CodigoConvite.Gerar() }); }
-            await userManager.AddToRolesAsync(user, roles);
+            // Todo cadastro é de atleta; o papel de treinador vem de uma solicitação aprovada por um Admin.
+            db.AthleteProfiles.Add(new AthleteProfile { UserId = user.Id });
+            await userManager.AddToRoleAsync(user, Roles.Athlete);
             await db.SaveChangesAsync();
             await tx.CommitAsync();
         }
 
-        logger.LogInformation("Novo cadastro {UserId} ({Papel})", user.Id, Input.Papel);
+        logger.LogInformation("Novo cadastro {UserId}", user.Id);
         await EnviarConfirmacaoAsync(userManager, emailSender, user, Url, Request.Scheme, returnUrl, logger);
         return RedirectToPage("./RegisterConfirmation", new { email = user.Email, returnUrl });
     }
