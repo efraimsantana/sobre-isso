@@ -1,0 +1,36 @@
+@page "/treinos/{id:guid}/editar"
+@model CnEndurance.Web.Pages.Prescription.EditModel
+@using CnEndurance.Web.Features.Prescription
+@{
+    ViewData["Title"] = "Editar treino";
+    var t = Model.Treino;
+}
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<a href="/atletas/@Model.AtletaId/treinos?de=@Datas.Iso(Datas.InicioDaSemana(t.Data))" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Treinos de @Model.NomeAtleta</a>
+<h1 class="h3 mt-2 mb-1">Editar treino</h1>
+<p class="text-muted small">
+    @Model.NomeAtleta · @Datas.Longa(t.Data)
+    @if (t.TemplateId is not null || t.AssignmentBatchId is not null) { <span>· cópia do catálogo@(t.Customizado ? ", customizada" : "")</span> }
+</p>
+@if (Model.SomenteLeitura)
+{
+    <div class="alert alert-secondary">@Model.NomeAtleta já registrou este treino. Ele não pode mais ser alterado.</div>
+}
+else if (t.TemplateId is not null || t.AssignmentBatchId is not null)
+{
+    <div class="alert alert-info py-2 small">As mudanças valem só para @Model.NomeAtleta. O modelo do catálogo e os outros atletas não mudam.</div>
+}
+
+<form method="post">
+    <partial name="_TreinoAtletaForm" model="Model" />
+    @if (!Model.SomenteLeitura)
+    {
+        <button type="submit" class="btn btn-primary btn-wide">Salvar</button>
+    }
+</form>
+@if (!Model.SomenteLeitura)
+{
+    <form method="post" asp-page-handler="Excluir" class="mt-2" onsubmit="return confirm('Excluir este treino?')">
+        <button type="submit" class="btn btn-outline-danger btn-wide"><i class="bi bi-trash"></i> Excluir treino</button>
+    </form>
+}

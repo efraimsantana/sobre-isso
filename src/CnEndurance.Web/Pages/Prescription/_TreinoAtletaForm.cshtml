@@ -1,0 +1,28 @@
+@model CnEndurance.Web.Pages.Prescription.TreinoAtletaPageBase
+@* Formulário comum de New/Edit (treino de um atleta). *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<input type="hidden" name="Input.TemplateId" value="@Model.Input.TemplateId" />
+<fieldset disabled="@Model.SomenteLeitura">
+    <div class="mb-3">
+        <label class="form-label" for="Input_Data">Data</label>
+        <input type="date" class="form-control" id="Input_Data" name="Input.Data" value="@Model.Input.Data" required
+               hx-get="?handler=Conflitos" hx-trigger="change" hx-target="#cn-conflitos" hx-include="this" />
+        <div id="cn-conflitos" aria-live="polite">
+            <partial name="_Conflitos" model="Model.Conflitos" />
+        </div>
+    </div>
+    <partial name="/Pages/Catalog/_TreinoCampos.cshtml" model="Model.Input" />
+
+    <h2 class="h5 mt-4">Passos</h2>
+    <p class="small text-muted mb-2">A prévia já mostra os alvos nas zonas de @Model.NomeAtleta.</p>
+    <partial name="/Pages/Catalog/_EditorPassos.cshtml" model="Model.Editor" />
+
+    <div class="mb-3 mt-3">
+        <label class="form-label" for="Input_Observacoes">Observações do treino</label>
+        <textarea class="form-control" id="Input_Observacoes" name="Input.Observacoes" rows="2" maxlength="2000">@Model.Input.Observacoes</textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="Input_Nota">Nota para @Model.NomeAtleta (opcional)</label>
+        <textarea class="form-control" id="Input_Nota" name="Input.Nota" rows="2" maxlength="2000" placeholder="Ex.: se o joelho incomodar, troque por rodagem leve.">@Model.Input.Nota</textarea>
+    </div>
+</fieldset>

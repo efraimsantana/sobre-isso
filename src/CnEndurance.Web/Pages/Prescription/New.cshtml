@@ -1,0 +1,31 @@
+@page "/atletas/{athleteId:guid}/treinos/novo"
+@model CnEndurance.Web.Pages.Prescription.NewModel
+@{
+    ViewData["Title"] = "Novo treino";
+}
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<a href="/atletas/@Model.AthleteId/treinos" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Treinos de @Model.NomeAtleta</a>
+<h1 class="h3 mt-2">Novo treino para @Model.NomeAtleta</h1>
+
+@if (Model.Modelos.Count > 0)
+{
+    <form method="get" class="mb-3">
+        <input type="hidden" name="data" value="@Model.Input.Data" />
+        <label class="form-label small text-muted" for="modelo">Começar de um treino do catálogo</label>
+        <div class="input-group">
+            <select class="form-select" id="modelo" name="modelo">
+                <option value="">Do zero</option>
+                @foreach (var m in Model.Modelos)
+                {
+                    <option value="@m.Id" selected="@(Model.Input.TemplateId == m.Id)">@m.Nome</option>
+                }
+            </select>
+            <button class="btn btn-outline-secondary" type="submit">Usar</button>
+        </div>
+    </form>
+}
+
+<form method="post">
+    <partial name="_TreinoAtletaForm" model="Model" />
+    <button type="submit" class="btn btn-primary btn-wide">Criar treino</button>
+</form>
