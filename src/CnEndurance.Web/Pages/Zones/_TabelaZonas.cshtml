@@ -1,0 +1,38 @@
+@model CnEndurance.Web.Features.Zones.TabelaZonasView
+@using CnEndurance.Web.Features.Zones
+@if (Model.SemReferencias)
+{
+    <div class="alert alert-warning d-flex gap-2" role="alert">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        <div>Ainda sem pace de limiar nem FC. Os treinos vão mostrar só a zona (Z1…Z5) até alguém preencher.</div>
+    </div>
+}
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-sm mb-0 align-middle cn-num">
+            <thead>
+                <tr><th class="ps-3">Zona</th><th>Pace</th><th class="pe-3">FC</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model.Linhas)
+                {
+                    <tr>
+                        <td class="ps-3">
+                            <span class="cn-zone cn-zone-@l.Codigo.ToLowerInvariant()">@l.Codigo</span>
+                            <span class="small text-muted d-block d-sm-inline ms-sm-1">@l.Nome</span>
+                        </td>
+                        <td class="cn-pace">@l.Pace</td>
+                        <td class="pe-3">@l.Fc</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<p class="small text-muted mt-2 mb-0">
+    FC por @ZonasForm.RotuloMetodo(Model.MetodoFc).
+    @if (Model.AtualizadoEm is DateTime em && Model.AtualizadoPor is not null)
+    {
+        <span>Atualizado por @Model.AtualizadoPor em @em.ToLocalTime().ToString("dd/MM/yyyy").</span>
+    }
+</p>

@@ -1,0 +1,51 @@
+@model CnEndurance.Web.Features.Zones.ZonasForm
+@using CnEndurance.Web.Features.Zones
+@{
+    var sufixo = UnitFormatter.Sufixo(CurrentUser.Unidade);
+    const string campos = "Form.Zonas";
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<div class="card">
+    <div class="card-body">
+        <h2 class="h5">Referências</h2>
+        <div class="row g-3">
+            <div class="col-12 col-sm-6">
+                <label class="form-label" for="Form_PaceLimiar">Pace de limiar (min/@sufixo)</label>
+                <input class="form-control cn-pace" id="Form_PaceLimiar" name="Form.PaceLimiar" value="@Model.PaceLimiar" placeholder="4:30" inputmode="numeric" autocomplete="off" />
+                <div class="form-text">Ritmo que dá para sustentar por ~1 hora (teste de 30 min ou prova de 10–15 km).</div>
+            </div>
+            <div class="col-12 col-sm-6">
+                <label class="form-label" for="Form_MetodoFc">Método de FC</label>
+                <select class="form-select" id="Form_MetodoFc" name="Form.MetodoFc">
+                    @foreach (var m in Enum.GetValues<MetodoFc>())
+                    {
+                        <option value="@m" selected="@(m == Model.MetodoFc)">@ZonasForm.RotuloMetodo(m)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-4">
+                <label class="form-label" for="Form_FcLimiar">FC limiar</label>
+                <input class="form-control cn-num" id="Form_FcLimiar" name="Form.FcLimiar" value="@Model.FcLimiar" type="number" min="30" max="250" inputmode="numeric" />
+            </div>
+            <div class="col-4">
+                <label class="form-label" for="Form_FcMax">FC máx.</label>
+                <input class="form-control cn-num" id="Form_FcMax" name="Form.FcMax" value="@Model.FcMax" type="number" min="30" max="250" inputmode="numeric" />
+            </div>
+            <div class="col-4">
+                <label class="form-label" for="Form_FcRepouso">FC repouso</label>
+                <input class="form-control cn-num" id="Form_FcRepouso" name="Form.FcRepouso" value="@Model.FcRepouso" type="number" min="30" max="250" inputmode="numeric" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<details class="card mt-3" open="@Model.Personalizar">
+    <summary class="card-body py-3 fw-semibold">Limites personalizados (opcional)</summary>
+    <div class="card-body pt-0">
+        <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" role="switch" id="Form_Personalizar" name="Form.Personalizar" value="true" checked="@Model.Personalizar" />
+            <label class="form-check-label" for="Form_Personalizar">Usar estes limites em vez do modelo do treinador</label>
+        </div>
+        <partial name="_ModeloZonasCampos" model="new ModeloZonasCamposView(Model.Zonas, campos)" />
+    </div>
+</details>

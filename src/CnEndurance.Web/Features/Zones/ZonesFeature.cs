@@ -6,6 +6,7 @@ public static class ZonesFeature
     /// <summary>Registra os serviços da feature. Já é chamado em Program.cs — preencha aqui, não mexa em Program.cs.</summary>
     public static IServiceCollection AddZonesFeature(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddScoped<IAthleteZonesService, AthleteZonesService>();
         return services;
     }
 }
