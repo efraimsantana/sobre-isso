@@ -1,0 +1,36 @@
+@model CnEndurance.Web.Pages.Feedback.DetailModel.ConversaVm
+@* Conversa do treino (htmx: o formulário troca este bloco inteiro). Só atleta dono e treinador que prescreveu. *@
+<div id="cn-fb-conversa">
+    @if (Model.Comentarios.Count == 0)
+    {
+        <p class="text-muted small">Nenhuma mensagem ainda. Bora conversar sobre o treino?</p>
+    }
+    else
+    {
+        <div class="cn-fb-chat mb-3">
+            @foreach (var c in Model.Comentarios)
+            {
+                <div class="cn-fb-msg @(c.Meu ? "mine" : "")">
+                    <div class="meta">
+                        @(c.Meu ? "Você" : c.AutorNome)
+                        @if (c.DoTreinador) { <span class="badge text-bg-dark">treinador</span> }
+                        · @CnEndurance.Web.Features.Feedback.FeedbackUi.HoraLocal(c.CriadoEm)
+                    </div>
+                    <div style="white-space: pre-line">@c.Texto</div>
+                </div>
+            }
+        </div>
+    }
+    @if (Model.PodeComentar)
+    {
+        <form method="post" asp-page="/Feedback/Detail" asp-page-handler="Comentar" asp-route-id="@Model.WorkoutId"
+              hx-post="@Url.Page("/Feedback/Detail", "Comentar", new { id = Model.WorkoutId })" hx-target="#cn-fb-conversa" hx-swap="outerHTML">
+            <label for="cn-fb-texto" class="visually-hidden">Mensagem</label>
+            <div class="d-flex gap-2">
+                <textarea id="cn-fb-texto" name="texto" class="form-control" rows="1" maxlength="2000" placeholder="Escreva uma mensagem…" required></textarea>
+                <button type="submit" class="btn btn-primary" aria-label="Enviar"><i class="bi bi-send"></i></button>
+            </div>
+            @if (Model.Erro is not null) { <div class="text-danger small mt-1">@Model.Erro</div> }
+        </form>
+    }
+</div>

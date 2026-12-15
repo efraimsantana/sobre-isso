@@ -299,6 +299,9 @@ public sealed class PrivacyService(
             }
         }
         await TryDeletePrefixAsync($"users/{userId:N}/", userId, ct);
+        // Fotos de treino gravadas pelo Feedback (fotos/{atleta}/{treino}/…, inclusive miniaturas): as chaves acima já
+        // cobrem as linhas WorkoutPhoto; o prefixo garante que nada órfão (ex.: upload sem linha no banco) sobre.
+        await TryDeletePrefixAsync(Feedback.PhotoService.Prefixo(userId), userId, ct);
         await TryDeletePrefixAsync($"users/{userId}/", userId, ct);
 
         // Avisa as outras partes dos vínculos ativos (depois do commit; melhor esforço).

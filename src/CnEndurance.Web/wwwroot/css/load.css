@@ -1,0 +1,14 @@
+/* CN Endurance — feature Load (gráficos SVG e alertas). Usa só tokens --cn-*. */
+.cn-load-chart svg { display: block; max-height: 220px; }
+.cn-load-axis { fill: var(--cn-text-muted); font-size: 8px; font-family: var(--cn-font-body); }
+.cn-load-base { stroke: var(--cn-border); stroke-width: 1; }
+.cn-load-plan { fill: transparent; stroke: var(--cn-text-muted); stroke-width: 1; stroke-dasharray: 2 2; }
+.cn-load-real, .cn-load-srpe { fill: var(--cn-brand); }
+.cn-load-current .cn-load-real, .cn-load-current .cn-load-srpe { fill: color-mix(in srgb, var(--cn-brand) 65%, var(--cn-surface)); }
+.cn-load-key { display: inline-block; width: .75rem; height: .75rem; border-radius: 2px; vertical-align: -1px; }
+.cn-load-key-plan { border: 1px dashed var(--cn-text-muted); }
+.cn-load-key-real { background: var(--cn-brand); }
+.cn-load-alert { border-left: 4px solid var(--cn-warning); }
+.cn-load-alert-warning .bi { color: var(--cn-warning); }
+.cn-load-alert-danger { border-left-color: var(--cn-danger); }
+.cn-load-alert-danger > .card-body > .bi { color: var(--cn-danger); }
