@@ -19,11 +19,12 @@
 {
     var p = Model.Painel!;
     <h1 class="h3 mb-3">Painel</h1>
+    <div class="cn-painel">
 
     @if (Model.Pendentes.Count > 0)
     {
-        <section class="mb-4" aria-labelledby="sec-pendentes">
-            <h2 class="h5" id="sec-pendentes"><i class="bi bi-person-plus text-brand" aria-hidden="true"></i> Solicitações pendentes (@Model.Pendentes.Count)</h2>
+        <section class="mb-4 cn-painel-larga" aria-labelledby="sec-pendentes">
+            <h2 class="h5" id="sec-pendentes"><i class="bi bi-person-plus text-muted" aria-hidden="true"></i> Solicitações pendentes (@Model.Pendentes.Count)</h2>
             <div class="list-group">
                 @foreach (var s in Model.Pendentes.Take(5))
                 {
@@ -37,16 +38,16 @@
     }
 
     <section class="mb-4" aria-labelledby="sec-alertas">
-        <h2 class="h5" id="sec-alertas"><i class="bi bi-activity text-brand" aria-hidden="true"></i> Alertas de carga e dor</h2>
+        <h2 class="h5" id="sec-alertas"><i class="bi bi-activity @(Model.Alertas.Count > 0 ? "cn-ico-atencao" : "text-muted")" aria-hidden="true"></i> Alertas de carga e dor</h2>
         <partial name="/Pages/Load/_LoadAlertsPanel.cshtml" model="new LoadAlertsPanelVm(Model.Alertas, true)" />
-        @if (Model.Alertas.Count > 0) { <a class="small" href="/alertas">Ver todos</a> }
+        @if (Model.Alertas.Count > 0) { <a class="small cn-alvo" href="/alertas">Ver todos</a> }
     </section>
 
     <section class="mb-4" aria-labelledby="sec-avaliar">
-        <h2 class="h5" id="sec-avaliar"><i class="bi bi-clipboard-check text-brand" aria-hidden="true"></i> Aguardando sua avaliação</h2>
+        <h2 class="h5" id="sec-avaliar"><i class="bi bi-clipboard-check text-muted" aria-hidden="true"></i> Aguardando sua avaliação</h2>
         @if (p.AguardandoAvaliacao.Count == 0)
         {
-            <p class="small text-muted">Tudo avaliado. 👊</p>
+            <p class="small text-muted"><i class="bi bi-check2-circle cn-ico-ok" aria-hidden="true"></i> Tudo avaliado.</p>
         }
         else
         {
@@ -66,7 +67,7 @@
     </section>
 
     <section class="mb-4" aria-labelledby="sec-semtreino">
-        <h2 class="h5" id="sec-semtreino"><i class="bi bi-calendar-x text-brand" aria-hidden="true"></i> Sem treino na próxima semana</h2>
+        <h2 class="h5" id="sec-semtreino"><i class="bi bi-calendar-x text-muted" aria-hidden="true"></i> Sem treino na próxima semana</h2>
         <p class="small text-muted mb-2">Semana de @Datas.Curta(p.ProximaSemanaInicio) a @Datas.Curta(p.ProximaSemanaInicio.AddDays(6)) (treinos seus).</p>
         @if (p.SemTreinoNaProximaSemana.Count == 0)
         {
@@ -87,7 +88,7 @@
     </section>
 
     <section class="mb-4" aria-labelledby="sec-provas">
-        <h2 class="h5" id="sec-provas"><i class="bi bi-flag-fill text-brand" aria-hidden="true"></i> Provas próximas</h2>
+        <h2 class="h5" id="sec-provas"><i class="bi bi-flag-fill text-muted" aria-hidden="true"></i> Provas próximas</h2>
         @if (p.ProvasProximas.Count == 0)
         {
             <p class="small text-muted">Nenhuma prova dos seus atletas nos próximos @ITodayService.DiasProvasProximas dias.</p>
@@ -112,6 +113,7 @@
             </div>
         }
     </section>
+    </div>
     return;
 }
 
@@ -119,7 +121,7 @@
     var h = Model.Atleta!;
 }
 <h1 class="h3 mb-1">@(string.IsNullOrEmpty(primeiroNome) ? "Hoje" : $"Bora, {primeiroNome}!")</h1>
-<p class="text-muted text-capitalize mb-3">@Datas.Longa(h.Hoje)</p>
+<p class="text-muted mb-3 cn-cap">@Datas.Longa(h.Hoje)</p>
 
 @if (h.ProximaProva is AthleteGoal prova && h.DiasParaProva is int dias)
 {
@@ -152,7 +154,7 @@
     @foreach (var item in h.TreinosDeHoje)
     {
         var t = item.Treino;
-        <article class="card mb-3" style="border-left:4px solid @TiposTreino.Cor(t.Tipo)">
+        <article class="card mb-3 cn-tipo-bar" style="--cn-tipo:@TiposTreino.Cor(t.Tipo)">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start gap-2">
                     <div>
@@ -171,7 +173,7 @@
                 {
                     <p class="small mt-2 mb-2"><i class="bi bi-chat-quote" aria-hidden="true"></i> @t.NotaDoTreinador</p>
                 }
-                @if (item.Estrutura is not null) { <div class="mt-2"><partial name="_WorkoutStructure" model="item.Estrutura" /></div> }
+                @if (item.Estrutura is not null) { <div class="mt-2"><partial name="_WorkoutStructure" model="item.Estrutura" view-data="@(new ViewDataDictionary(ViewData) { ["SemEstimativa"] = true })" /></div> }
                 <div class="mt-3">
                     @if (item.TemExecucao)
                     {
@@ -190,7 +192,7 @@
 <section class="mb-4" aria-labelledby="sec-proximos">
     <div class="d-flex justify-content-between align-items-center">
         <h2 class="h5 mb-2" id="sec-proximos">Próximos treinos</h2>
-        <a class="small" href="/calendario">Calendário <i class="bi bi-chevron-right"></i></a>
+        <a class="small cn-alvo" href="/calendario">Calendário <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
     </div>
     @if (h.Proximos.Count == 0)
     {
@@ -202,10 +204,10 @@
             @foreach (var item in h.Proximos)
             {
                 var t = item.Treino;
-                <a class="list-group-item list-group-item-action" href="/calendario?data=@Datas.Iso(t.Data)" style="border-left:4px solid @TiposTreino.Cor(t.Tipo)">
+                <a class="list-group-item list-group-item-action cn-tipo-bar" href="/calendario?data=@Datas.Iso(t.Data)" style="--cn-tipo:@TiposTreino.Cor(t.Tipo)">
                     <div class="d-flex justify-content-between gap-2">
                         <span class="fw-semibold">@t.Nome</span>
-                        <span class="small text-muted text-capitalize">@Datas.Curta(t.Data)</span>
+                        <span class="small text-muted cn-cap">@Datas.Curta(t.Data)</span>
                     </div>
                     <div class="small text-muted">
                         <span class="cn-cal-dot" style="background:@item.CorTreinador" aria-hidden="true"></span>@item.NomeTreinador · @TiposTreino.Rotulo(t.Tipo)

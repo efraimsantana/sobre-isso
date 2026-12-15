@@ -25,10 +25,10 @@
 </div>
 
 <nav class="mb-3" aria-label="Período">
-    <div class="btn-group btn-group-sm">
+    <div class="btn-group btn-group-sm cn-seg">
         @foreach (var p in CnEndurance.Web.Pages.Load.ProgressModel.Periodos)
         {
-            <a class="btn @(p == Model.Semanas ? "btn-primary" : "btn-outline-primary")" href="?semanas=@p" aria-current="@(p == Model.Semanas ? "true" : null)">@p sem.</a>
+            <a class="btn btn-outline-primary @(p == Model.Semanas ? "active" : null)" href="?semanas=@p" aria-current="@(p == Model.Semanas ? "true" : null)">@p sem.</a>
         }
     </div>
 </nav>

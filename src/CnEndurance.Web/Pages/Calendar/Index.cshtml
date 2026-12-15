@@ -35,15 +35,15 @@
 }
 @if (Model.VisaoTreinador)
 {
-    <a href="/atletas/@atletaId" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> @Model.NomeAtleta</a>
+    <a href="/atletas/@atletaId" class="cn-voltar"><i class="bi bi-chevron-left" aria-hidden="true"></i> @Model.NomeAtleta</a>
 }
 <div class="d-flex align-items-center justify-content-between mt-1 mb-2 gap-2 flex-wrap">
-    <h1 class="h3 mb-0">@(Model.VisaoTreinador ? Model.NomeAtleta : "Calendário")</h1>
+    <h1 class="h3 mb-0">@(Model.VisaoTreinador ? "Calendário de " + Model.NomeAtleta : "Calendário")</h1>
     <div class="d-flex gap-2 flex-wrap">
         @if (Model.VisaoTreinador)
         {
             <a class="btn btn-sm btn-primary" id="cn-cal-novo" href="/atletas/@atletaId/treinos/novo?data=@Datas.Iso(Model.DataInicial)"><i class="bi bi-plus-lg"></i> Treino</a>
-            <a class="btn btn-sm btn-outline-primary" id="cn-cal-copiar" href="/atletas/@atletaId/copiar-semana?semana=@Datas.Iso(semana)"><i class="bi bi-copy"></i> Copiar semana</a>
+            <a class="btn btn-sm btn-outline-secondary" id="cn-cal-copiar" href="/atletas/@atletaId/copiar-semana?semana=@Datas.Iso(semana)"><i class="bi bi-copy"></i> Copiar semana</a>
             <a class="btn btn-sm btn-outline-secondary" href="/provas?atleta=@atletaId"><i class="bi bi-flag"></i> Provas</a>
         }
         else

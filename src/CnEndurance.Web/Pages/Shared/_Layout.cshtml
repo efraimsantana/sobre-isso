@@ -14,7 +14,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>@(string.IsNullOrEmpty(title) ? "CN Endurance" : $"{title} · CN Endurance")</title>
     <meta name="description" content="Seu treino, do plano à linha de chegada." />
-    <meta name="theme-color" content="#0A0A0A" />
+    @* Cor da barra do navegador/PWA acompanha o tema (fundo --cn-bg de cada um). *@
+    @if (tema == Tema.Sistema)
+    {
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F5F5" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A0A0A" />
+    }
+    else
+    {
+        <meta name="theme-color" content="@(tema == Tema.Claro ? "#F5F5F5" : "#0A0A0A")" />
+    }
     <meta name="request-verification-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
 
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -26,8 +35,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="CN Endurance" />
 
-    <link rel="preload" href="~/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="~/fonts/saira-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin />
+    @* Sem "~/": o til gera a URL com fingerprint, e o fonts.css pede a URL simples; com URLs diferentes a fonte baixava duas vezes. *@
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/saira-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
@@ -48,21 +58,22 @@
                     <button type="submit" class="btn btn-link text-muted p-1" title="Sair" aria-label="Sair"><i class="bi bi-box-arrow-right"></i></button>
                 </form>
             }
-            else
+            else if (!(Context.Request.Path.StartsWithSegments("/Account/Login") || Context.Request.Path.StartsWithSegments("/Account/Register")))
             {
-                <a class="btn btn-sm btn-outline-primary" asp-page="/Account/Login">Entrar</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-page="/Account/Login">Entrar</a>
             }
         </div>
     </header>
 
+    @if (!hideNav)
+    {
+        @* Antes do <main>: no celular fica fixa embaixo; a partir de 992px sobe para a barra superior (site.css). *@
+        <partial name="_BottomNav" />
+    }
+
     <main class="cn-main @(hideNav ? "cn-no-nav" : "")" role="main">
         @RenderBody()
     </main>
-
-    @if (!hideNav)
-    {
-        <partial name="_BottomNav" />
-    }
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/lib/htmx/htmx.min.js"></script>

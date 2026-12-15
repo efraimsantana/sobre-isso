@@ -9,23 +9,33 @@
     var inv = CultureInfo.InvariantCulture;
     var semanas = Model.Semanas;
     var n = Math.Max(1, semanas.Count);
-    const int H = 150, topo = 14, base_ = 128, larguraSemana = 34;
-    var W = n * larguraSemana + 8;
+    // Largura fixa no viewBox: o texto do eixo tem o mesmo tamanho em 8, 12 ou 26 semanas
+    // (antes o viewBox crescia com o período e o eixo encolhia até ~3px no celular).
+    const int H = 150, topo = 16, base_ = 126, W = 408;
+    var larguraSemana = (W - 8) / (double)n;
+    var passoRotulo = (int)Math.Ceiling(n / 7.0); // no máximo ~7 datas no eixo
+    bool Rotulo(int i) => (semanas.Count - 1 - i) % passoRotulo == 0;
+    string F(double v) => v.ToString("0.##", inv);
     double Km(int metros) => UnitFormatter.MetrosParaUnidade(metros, Model.Unidade);
     var maxVol = Math.Max(1, semanas.Max(s => Math.Max(Km(s.VolumePlanejado(Model.Modalidade)), Km(s.VolumeReal(Model.Modalidade)))));
     var maxCarga = Math.Max(1, semanas.Max(s => s.CargaSrpe));
     double Y(double v, double max) => base_ - (base_ - topo) * v / max;
     var sufixo = UnitFormatter.Sufixo(Model.Unidade);
     var semanaAtual = LoadCalculator.InicioSemana(Model.Hoje);
+    var semVolume = semanas.All(s => s.VolumePlanejado(Model.Modalidade) == 0 && s.VolumeReal(Model.Modalidade) == 0);
+    var semCarga = semanas.All(s => s.CargaSrpe == 0);
 }
 <div class="cn-load-chart mb-3">
-    <div class="d-flex justify-content-between align-items-baseline">
+    <div class="d-flex flex-wrap justify-content-between align-items-baseline column-gap-2">
         <h3 class="h6 m-0">Volume de @LoadAlertRules.NomeModalidade(Model.Modalidade) (@sufixo)</h3>
-        <div class="small text-muted"><span class="cn-load-key cn-load-key-plan"></span> planejado <span class="cn-load-key cn-load-key-real ms-2"></span> realizado</div>
+        <div class="small text-muted"><span class="text-nowrap"><span class="cn-load-key cn-load-key-plan"></span> planejado</span> <span class="text-nowrap ms-2"><span class="cn-load-key cn-load-key-real"></span> realizado</span></div>
     </div>
-    <svg viewBox="0 0 @W @H" class="w-100" role="img" aria-labelledby="vol-title">
+    <svg viewBox="0 0 @W @H" class="w-100" preserveAspectRatio="xMinYMid meet" role="img" aria-labelledby="vol-title">
         <title id="vol-title">Volume semanal planejado e realizado das últimas @semanas.Count semanas</title>
-        <text x="2" y="10" class="cn-load-axis">@maxVol.ToString("0.#", UnitFormatter.Cultura)</text>
+        @if (!semVolume)
+        {
+            @:<text x="2" y="12" class="cn-load-axis">@maxVol.ToString("0.#", UnitFormatter.Cultura)</text>
+        }
         <line x1="0" x2="@W" y1="@base_" y2="@base_" class="cn-load-base" />
         @for (var i = 0; i < semanas.Count; i++)
         {
@@ -36,23 +46,27 @@
             var yPlan = Y(plan, maxVol); var yReal = Y(real, maxVol);
             <g class="@(s.Inicio == semanaAtual ? "cn-load-current" : "")">
                 <title>Semana de @s.Inicio.ToString("dd/MM"): planejado @plan.ToString("0.#", UnitFormatter.Cultura) @sufixo, realizado @real.ToString("0.#", UnitFormatter.Cultura) @sufixo</title>
-                <rect x="@((x + 3).ToString(inv))" y="@yPlan.ToString("0.##", inv)" width="13" height="@((base_ - yPlan).ToString("0.##", inv))" class="cn-load-plan" rx="2" />
-                <rect x="@((x + 16).ToString(inv))" y="@yReal.ToString("0.##", inv)" width="13" height="@((base_ - yReal).ToString("0.##", inv))" class="cn-load-real" rx="2" />
-                @if (i % 2 == (semanas.Count - 1) % 2)
+                <rect x="@F(x + larguraSemana * .1)" y="@F(yPlan)" width="@F(larguraSemana * .38)" height="@F(base_ - yPlan)" class="cn-load-plan" rx="2" />
+                <rect x="@F(x + larguraSemana * .5)" y="@F(yReal)" width="@F(larguraSemana * .38)" height="@F(base_ - yReal)" class="cn-load-real" rx="2" />
+                @if (Rotulo(i))
                 {
                     @* <text> é reservado no Razor dentro de blocos de código: @: emite a linha como markup. *@
-                    @:<text x="@((x + 16).ToString(inv))" y="@(H - 6)" text-anchor="middle" class="cn-load-axis">@s.Inicio.ToString("dd/MM")</text>
+                    @:<text x="@F(x + larguraSemana / 2)" y="@(H - 4)" text-anchor="middle" class="cn-load-axis">@s.Inicio.ToString("dd/MM")</text>
                 }
             </g>
         }
     </svg>
+    @if (semVolume) { <p class="small text-muted mb-0">Nenhum volume planejado ou realizado neste período.</p> }
 </div>
 
 <div class="cn-load-chart mb-3">
     <h3 class="h6 m-0">Carga semanal (sRPE)</h3>
-    <svg viewBox="0 0 @W @H" class="w-100" role="img" aria-labelledby="carga-title">
+    <svg viewBox="0 0 @W @H" class="w-100" preserveAspectRatio="xMinYMid meet" role="img" aria-labelledby="carga-title">
         <title id="carga-title">Carga semanal (soma de RPE × minutos) das últimas @semanas.Count semanas</title>
-        <text x="2" y="10" class="cn-load-axis">@maxCarga</text>
+        @if (!semCarga)
+        {
+            @:<text x="2" y="12" class="cn-load-axis">@maxCarga</text>
+        }
         <line x1="0" x2="@W" y1="@base_" y2="@base_" class="cn-load-base" />
         @for (var i = 0; i < semanas.Count; i++)
         {
@@ -61,15 +75,16 @@
             var y = Y(s.CargaSrpe, maxCarga);
             <g class="@(s.Inicio == semanaAtual ? "cn-load-current" : "")">
                 <title>Semana de @s.Inicio.ToString("dd/MM"): carga @s.CargaSrpe</title>
-                <rect x="@((x + 5).ToString(inv))" y="@y.ToString("0.##", inv)" width="22" height="@((base_ - y).ToString("0.##", inv))" class="cn-load-srpe" rx="2" />
-                @if (i % 2 == (semanas.Count - 1) % 2)
+                <rect x="@F(x + larguraSemana * .15)" y="@F(y)" width="@F(larguraSemana * .7)" height="@F(base_ - y)" class="cn-load-srpe" rx="2" />
+                @if (Rotulo(i))
                 {
                     @* <text> é reservado no Razor dentro de blocos de código: @: emite a linha como markup. *@
-                    @:<text x="@((x + 16).ToString(inv))" y="@(H - 6)" text-anchor="middle" class="cn-load-axis">@s.Inicio.ToString("dd/MM")</text>
+                    @:<text x="@F(x + larguraSemana / 2)" y="@(H - 4)" text-anchor="middle" class="cn-load-axis">@s.Inicio.ToString("dd/MM")</text>
                 }
             </g>
         }
     </svg>
+    @if (semCarga) { <p class="small text-muted mb-0">Nenhum treino registrado com esforço (RPE) neste período.</p> }
 </div>
 
 <details class="mb-3">

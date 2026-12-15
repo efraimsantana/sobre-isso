@@ -5,6 +5,7 @@
       var view = await structureViews.ParaTreinoAsync(treino, CurrentUser.Unidade);   // IWorkoutStructureViewService
       <partial name="_WorkoutStructure" model="view" />
     Zonas já vêm convertidas para o pace/FC do atleta (ZoneResolver) e na unidade de quem vê.
+    Quem já mostra a estimativa no cabeçalho do card passa view-data com "SemEstimativa" = true para não repeti-la.
 *@
 @{
     void Lista(IReadOnlyList<PassoView> passos, bool aninhado)
@@ -69,7 +70,7 @@
     {
         <p class="cn-ws-notes small mb-1"><i class="bi bi-chat-left-text" aria-hidden="true"></i> @Model.Observacoes</p>
     }
-    @if (Model.Estimativa.Texto(Model.Unidade) is string est)
+    @if (ViewData["SemEstimativa"] is not true && Model.Estimativa.Texto(Model.Unidade) is string est)
     {
         <p class="small text-muted mb-0 cn-num" title="Estimativa">@est</p>
     }

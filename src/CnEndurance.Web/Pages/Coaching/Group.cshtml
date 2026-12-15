@@ -6,7 +6,7 @@
 @section Head { <link rel="stylesheet" href="~/css/coaching.css" asp-append-version="true" /> }
 
 <partial name="_StatusMessage" model="Model.StatusMessage" />
-<a asp-page="/Coaching/Groups" class="small text-muted text-decoration-none"><i class="bi bi-chevron-left" aria-hidden="true"></i> Grupos</a>
+<a asp-page="/Coaching/Groups" class="cn-voltar"><i class="bi bi-chevron-left" aria-hidden="true"></i> Grupos</a>
 <h1 class="h3 mt-1 mb-3">@Model.Nome</h1>
 
 <partial name="_GrupoMembros" model="Model" />

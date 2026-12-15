@@ -36,6 +36,15 @@
     };
     dist?.addEventListener('input', calc);
     tempo?.addEventListener('input', calc);
+    // Depois de um POST com erro, distância e tempo voltam preenchidos mas o servidor só calcula o pace do registro salvo.
+    if (dist?.value && tempo?.value) calc();
+
+    // Erro de validação: leva o foco (e a rolagem) ao primeiro campo com erro, que pode estar no fim do formulário.
+    // RPE e sensação são radios desenhados à mão (sem a classe de erro): parte da mensagem e foca o campo do grupo dela.
+    const msg = Array.from(form.querySelectorAll('.field-validation-error')).find((m) => !m.closest('[hidden]'));
+    const grupo = msg?.closest('fieldset, [class^="col-"], .mb-3');
+    const campo = grupo?.querySelector('.input-validation-error') || grupo?.querySelector('input:not([type=hidden]), select, textarea');
+    campo?.focus();
   }
 
   // ---------- Fotos ----------

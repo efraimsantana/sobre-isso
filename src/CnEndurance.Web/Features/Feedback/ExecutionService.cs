@@ -116,7 +116,8 @@ public sealed class ExecutionService(
         {
             if (string.IsNullOrWhiteSpace(i.DorLocal)) erros[nameof(i.DorLocal)] = "Onde doeu?";
             else if (i.DorLocal.Length > 120) erros[nameof(i.DorLocal)] = "Local da dor com no máximo 120 caracteres.";
-            if (i.DorIntensidade is not (>= 0 and <= 10)) erros[nameof(i.DorIntensidade)] = "Intensidade da dor de 0 a 10.";
+            if (i.DorIntensidade is null) erros[nameof(i.DorIntensidade)] = "Qual a intensidade da dor (0 a 10)?";
+            else if (i.DorIntensidade is not (>= 0 and <= 10)) erros[nameof(i.DorIntensidade)] = "Intensidade da dor de 0 a 10.";
         }
         if (i.LinkAtividadeExterna is { Length: > 0 } link
             && (link.Length > 500 || !Uri.TryCreate(link.Trim(), UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https")))

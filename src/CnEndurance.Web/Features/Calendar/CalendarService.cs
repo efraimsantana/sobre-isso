@@ -149,7 +149,8 @@ public sealed class CalendarService(
                 BorderColor: "#FD5602",
                 TextColor: prova ? "#0A0A0A" : "#F5F5F5",
                 StartEditable: false,
-                ClassNames: ["cn-fc-prova", "cn-fc-prioridade-" + g.Prioridade.ToString().ToLowerInvariant()],
+                // As cores acima são o fallback; calendar.css repinta pelas classes com os tokens do tema.
+                ClassNames: ["cn-fc-prova", prova ? "cn-fc-prova-alvo" : "cn-fc-meta", "cn-fc-prioridade-" + g.Prioridade.ToString().ToLowerInvariant()],
                 ExtendedProps: new EventoProps(Kind: "prova", GoalId: g.Id, Prioridade: g.Prioridade.ToString())));
         }
         return eventos;

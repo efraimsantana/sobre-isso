@@ -4,12 +4,14 @@
     ViewData["Title"] = "Início";
 }
 <section class="text-center py-4">
-    <img src="~/img/logo-dark.png" class="cn-only-dark img-fluid mb-3" style="max-width:300px" alt="CN Endurance" />
-    <img src="~/img/logo-light.png" class="cn-only-light img-fluid mb-3" style="max-width:300px" alt="CN Endurance" />
+    <h1 class="mb-3">
+        <img src="~/img/logo-dark.png" class="cn-only-dark img-fluid" style="max-width:300px" alt="CN Endurance" />
+        <img src="~/img/logo-light.png" class="cn-only-light img-fluid" style="max-width:300px" alt="CN Endurance" />
+    </h1>
     <p class="lead text-muted">Seu treino, do plano à linha de chegada.</p>
     <div class="d-grid gap-2 cn-auth mt-4">
         <a class="btn btn-primary btn-lg" asp-page="/Account/Register">Criar conta</a>
-        <a class="btn btn-outline-primary btn-lg" asp-page="/Account/Login">Já tenho conta</a>
+        <a class="btn btn-outline-secondary btn-lg" asp-page="/Account/Login">Já tenho conta</a>
     </div>
 </section>
 

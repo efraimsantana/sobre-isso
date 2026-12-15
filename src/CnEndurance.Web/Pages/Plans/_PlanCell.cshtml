@@ -5,7 +5,7 @@
     <div class="cn-plan-day">@PlanDates.RotuloDia(Model.Dia)</div>
     @foreach (var i in Model.Itens.OrderBy(i => i.Ordem))
     {
-        <div class="cn-plan-item" style="border-left-color:@TiposTreino.Cor(i.Tipo)">
+        <div class="cn-plan-item" style="--cn-tipo:@TiposTreino.Cor(i.Tipo)">
             <div class="cn-plan-item-nome" title="@i.Nome">@i.Nome</div>
             <div class="cn-plan-item-meta text-muted">
                 @TiposTreino.Rotulo(i.Tipo)
@@ -13,7 +13,7 @@
             </div>
             <button type="button" class="btn btn-link btn-sm cn-plan-remove p-0" title="Remover" aria-label="Remover @i.Nome"
                     hx-post="@Model.Url("RemoverItem", "&itemId=" + i.Id)" hx-target="#@Model.ElementId" hx-swap="outerHTML"
-                    hx-confirm="Remover @i.Nome do plano?"><i class="bi bi-x-lg"></i></button>
+                    hx-confirm="Remover @i.Nome do plano?"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
         </div>
     }
     <button type="button" class="btn btn-sm btn-outline-secondary cn-plan-add" aria-label="Adicionar treino: semana @Model.Semana, @PlanDates.RotuloDia(Model.Dia)"

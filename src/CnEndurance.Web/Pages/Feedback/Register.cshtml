@@ -10,17 +10,17 @@
 <h1 class="h3 mb-3">Registrar treino</h1>
 
 <section class="mb-4" aria-labelledby="pendentes">
-    <h2 id="pendentes" class="h6 text-uppercase text-muted mb-2">Para registrar</h2>
+    <h2 id="pendentes" class="cn-section-title mt-0 mb-2">Para registrar</h2>
     @if (Model.Pendentes.Count == 0)
     {
         <div class="card"><div class="card-body text-muted">
-            <i class="bi bi-check2-all text-brand" aria-hidden="true"></i> Tudo em dia! Nenhum treino esperando registro.
+            <i class="bi bi-check2-all cn-ico-ok" aria-hidden="true"></i> Tudo em dia! Nenhum treino esperando registro.
         </div></div>
     }
     else
     {
         <div class="d-grid gap-2">
-            @foreach (var t in Model.Pendentes)
+            @foreach (var (t, i) in Model.Pendentes.Select((t, i) => (t, i)))
             {
                 <a class="card text-decoration-none cn-card-accent cn-fb-item" href="@FeedbackRoutes.RegistrarTreino(t.Id)">
                     <div class="card-body d-flex align-items-center gap-3">
@@ -29,7 +29,8 @@
                             <div class="fw-semibold">@t.Nome</div>
                             <div class="small text-muted">@FeedbackUi.NomeTipo(t.Tipo)</div>
                         </div>
-                        <span class="btn btn-primary btn-sm">Registrar</span>
+                        @* Laranja só no primeiro (o mais recente, a lista vem por data decrescente); os demais em neutro, para o laranja não perder o peso. *@
+                        <span class="btn btn-sm @(i == 0 ? "btn-primary" : "btn-outline-secondary")">Registrar</span>
                     </div>
                 </a>
             }
@@ -38,7 +39,7 @@
 </section>
 
 <section aria-labelledby="recentes">
-    <h2 id="recentes" class="h6 text-uppercase text-muted mb-2">Registrados recentemente</h2>
+    <h2 id="recentes" class="cn-section-title mt-0 mb-2">Registrados recentemente</h2>
     @if (Model.Recentes.Count == 0)
     {
         <p class="text-muted">Nada por aqui ainda.</p>
@@ -59,8 +60,8 @@
                                 <span class="@st.Classe">@st.Texto</span>
                                 @if (t.DistanciaRealM is int d && d > 0) { <span> · @UnitFormatter.FormatarDistancia(d, unidade)</span> }
                                 @if (t.DuracaoRealSeg is int s) { <span> · @UnitFormatter.FormatarDuracao(s)</span> }
-                                @if (t.Fotos > 0) { <span> · <i class="bi bi-image" aria-label="fotos"></i> @t.Fotos</span> }
-                                @if (t.TemAvaliacao) { <span> · <i class="bi bi-star-fill text-brand" aria-label="avaliado"></i></span> }
+                                @if (t.Fotos > 0) { <span> · <i class="bi bi-image" aria-hidden="true"></i> @t.Fotos<span class="visually-hidden"> foto(s)</span></span> }
+                                @if (t.TemAvaliacao) { <span> · <i class="bi bi-star-fill text-brand" aria-hidden="true"></i><span class="visually-hidden">avaliado pelo treinador</span></span> }
                             </div>
                         </div>
                         <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>

@@ -5,7 +5,7 @@
     ViewData["Title"] = "Copiar semana";
     var u = CurrentUser.Unidade;
 }
-<a href="/calendario?atleta=@Model.AthleteId&data=@Datas.Iso(Model.Inicio)" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Calendário de @Model.NomeAtleta</a>
+<a href="/calendario?atleta=@Model.AthleteId&data=@Datas.Iso(Model.Inicio)" class="cn-voltar"><i class="bi bi-chevron-left" aria-hidden="true"></i> Calendário de @Model.NomeAtleta</a>
 <h1 class="h3 mt-2 mb-1">Copiar semana</h1>
 
 <nav class="d-flex align-items-center justify-content-between my-2" aria-label="Semana de origem">
@@ -23,10 +23,10 @@
 <div class="list-group mb-3">
     @foreach (var t in Model.Treinos)
     {
-        <div class="list-group-item" style="border-left:4px solid @TiposTreino.Cor(t.Tipo)">
+        <div class="list-group-item cn-tipo-bar" style="--cn-tipo:@TiposTreino.Cor(t.Tipo)">
             <div class="d-flex justify-content-between gap-2">
                 <span class="fw-semibold">@t.Nome</span>
-                <span class="small text-muted text-capitalize">@Datas.Curta(t.Data)</span>
+                <span class="small text-muted cn-cap">@Datas.Curta(t.Data)</span>
             </div>
             <div class="small text-muted">@TiposTreino.Rotulo(t.Tipo)
                 @if (CnEndurance.Web.Features.Catalog.WorkoutEstimator.Estimar(t.Estrutura).Texto(u) is string e) { <span class="cn-num">· @e</span> }

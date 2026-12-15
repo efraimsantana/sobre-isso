@@ -27,7 +27,7 @@
             <div class="cn-list-item">
                 <partial name="_Avatar" model="new AvatarModel(v.OutroNome, Foto(v.OutroFotoKey), 44, v.Cor)" />
                 <div class="cn-grow">
-                    <a class="cn-titulo d-block text-truncate" asp-page="/Coaching/Coach" asp-route-id="@v.OutroId">@v.OutroNome</a>
+                    <a class="cn-titulo d-block text-truncate cn-alvo" asp-page="/Coaching/Coach" asp-route-id="@v.OutroId">@v.OutroNome</a>
                     <div class="small text-muted">
                         @if (v.Foco is not null) { <span>Foco: @v.Foco · </span> }
                         desde @((v.RespondidoEm ?? v.SolicitadoEm).ToLocalTime().ToString("dd/MM/yyyy"))
@@ -51,7 +51,7 @@
                 <div class="cn-list-item">
                     <partial name="_Avatar" model="new AvatarModel(v.OutroNome, Foto(v.OutroFotoKey), 40, v.Cor)" />
                     <div class="cn-grow">
-                        <a class="cn-titulo d-block text-truncate" asp-page="/Coaching/Coach" asp-route-id="@v.OutroId">@v.OutroNome</a>
+                        <a class="cn-titulo d-block text-truncate cn-alvo" asp-page="/Coaching/Coach" asp-route-id="@v.OutroId">@v.OutroNome</a>
                         <div class="small text-muted">Enviada em @v.SolicitadoEm.ToLocalTime().ToString("dd/MM/yyyy")@(v.Foco is null ? "" : $" · Foco: {v.Foco}")</div>
                     </div>
                     <form method="post" asp-page-handler="Cancelar" asp-route-id="@v.Id">

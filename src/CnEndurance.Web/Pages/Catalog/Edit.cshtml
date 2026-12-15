@@ -6,7 +6,7 @@
     ViewData["Title"] = novo ? "Novo treino" : Model.Template!.Nome;
 }
 <partial name="_StatusMessage" model="Model.StatusMessage" />
-<a href="/catalogo" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Catálogo</a>
+<a href="/catalogo" class="cn-voltar"><i class="bi bi-chevron-left" aria-hidden="true"></i> Catálogo</a>
 <h1 class="h3 mt-2">@(novo ? "Novo treino" : "Editar treino")</h1>
 @if (Model.Template?.Arquivado == true)
 {
@@ -43,7 +43,7 @@
 @if (!novo)
 {
     <div class="d-flex gap-2 mt-3">
-        <a class="btn btn-outline-primary flex-fill" href="/enviar?modelo=@Model.Template!.Id"><i class="bi bi-send"></i> Enviar</a>
+        <a class="btn btn-outline-secondary flex-fill" href="/enviar?modelo=@Model.Template!.Id"><i class="bi bi-send"></i> Enviar</a>
         <form method="post" asp-page-handler="Duplicar" class="flex-fill">
             <button type="submit" class="btn btn-outline-secondary w-100"><i class="bi bi-copy"></i> Duplicar</button>
         </form>

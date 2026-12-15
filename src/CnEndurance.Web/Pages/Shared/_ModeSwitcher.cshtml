@@ -4,9 +4,9 @@
     var modo = CurrentUser.Modo;
     <form method="post" asp-page="/Account/Mode" class="m-0" role="group" aria-label="Modo de uso">
         <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
-        <div class="btn-group btn-group-sm">
-            <button type="submit" name="modo" value="@ModoUso.Atleta" class="btn @(modo == ModoUso.Atleta ? "btn-primary" : "btn-outline-primary")" aria-pressed="@(modo == ModoUso.Atleta ? "true" : "false")">Atleta</button>
-            <button type="submit" name="modo" value="@ModoUso.Treinador" class="btn @(modo == ModoUso.Treinador ? "btn-primary" : "btn-outline-primary")" aria-pressed="@(modo == ModoUso.Treinador ? "true" : "false")">Treinador</button>
+        <div class="btn-group btn-group-sm cn-seg">
+            <button type="submit" name="modo" value="@ModoUso.Atleta" class="btn btn-outline-primary" aria-pressed="@(modo == ModoUso.Atleta ? "true" : "false")">Atleta</button>
+            <button type="submit" name="modo" value="@ModoUso.Treinador" class="btn btn-outline-primary" aria-pressed="@(modo == ModoUso.Treinador ? "true" : "false")">Treinador</button>
         </div>
     </form>
 }

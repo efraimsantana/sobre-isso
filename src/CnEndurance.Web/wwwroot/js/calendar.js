@@ -56,14 +56,16 @@
     wrap.className = 'cn-fc-ev';
     if (p.kind === 'treino') {
       var dot = span('cn-cal-dot', '', 'Treinador: ' + p.treinador);
-      dot.style.background = p.corTreinador || '#FD5602';
+      dot.style.background = p.corTreinador || 'var(--cn-brand)';
       wrap.appendChild(dot);
       wrap.appendChild(span('cn-fc-status', p.statusIcone, p.status));
       if (p.conflito) wrap.appendChild(span('bi bi-exclamation-triangle-fill cn-fc-conflito-ico', '', 'Outro treinador tem treino neste dia'));
       if (p.resumo) wrap.appendChild(span('bi bi-lock cn-fc-lock', '', 'Somente leitura'));
       wrap.appendChild(span('cn-fc-titulo', arg.event.title));
-      if (p.estimativa && arg.view.type.indexOf('list') === 0) wrap.appendChild(span('cn-fc-est text-muted', ' ' + p.estimativa));
-      if (arg.view.type.indexOf('list') === 0) wrap.appendChild(span('cn-fc-coach text-muted', ' · ' + p.treinador));
+      // Na lista, estimativa e treinador vão numa linha própria abaixo do título: o "·" nunca abre linha.
+      if (arg.view.type.indexOf('list') === 0) {
+        wrap.appendChild(span('cn-fc-sub text-muted cn-num', [p.estimativa, p.treinador].filter(Boolean).join(' · ')));
+      }
     } else {
       wrap.appendChild(span('cn-fc-titulo', arg.event.title));
       if (p.prioridade) wrap.appendChild(span('badge cn-fc-prio', p.prioridade, 'Prioridade ' + p.prioridade));
@@ -91,7 +93,11 @@
       body: body.toString(),
       credentials: 'same-origin'
     }).then(function (r) {
-      if (!r.ok) throw new Error(r.status === 404 ? 'Você só pode remarcar os treinos que prescreveu.' : 'Não foi possível remarcar.');
+      // Sessão expirada: o cookie de login redireciona para a tela de entrar (200 em HTML, não JSON).
+      var json = (r.headers.get('Content-Type') || '').indexOf('application/json') >= 0;
+      if (r.redirected || r.status === 401 || (r.ok && !json)) throw new Error('Sua sessão expirou. Entre de novo para remarcar.');
+      if (r.status === 403 || r.status === 404) throw new Error('Você só pode remarcar os treinos que prescreveu.');
+      if (!r.ok) throw new Error('Não foi possível remarcar agora. Tente de novo em instantes.');
       return r.json();
     }).then(function (j) {
       if (!j.ok) {
@@ -104,13 +110,18 @@
       cal.refetchEvents(); // atualiza os avisos de conflito
     }).catch(function (e) {
       info.revert();
-      aviso(e.message, 'danger');
+      // Falha de rede chega como TypeError do fetch, com texto do navegador em inglês.
+      aviso(e instanceof TypeError ? 'Sem conexão: o treino voltou para o dia original. Tente de novo quando a internet voltar.' : e.message, 'danger');
     });
   }
 
   document.body.addEventListener('htmx:responseError', function (e) {
     var alvo = document.getElementById('cn-cal-detalhe');
     if (alvo && e.detail.target === alvo) alvo.innerHTML = '<div class="modal-body text-muted">Treino não encontrado.</div>';
+  });
+  document.body.addEventListener('htmx:sendError', function (e) {
+    var alvo = document.getElementById('cn-cal-detalhe');
+    if (alvo && e.detail.target === alvo) alvo.innerHTML = '<div class="modal-body text-muted">Sem conexão. Feche e toque no treino de novo quando a internet voltar.</div>';
   });
 
   var cal = new FullCalendar.Calendar(el, {
@@ -128,6 +139,7 @@
     noEventsContent: 'Nada por aqui nesta semana.',
     dayMaxEvents: 4,
     editable: false,
+    eventInteractive: true, // eventos entram no Tab e abrem com Enter (sem isso, só com clique)
     eventDurationEditable: false,
     eventOrder: 'kind,start',
     events: {

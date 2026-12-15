@@ -11,6 +11,8 @@ public static class AccountFeature
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<FotoPerfilService>();
         services.AddScoped<PerfilService>();
+        services.AddScoped<DevSeeder>();
+        services.AddHostedService<DevSeedHostedService>(); // só age em Development
         return services;
     }
 }

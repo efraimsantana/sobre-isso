@@ -21,7 +21,7 @@
 </div>
 
 <form method="post" asp-page-handler="Foto" enctype="multipart/form-data" class="d-flex gap-2 align-items-center mb-2">
-    <label class="btn btn-outline-primary btn-sm mb-0">
+    <label class="btn btn-outline-secondary btn-sm mb-0">
         <i class="bi bi-camera" aria-hidden="true"></i> Trocar foto
         <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" class="d-none" onchange="this.form.submit()" />
     </label>
@@ -64,7 +64,9 @@
         </a>
     }
     <a href="/privacidade" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
-        <i class="bi bi-shield-lock" aria-hidden="true"></i> Privacidade e dados <span class="small text-muted">(exportar, consentimentos, excluir conta)</span> <i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i>
+        <i class="bi bi-shield-lock" aria-hidden="true"></i>
+        <span>Privacidade e dados<span class="d-block small text-muted">Exportar, consentimentos, excluir conta</span></span>
+        <i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i>
     </a>
 </div>
 
@@ -80,11 +82,11 @@
                 <span asp-validation-for="Dados.Nome" class="text-danger small"></span>
             </div>
             <div class="row g-2 mb-3">
-                <div class="col-7">
+                <div class="col-12 col-sm-7">
                     <label asp-for="Dados.Telefone" class="form-label"></label>
                     <input asp-for="Dados.Telefone" class="form-control" inputmode="tel" autocomplete="tel" />
                 </div>
-                <div class="col-5">
+                <div class="col-12 col-sm-5">
                     <label asp-for="Dados.DataNascimento" class="form-label">Nascimento</label>
                     <input asp-for="Dados.DataNascimento" type="date" class="form-control" value="@Model.Dados.DataNascimento?.ToString("yyyy-MM-dd")" />
                     <span asp-validation-for="Dados.DataNascimento" class="text-danger small"></span>
@@ -155,8 +157,8 @@
                     <label asp-for="Atleta.ObservacoesSaude" class="form-label"></label>
                     <textarea asp-for="Atleta.ObservacoesSaude" class="form-control" rows="3" placeholder="Lesões, restrições, medicamentos…"></textarea>
                 </div>
-                <p class="small text-muted"><i class="bi bi-speedometer2" aria-hidden="true"></i> Suas zonas de treino (limiar e FC) ficam em “Minhas zonas” — em breve.</p>
-                <button type="submit" class="btn btn-primary btn-wide">Salvar dados de atleta</button>
+                <p class="small text-muted"><i class="bi bi-speedometer2" aria-hidden="true"></i> Suas zonas de treino (limiar e FC) ficam em <a href="/zonas">Minhas zonas</a>.</p>
+                <button type="submit" class="btn btn-outline-primary btn-wide">Salvar dados de atleta</button>
             </form>
         </div>
     </div>
@@ -195,7 +197,7 @@
                     <label asp-for="Treinador.AceitandoAlunos" class="form-check-label"></label>
                     <div class="form-text">Desligado, você some da busca. Seu link de convite continua funcionando.</div>
                 </div>
-                <button type="submit" class="btn btn-primary btn-wide">Salvar dados de treinador</button>
+                <button type="submit" class="btn btn-outline-primary btn-wide">Salvar dados de treinador</button>
             </form>
         </div>
     </div>
@@ -204,14 +206,14 @@
 @* ---------- Ativar segundo papel ---------- *@
 @if (!Model.EhAtleta || !Model.EhTreinador)
 {
-    <div class="card mb-3 cn-card-accent" id="papel">
+    <div class="card mb-3" id="papel">
         <div class="card-body">
             @if (!Model.EhTreinador)
             {
                 <h2 class="h5">Quer treinar atletas?</h2>
                 <p class="small text-muted">Ative o perfil de treinador — é livre, sem aprovação. Você ganha um link de convite e o modo Treinador.</p>
                 <form method="post" asp-page-handler="AtivarTreinador">
-                    <button type="submit" class="btn btn-outline-primary btn-wide"><i class="bi bi-clipboard-pulse" aria-hidden="true"></i> Ativar perfil de treinador</button>
+                    <button type="submit" class="btn btn-outline-secondary btn-wide"><i class="bi bi-clipboard-pulse" aria-hidden="true"></i> Ativar perfil de treinador</button>
                 </form>
             }
             else
@@ -226,7 +228,7 @@
                             <label class="form-check-label small" for="consent">Autorizo o tratamento dos meus dados de saúde e desempenho (FC, esforço, dor, peso) para acompanhamento dos treinos.</label>
                         </div>
                     }
-                    <button type="submit" class="btn btn-outline-primary btn-wide"><i class="bi bi-person-arms-up" aria-hidden="true"></i> Ativar perfil de atleta</button>
+                    <button type="submit" class="btn btn-outline-secondary btn-wide"><i class="bi bi-person-arms-up" aria-hidden="true"></i> Ativar perfil de atleta</button>
                 </form>
             }
         </div>

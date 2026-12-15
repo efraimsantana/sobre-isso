@@ -19,11 +19,11 @@
         _ => "planned",
     };
 }
-<div class="modal-header" style="border-left:6px solid @TiposTreino.Cor(t.Tipo)">
+<div class="modal-header cn-tipo-bar" style="--cn-tipo:@TiposTreino.Cor(t.Tipo)">
     <div>
         <h2 class="modal-title h5 mb-0" id="cn-cal-modal-titulo">@t.Nome</h2>
         <div class="small text-muted">
-            @Datas.Longa(t.Data) · @TiposTreino.Rotulo(t.Tipo)
+            <span class="cn-cap">@Datas.Longa(t.Data)</span> · @TiposTreino.Rotulo(t.Tipo)
         </div>
     </div>
     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>

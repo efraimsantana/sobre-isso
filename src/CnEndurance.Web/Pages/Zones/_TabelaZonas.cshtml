@@ -9,7 +9,7 @@
 }
 <div class="card">
     <div class="card-body p-0">
-        <table class="table table-sm mb-0 align-middle cn-num">
+        <table class="table table-sm mb-0 align-middle cn-num cn-tabela-zonas">
             <thead>
                 <tr><th class="ps-3">Zona</th><th>Pace</th><th class="pe-3">FC</th></tr>
             </thead>
@@ -21,8 +21,8 @@
                             <span class="cn-zone cn-zone-@l.Codigo.ToLowerInvariant()">@l.Codigo</span>
                             <span class="small text-muted d-block d-sm-inline ms-sm-1">@l.Nome</span>
                         </td>
-                        <td class="cn-pace">@l.Pace</td>
-                        <td class="pe-3">@l.Fc</td>
+                        <td class="cn-pace text-nowrap">@l.Pace</td>
+                        <td class="pe-3 text-nowrap">@l.Fc</td>
                     </tr>
                 }
             </tbody>

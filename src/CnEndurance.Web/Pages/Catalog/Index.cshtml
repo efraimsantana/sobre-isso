@@ -47,7 +47,7 @@
 <div class="vstack gap-2">
     @foreach (var m in Model.Modelos)
     {
-        <a href="/catalogo/treino/@m.Id" class="card text-decoration-none text-reset" style="border-left:4px solid @TiposTreino.Cor(m.Tipo)">
+        <a href="/catalogo/treino/@m.Id" class="card text-decoration-none text-reset cn-tipo-bar" style="--cn-tipo:@TiposTreino.Cor(m.Tipo)">
             <div class="card-body py-2">
                 <div class="d-flex justify-content-between align-items-start gap-2">
                     <div>
@@ -65,4 +65,4 @@
         </a>
     }
 </div>
-<a href="/enviar" class="btn btn-outline-primary btn-wide mt-3"><i class="bi bi-send"></i> Enviar treino para atletas</a>
+<a href="/enviar" class="btn btn-outline-secondary btn-wide mt-3"><i class="bi bi-send"></i> Enviar treino para atletas</a>

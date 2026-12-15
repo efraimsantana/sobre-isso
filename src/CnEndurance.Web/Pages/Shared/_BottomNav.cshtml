@@ -1,30 +1,31 @@
 @{
     var path = Context.Request.Path.Value ?? "/";
     var treinador = CurrentUser.Modo == ModoUso.Treinador;
-    var itens = new List<(string Href, string Icone, string Rotulo)>
+    // Ícone ativo explícito: nem todo ícone tem variante "-fill" (bi-person-circle-fill não existe e o ícone sumia).
+    var itens = new List<(string Href, string Icone, string IconeAtivo, string Rotulo)>
     {
-        (AppRoutes.Hoje, "bi-lightning-charge", "Hoje"),
-        (AppRoutes.Calendario, "bi-calendar3", "Calendário"),
-        treinador ? (AppRoutes.Atletas, "bi-people", "Atletas") : (AppRoutes.Registrar, "bi-plus-circle", "Registrar"),
-        (AppRoutes.Notificacoes, "bi-bell", "Notificações"),
-        (AppRoutes.Perfil, "bi-person-circle", "Perfil"),
+        (AppRoutes.Hoje, "bi-lightning-charge", "bi-lightning-charge-fill", "Hoje"),
+        (AppRoutes.Calendario, "bi-calendar3", "bi-calendar3-fill", "Calendário"),
+        treinador ? (AppRoutes.Atletas, "bi-people", "bi-people-fill", "Atletas") : (AppRoutes.Registrar, "bi-plus-circle", "bi-plus-circle-fill", "Registrar"),
+        (AppRoutes.Notificacoes, "bi-bell", "bi-bell-fill", "Notificações"),
+        (AppRoutes.Perfil, "bi-person-circle", "bi-person-circle", "Perfil"),
     };
 }
 <nav class="cn-bottom-nav" aria-label="Navegação principal">
-    @foreach (var (href, icone, rotulo) in itens)
+    @foreach (var (href, icone, iconeAtivo, rotulo) in itens)
     {
         var ativo = path.StartsWith(href, StringComparison.OrdinalIgnoreCase);
         <a href="@href" class="@(ativo ? "active" : "")" aria-current="@(ativo ? "page" : null)">
             @if (href == AppRoutes.Notificacoes)
             {
                 <span class="position-relative d-inline-block">
-                    <i class="bi @(ativo ? icone + "-fill" : icone)" aria-hidden="true"></i>
+                    <i class="bi @(ativo ? iconeAtivo : icone)" aria-hidden="true"></i>
                     <span hx-get="/notificacoes?handler=Contador" hx-trigger="load" hx-swap="outerHTML"></span>
                 </span>
             }
             else
             {
-                <i class="bi @(ativo ? icone + "-fill" : icone)" aria-hidden="true"></i>
+                <i class="bi @(ativo ? iconeAtivo : icone)" aria-hidden="true"></i>
             }
             <span>@rotulo</span>
         </a>

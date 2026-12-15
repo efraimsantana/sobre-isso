@@ -4,7 +4,7 @@
     ViewData["Title"] = "Novo treino";
 }
 <partial name="_StatusMessage" model="Model.StatusMessage" />
-<a href="/atletas/@Model.AthleteId/treinos" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Treinos de @Model.NomeAtleta</a>
+<a href="/atletas/@Model.AthleteId/treinos" class="cn-voltar"><i class="bi bi-chevron-left" aria-hidden="true"></i> Treinos de @Model.NomeAtleta</a>
 <h1 class="h3 mt-2">Novo treino para @Model.NomeAtleta</h1>
 
 @if (Model.Modelos.Count > 0)

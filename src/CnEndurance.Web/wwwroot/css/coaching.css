@@ -5,11 +5,10 @@
 .cn-list-item:last-child { border-bottom: 0; }
 .cn-list-item .cn-grow { flex: 1 1 auto; min-width: 0; }
 .cn-list-item .cn-grow .cn-titulo { font-weight: 600; color: var(--cn-text); text-decoration: none; }
-.cn-tag { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; padding: .1rem .5rem; border-radius: 999px; border: 1px solid var(--cn-border); color: var(--cn-text-muted); }
+.cn-tag { display: inline-flex; align-items: center; gap: .3rem; font-size: var(--cn-fs-label); padding: .1rem .5rem; border-radius: 999px; border: 1px solid var(--cn-border); color: var(--cn-text-muted); }
 .cn-dot { width: .6rem; height: .6rem; border-radius: 50%; display: inline-block; background: var(--cn-text-muted); }
 .cn-qr { background: #FFFFFF; border-radius: 12px; padding: .75rem; max-width: 280px; margin: 0 auto; }
 .cn-qr svg { width: 100%; height: auto; display: block; }
 .cn-convite-link { font-family: ui-monospace, monospace; word-break: break-all; }
 .cn-chip-filtros { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem; }
 .cn-chip-filtros .btn { white-space: nowrap; }
-.cn-section-title { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--cn-text-muted); margin: 1.25rem 0 .5rem; }
