@@ -20,7 +20,7 @@ colors:
   superficie-2-clara: "#F0F0F0"
   borda-clara: "#E5E5E5"
   texto-suave-claro: "#525252"
-  sucesso-claro: "#16A34A"
+  sucesso-claro: "#167C3A"
   atencao-claro: "#B45309"
   perigo-claro: "#DC2626"
   zona-z1: "#94A3B8"
@@ -170,7 +170,7 @@ Uma paleta quase monocromática de pretos e grafites, com um único acento quent
 - Tema claro: fundo #F5F5F5, superfície #FFFFFF, superfície 2 #F0F0F0, borda #E5E5E5, texto #0A0A0A, texto suave #525252.
 
 ### Funcionais
-- **Status:** Sucesso (#34D27B; claro #16A34A) para treino concluído, Atenção (#F5B544; claro #B45309) para parcial e alertas de carga, Perigo (#F26B6B; claro #DC2626) para não realizado, dor e erros.
+- **Status:** Sucesso (#34D27B; claro #167C3A, 4,6:1 ou mais nas superfícies claras) para treino concluído, Atenção (#F5B544; claro #B45309) para parcial e alertas de carga, Perigo (#F26B6B; claro #DC2626) para não realizado, dor e erros.
 - **Zonas:** Z1 #94A3B8, Z2 #3B82F6, Z3 #22C55E, Z4 #F59E0B, Z5 #EF4444. Z4 é âmbar para não se confundir com o laranja da marca.
 - **Tipos de treino** (etiqueta do calendário, definidos em `Domain/TiposTreino.cs`): Regenerativo #94A3B8, Rodagem #3B82F6, Longão #8B5CF6, Tempo Run #F59E0B, Intervalado #EF4444, Fartlek #EAB308, Subida #A16207, Prova #FD5602, Fortalecimento #14B8A6, Descanso #525252.
 - **Modalidades** (reservadas para quando ciclismo e natação forem ativados): Corrida #FD5602, Ciclismo #3B82F6, Natação #06B6D4.
@@ -251,7 +251,7 @@ Campos em superfície 2, borda de 1px, cantos de 12px, altura mínima de 44px. N
 - **Navegação inferior:** 5 itens em grade (Hoje · Calendário · Registrar ou Atletas · Notificações · Perfil), ícone Bootstrap Icons de 1,35rem sobre rótulo de 0,72rem. Inativo em texto suave; ativo em laranja, com o ícone na versão preenchida e `aria-current="page"`. Foco com contorno laranja de 2px por dentro.
 
 ### Chips e tags
-- **Chip de zona** (`.cn-zone`): pílula com o texto "Z1…Z5" em negrito 0,8rem sobre a cor da zona; texto preto, exceto Z2 e Z5, em branco.
+- **Chip de zona** (`.cn-zone`): pílula com o texto "Z1…Z5" em negrito 0,8rem sobre a cor da zona; texto preto em todas (Z2 5,4:1, Z5 5,3:1; branco ficava em 3,7:1).
 - **Tag** (`.cn-tag`): pílula com contorno de 1px e texto suave de 0,75rem, para foco do vínculo, grupo e metadados.
 
 ### Signature: estrutura do treino

@@ -295,7 +295,7 @@
       "sucesso-claro": {
         "role": "status",
         "displayName": "Sucesso (claro)",
-        "canonical": "#16A34A",
+        "canonical": "#167C3A",
         "oklch": "oklch(62.7% 0.170 149.2)",
         "tonalRamp": [
           "#001003",
@@ -546,7 +546,7 @@
       "refersTo": "chip-zona",
       "description": "Pílulas Z1–Z5, sempre com rótulo.",
       "html": "<div class=\"ds-zones\"><span class=\"ds-zone ds-z1\">Z1</span><span class=\"ds-zone ds-z2\">Z2</span><span class=\"ds-zone ds-z3\">Z3</span><span class=\"ds-zone ds-z4\">Z4</span><span class=\"ds-zone ds-z5\">Z5</span></div>",
-      "css": ".ds-zones{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:flex;gap:.4rem}.ds-zone{display:inline-flex;align-items:center;padding:.1rem .5rem;border-radius:999px;font-weight:700;font-size:.8rem;color:#0A0A0A}.ds-z1{background:#94A3B8}.ds-z2{background:#3B82F6;color:#fff}.ds-z3{background:#22C55E}.ds-z4{background:#F59E0B}.ds-z5{background:#EF4444;color:#fff}.ds-zone:hover{filter:brightness(1.05)}.ds-zone:focus-visible{outline:2px solid #FD5602;outline-offset:2px}.ds-zone:active{filter:brightness(.95)}"
+      "css": ".ds-zones{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:flex;gap:.4rem}.ds-zone{display:inline-flex;align-items:center;padding:.1rem .5rem;border-radius:999px;font-weight:700;font-size:.8rem;color:#0A0A0A}.ds-z1{background:#94A3B8}.ds-z2{background:#3B82F6}.ds-z3{background:#22C55E}.ds-z4{background:#F59E0B}.ds-z5{background:#EF4444}.ds-zone:hover{filter:brightness(1.05)}.ds-zone:focus-visible{outline:2px solid #FD5602;outline-offset:2px}.ds-zone:active{filter:brightness(.95)}"
     },
     {
       "name": "Tag",

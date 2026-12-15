@@ -27,6 +27,6 @@
 
 .cn-fb-stars { display: inline-flex; flex-direction: row-reverse; gap: .15rem; }
 .cn-fb-stars input { position: absolute; opacity: 0; pointer-events: none; }
-.cn-fb-stars label { font-size: 1.75rem; color: var(--cn-border); cursor: pointer; min-width: var(--cn-touch); text-align: center; }
+.cn-fb-stars label { font-size: 1.75rem; color: var(--cn-text-muted); cursor: pointer; min-width: var(--cn-touch); text-align: center; }
 .cn-fb-stars input:checked ~ label, .cn-fb-stars label:hover, .cn-fb-stars label:hover ~ label { color: var(--cn-brand); }
 .cn-fb-stars input:focus-visible + label { outline: 2px solid var(--cn-brand); border-radius: 6px; }

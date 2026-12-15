@@ -27,7 +27,7 @@
   --cn-border: #E5E5E5;
   --cn-text: #0A0A0A;
   --cn-text-muted: #525252;
-  --cn-success: #16A34A;
+  --cn-success: #167C3A;
   --cn-warning: #B45309;
   --cn-danger: #DC2626;
 }
@@ -118,6 +118,8 @@ h1, h2, h3, .cn-display {
   --bs-btn-active-color: var(--cn-on-brand);
 }
 .btn-wide { width: 100%; }
+/* Badge laranja do Bootstrap vem com texto branco (3,2:1): texto preto, como todo laranja CN. */
+.text-bg-primary { color: var(--cn-on-brand) !important; }
 
 .card {
   --bs-card-bg: var(--cn-surface);
@@ -146,10 +148,10 @@ h1, h2, h3, .cn-display {
 /* ---------- Zonas, tipos e status ---------- */
 .cn-zone { display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .5rem; border-radius: 999px; font-weight: 700; font-size: .8rem; color: #0A0A0A; }
 .cn-zone-z1 { background: var(--cn-z1); }
-.cn-zone-z2 { background: var(--cn-z2); color: #fff; }
+.cn-zone-z2 { background: var(--cn-z2); }
 .cn-zone-z3 { background: var(--cn-z3); }
 .cn-zone-z4 { background: var(--cn-z4); }
-.cn-zone-z5 { background: var(--cn-z5); color: #fff; }
+.cn-zone-z5 { background: var(--cn-z5); }
 
 .cn-status-planned { border: 1px solid var(--cn-border); }
 .cn-status-completed { color: var(--cn-success); }

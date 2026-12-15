@@ -30,6 +30,9 @@
 #cn-calendar .fc-day-today .fc-daygrid-day-number { color: var(--cn-brand-text); font-weight: 700; }
 #cn-calendar .fc-list-day-cushion { background: var(--cn-surface-2); }
 #cn-calendar .fc-event { cursor: pointer; border-radius: 6px; padding: 1px 3px; }
+/* Foco pelo teclado: contorno na cor do texto, visível sobre qualquer cor de tipo de treino. */
+#cn-calendar .fc-event:focus-visible { outline: 2px solid var(--cn-text); outline-offset: 2px; }
+#cn-calendar .fc-event:focus-visible::after { display: none; }
 #cn-calendar .fc-list-event td { background: transparent; }
 
 .cn-fc-ev { display: flex; align-items: center; gap: .25rem; min-width: 0; font-size: .8rem; line-height: 1.25; }
