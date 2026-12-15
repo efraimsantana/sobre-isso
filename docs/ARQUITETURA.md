@@ -95,3 +95,26 @@ tests/CnEndurance.Tests/
 ## Commits
 
 Pequenos e frequentes, mensagem em pt-BR no formato `feat(<feature>): ...`, `fix(...)`, `test(...)`.
+
+## Estado atual e pendências
+
+**Estado (fechamento do MVP, dez/2026):** Fases 0–6 do roadmap (PLANO.md §8) implementadas na branch `mvp`.
+`dotnet test` cobre unitários + integração (Testcontainers) com testes de acesso indevido por feature (§9). O fluxo
+completo no navegador (convite → vínculo → prescrição por zona → execução com foto → avaliação, viewport de celular)
+está em `tests/CnEndurance.E2E` (Playwright; roda só com `CN_E2E=1` — ver o README do projeto).
+
+Revisão de segurança do fechamento (todo o `src/`): autorização por recurso com 404 em páginas, handlers htmx e
+JSON; URLs pré-assinadas só depois de `CanViewWorkoutDetailsAsync`; exportação só do próprio usuário; exclusão apaga
+treinos, provas, zonas, planos, catálogo, grupos e objetos no MinIO (anonimiza quem tem histórico de terceiros);
+antiforgery em todos os POSTs (inclusive JSON/htmx); sem `Html.Raw` com dado do usuário (só o SVG do QR gerado no
+servidor); `returnUrl` validado com `Url.IsLocalUrl`. Corrigidos: endpoint de Web Push restrito a serviços conhecidos
+(`Notifications:DominiosPush`, evita SSRF) e `/perfil` com rate limit e limite de corpo.
+
+**Pendências conhecidas (pós-MVP):**
+- Testes em aparelhos reais (Android Chrome, iPhone Safari) e auditoria de acessibilidade.
+- Limiares de alerta de carga por treinador (hoje globais em `Load:Alertas`; exige campo + migration).
+- "Aplicar alterações do modelo aos treinos futuros não customizados" (§4.7 a, opcional) — não implementado.
+- HEIC: o servidor não decodifica HEIC cru (o navegador converte para JPEG antes do envio).
+- Sentry (opcional); hoje há OpenTelemetry via OTLP e logs Serilog.
+- Rate limiting por IP depende do `X-Forwarded-For` repassado pelo Caddy; a app não deve ficar exposta sem o proxy.
+- Teste de restauração do backup: roteiro em `docs/DEPLOY.md` §5 (executar mensalmente).

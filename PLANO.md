@@ -417,62 +417,62 @@ Ao encerrar um vínculo, o treinador **perde todo o acesso** aos dados do atleta
 ## 8. Roadmap
 
 ### Fase 0 — Fundação e Docker (≈1 semana)
-- [ ] Solution, projeto Razor Pages .NET 10, projeto de testes
-- [ ] `docker-compose.yml` (PostgreSQL 17, MinIO + criação do bucket, Mailpit) e `.env.example`
-- [ ] EF Core + Npgsql, convenção *snake_case* (`EFCore.NamingConventions`), primeira migration
-- [ ] `IFileStorage` com implementação S3/MinIO (`AWSSDK.S3`, path-style) + URL pré-assinada
-- [ ] Identity com cookies, roles Athlete/Coach, confirmação de e-mail via Mailpit
-- [ ] Identidade visual (seção 11): tokens CSS preto/laranja (tema escuro padrão + claro), fontes Saira + Inter hospedadas localmente, Bootstrap Icons
-- [ ] Enum `Modalidade` e configuração `Modalidades:Habilitadas = ["Corrida"]` desde a primeira migration
-- [ ] Layout mobile-first com navegação inferior estilo app
-- [ ] Manifest + service worker mínimo + ícones de `design/brand/icons/` → app instalável
-- [ ] Serilog, health checks (banco e MinIO), `Dockerfile` da aplicação
+- [x] Solution, projeto Razor Pages .NET 10, projeto de testes
+- [x] `docker-compose.yml` (PostgreSQL 17, MinIO + criação do bucket, Mailpit) e `.env.example`
+- [x] EF Core + Npgsql, convenção *snake_case* (`EFCore.NamingConventions`), primeira migration
+- [x] `IFileStorage` com implementação S3/MinIO (`AWSSDK.S3`, path-style) + URL pré-assinada
+- [x] Identity com cookies, roles Athlete/Coach, confirmação de e-mail via Mailpit
+- [x] Identidade visual (seção 11): tokens CSS preto/laranja (tema escuro padrão + claro), fontes Saira + Inter hospedadas localmente, Bootstrap Icons
+- [x] Enum `Modalidade` e configuração `Modalidades:Habilitadas = ["Corrida"]` desde a primeira migration
+- [x] Layout mobile-first com navegação inferior estilo app
+- [x] Manifest + service worker mínimo + ícones de `design/brand/icons/` → app instalável
+- [x] Serilog, health checks (banco e MinIO), `Dockerfile` da aplicação
 
 ### Fase 1 — Perfis, vínculo, convites e grupos (≈1,5 semana)
-- [ ] Cadastro com papel(éis), termos e consentimento de dados de saúde (treinador sem aprovação)
-- [ ] Perfil de atleta/treinador, ativar segundo papel, preferência **km/milhas** e tema
-- [ ] `UnitFormatter` (km ⇄ milhas, pace) com testes
-- [ ] Busca de treinador + **link e QR code de convite**
-- [ ] Solicitação → aceitar/recusar/cancelar/encerrar vínculo, **vários treinadores ativos por atleta**
-- [ ] **Grupos de atletas**
-- [ ] Handlers de autorização + testes de acesso indevido
+- [x] Cadastro com papel(éis), termos e consentimento de dados de saúde (treinador sem aprovação)
+- [x] Perfil de atleta/treinador, ativar segundo papel, preferência **km/milhas** e tema
+- [x] `UnitFormatter` (km ⇄ milhas, pace) com testes
+- [x] Busca de treinador + **link e QR code de convite**
+- [x] Solicitação → aceitar/recusar/cancelar/encerrar vínculo, **vários treinadores ativos por atleta**
+- [x] **Grupos de atletas**
+- [x] Handlers de autorização + testes de acesso indevido
 
 ### Fase 2 — Zonas, catálogo e prescrição (≈2,5 semanas)
-- [ ] **Zonas do atleta** + modelo padrão do treinador + `ZoneResolver` (com testes unitários)
-- [ ] CRUD do catálogo com editor de passos (htmx) e alvos por zona/pace/FC/RPE
-- [ ] Estimativa automática de distância/duração
-- [ ] Treino avulso no calendário do atleta
-- [ ] Envio para vários atletas **e grupos** (snapshot + AssignmentBatch + desfazer)
-- [ ] Customização por atleta, duplicar, remarcar, excluir
+- [x] **Zonas do atleta** + modelo padrão do treinador + `ZoneResolver` (com testes unitários)
+- [x] CRUD do catálogo com editor de passos (htmx) e alvos por zona/pace/FC/RPE
+- [x] Estimativa automática de distância/duração
+- [x] Treino avulso no calendário do atleta
+- [x] Envio para vários atletas **e grupos** (snapshot + AssignmentBatch + desfazer)
+- [x] Customização por atleta, duplicar, remarcar, excluir
 
 ### Fase 3 — Calendário, provas e planos (≈2 semanas)
-- [ ] Endpoint JSON de eventos por período (filtrado por permissão; treinos de outros treinadores resumidos)
-- [ ] FullCalendar: mês/semana/lista; arrastar para remarcar; cor por treinador/tipo; aviso de conflito no mesmo dia
-- [ ] Tela "Hoje" do atleta
-- [ ] **Provas e objetivos** no calendário
-- [ ] **Copiar semana** (mesma pessoa, outro atleta, grupo)
-- [ ] **Planos de N semanas**: editor em grade e aplicação a atletas/grupos
+- [x] Endpoint JSON de eventos por período (filtrado por permissão; treinos de outros treinadores resumidos)
+- [x] FullCalendar: mês/semana/lista; arrastar para remarcar; cor por treinador/tipo; aviso de conflito no mesmo dia
+- [x] Tela "Hoje" do atleta
+- [x] **Provas e objetivos** no calendário
+- [x] **Copiar semana** (mesma pessoa, outro atleta, grupo)
+- [x] **Planos de N semanas**: editor em grade e aplicação a atletas/grupos
 
 ### Fase 4 — Execução, feedback e carga (≈2 semanas)
-- [ ] Registro de execução (RPE, sensação, dor, métricas, comentário)
-- [ ] Upload de fotos para o MinIO: compressão no cliente, conversão HEIC, miniatura, remoção de EXIF, **máx. 5 fotos × 10 MB**
-- [ ] Conversa atleta ↔ treinador e avaliação do treinador
-- [ ] **Carga de treino**: sRPE, volume/carga semanal, gráficos
-- [ ] **Alertas** (aumento brusco, dor, treinos não realizados) no painel do treinador
+- [x] Registro de execução (RPE, sensação, dor, métricas, comentário)
+- [x] Upload de fotos para o MinIO: compressão no cliente, conversão HEIC (no navegador), miniatura, remoção de EXIF, **máx. 5 fotos × 10 MB**
+- [x] Conversa atleta ↔ treinador e avaliação do treinador
+- [x] **Carga de treino**: sRPE, volume/carga semanal, gráficos
+- [x] **Alertas** (aumento brusco, dor, treinos não realizados) no painel do treinador
 
 ### Fase 5 — Notificações e polimento (≈1 semana)
-- [ ] Notificações in-app
-- [ ] Web Push (VAPID): novo treino, lembrete do treino de amanhã, treino registrado, avaliação/comentário, alertas
-- [ ] E-mail para solicitações de vínculo
-- [ ] Cache offline da semana, tela offline
-- [ ] Acessibilidade e testes em aparelhos reais (Android Chrome, iPhone Safari)
+- [x] Notificações in-app
+- [x] Web Push (VAPID): novo treino, lembrete do treino de amanhã, treino registrado, avaliação/comentário, alertas
+- [x] E-mail para solicitações de vínculo
+- [x] Cache offline da semana, tela offline
+- [ ] Acessibilidade e testes em aparelhos reais (Android Chrome, iPhone Safari) — E2E em viewport de celular (Playwright) feito; falta rodada em aparelhos reais e auditoria de acessibilidade
 
 ### Fase 6 — LGPD e produção (≈1,5 semana)
-- [ ] Exportar dados (JSON + ZIP de fotos) e excluir conta (inclui apagar objetos no MinIO)
-- [ ] Política de privacidade e termos; registro de consentimento
-- [ ] `docker-compose.prod.yml` com Caddy (HTTPS), usuário MinIO restrito, portas internas fechadas
-- [ ] Backups automáticos (`pg_dump` + `mc mirror`) e teste de restauração
-- [ ] CI/CD (GitHub Actions → registry → VPS), rate limiting, monitoramento (OpenTelemetry / Sentry)
+- [x] Exportar dados (JSON + ZIP de fotos) e excluir conta (inclui apagar objetos no MinIO)
+- [x] Política de privacidade e termos; registro de consentimento
+- [x] `docker-compose.prod.yml` com Caddy (HTTPS), usuário MinIO restrito, portas internas fechadas
+- [x] Backups automáticos (`pg_dump` + `mc mirror`) e teste de restauração (roteiro em docs/DEPLOY.md §5; executar mensalmente)
+- [x] CI/CD (GitHub Actions → registry → VPS), rate limiting, monitoramento (OpenTelemetry; Sentry fora do MVP)
 
 **Estimativa do MVP (fases 0–6): 11–13 semanas** para uma pessoa em tempo parcial-alto.
 
