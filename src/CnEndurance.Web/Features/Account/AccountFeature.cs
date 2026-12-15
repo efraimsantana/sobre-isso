@@ -1,0 +1,11 @@
+namespace CnEndurance.Web.Features.Account;
+
+/// <summary>Feature Account — cadastro, login, perfis, consentimento LGPD.</summary>
+public static class AccountFeature
+{
+    /// <summary>Registra os serviços da feature. Já é chamado em Program.cs — preencha aqui, não mexa em Program.cs.</summary>
+    public static IServiceCollection AddAccountFeature(this IServiceCollection services, IConfiguration configuration)
+    {
+        return services;
+    }
+}
