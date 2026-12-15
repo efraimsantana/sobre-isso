@@ -26,6 +26,7 @@ public class ProfileModel(
     public AtletaInput Atleta { get; set; } = new();
     public TreinadorInput Treinador { get; set; } = new();
 
+    public string NomeAtual { get; private set; } = "";
     public string Email { get; private set; } = "";
     public string? FotoUrl { get; private set; }
     public bool EhAtleta { get; private set; }
@@ -205,6 +206,7 @@ public class ProfileModel(
         var user = await db.Users.AsNoTracking()
             .Include(u => u.AthleteProfile).Include(u => u.CoachProfile)
             .SingleAsync(u => u.Id == currentUser.Id);
+        NomeAtual = user.Nome;
         Email = user.Email ?? "";
         FotoUrl = await fotos.UrlAsync(user.FotoPerfilKey);
         EhAtleta = currentUser.IsAthlete;

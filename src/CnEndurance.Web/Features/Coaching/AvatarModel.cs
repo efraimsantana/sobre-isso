@@ -7,7 +7,7 @@ public sealed record AvatarModel(string Nome, string? Url, int Tamanho = 44, str
     {
         get
         {
-            var partes = Nome.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var partes = (Nome ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
             return partes.Length switch
             {
                 0 => "?",

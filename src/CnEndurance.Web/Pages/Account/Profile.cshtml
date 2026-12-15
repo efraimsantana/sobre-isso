@@ -9,9 +9,9 @@
 <partial name="_StatusMessage" model="Model.StatusMessage" />
 
 <div class="d-flex align-items-center gap-3 mb-3">
-    <partial name="/Pages/Coaching/_Avatar.cshtml" model="new AvatarModel(Model.Dados.Nome, Model.FotoUrl, 72)" />
+    <partial name="/Pages/Coaching/_Avatar.cshtml" model="new AvatarModel(Model.NomeAtual, Model.FotoUrl, 72)" />
     <div class="flex-grow-1 min-w-0">
-        <h1 class="h4 mb-0 text-truncate">@Model.Dados.Nome</h1>
+        <h1 class="h4 mb-0 text-truncate">@Model.NomeAtual</h1>
         <div class="text-muted small text-truncate">@Model.Email</div>
         <div class="mt-1 d-flex gap-1 flex-wrap">
             @if (Model.EhAtleta) { <span class="cn-tag"><i class="bi bi-person-arms-up" aria-hidden="true"></i> Atleta</span> }
