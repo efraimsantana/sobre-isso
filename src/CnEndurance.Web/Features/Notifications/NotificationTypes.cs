@@ -42,4 +42,15 @@ public static class NotificationTypes
         AlertaCarga => "bi-exclamation-triangle",
         _ => "bi-bell",
     };
+
+    /// <summary>
+    /// Classe de cor do ícone por tipo (DESIGN.md): só os tipos com sentido de status ganham cor;
+    /// o resto fica neutro, para o laranja continuar escasso na central.
+    /// </summary>
+    public static string? TomIcone(string tipo) => tipo switch
+    {
+        AlertaCarga => "cn-ico-atencao",
+        TreinoRegistrado or VinculoAceito => "cn-ico-ok",
+        _ => null,
+    };
 }

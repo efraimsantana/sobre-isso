@@ -21,7 +21,7 @@
 </div>
 
 <form method="post" asp-page-handler="Foto" enctype="multipart/form-data" class="d-flex gap-2 align-items-center mb-2">
-    <label class="btn btn-outline-primary btn-sm mb-0">
+    <label class="btn btn-outline-secondary btn-sm mb-0">
         <i class="bi bi-camera" aria-hidden="true"></i> Trocar foto
         <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" class="d-none" onchange="this.form.submit()" />
     </label>
@@ -204,7 +204,7 @@
 @* ---------- Ativar segundo papel ---------- *@
 @if (!Model.EhAtleta || !Model.EhTreinador)
 {
-    <div class="card mb-3 cn-card-accent" id="papel">
+    <div class="card mb-3" id="papel">
         <div class="card-body">
             @if (!Model.EhTreinador)
             {

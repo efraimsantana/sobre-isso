@@ -8,7 +8,7 @@
     @if (Model.NaoLidas > 0)
     {
         <form method="post" asp-page-handler="Todas" class="m-0">
-            <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-check2-all" aria-hidden="true"></i> Marcar todas como lidas</button>
+            <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-check2-all" aria-hidden="true"></i> Marcar todas como lidas</button>
         </form>
     }
 </div>
@@ -16,7 +16,7 @@
 @* Web Push: o pedido de permissão só acontece num toque (exigência do iOS). *@
 <div id="cn-push-card" class="card mb-3 d-none" data-vapid-key="@Model.VapidPublicKey">
     <div class="card-body d-flex align-items-center gap-3">
-        <i class="bi bi-phone-vibrate fs-3 text-brand" aria-hidden="true"></i>
+        <i class="bi bi-phone-vibrate fs-3 text-muted" aria-hidden="true"></i>
         <div class="flex-grow-1">
             <div class="fw-semibold" data-push-titulo>Receba avisos no celular</div>
             <div class="small text-muted" data-push-texto>Novo treino, lembrete do treino de amanhã e recados do treinador.</div>

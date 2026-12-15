@@ -2,14 +2,19 @@
 @model Notification
 @{
     var lida = Model.LidaEm is not null;
+    // Não lida: tom de superfície acima + ponto laranja; o ícone segue o sentido do tipo (atenção, sucesso) ou o texto.
+    var tomIcone = lida ? "text-muted" : NotificationTypes.TomIcone(Model.Tipo) ?? "";
 }
-<li id="notif-@Model.Id" class="card mb-2 cn-notif @(lida ? "opacity-75" : "cn-card-accent")">
+<li id="notif-@Model.Id" class="card mb-2 cn-notif @(lida ? "cn-notif-lida" : "cn-notif-nova")">
     <div class="card-body d-flex gap-3 py-2 px-3">
-        <i class="bi @NotificationTypes.Icone(Model.Tipo) fs-4 @(lida ? "text-muted" : "text-brand")" aria-hidden="true"></i>
+        <i class="bi @NotificationTypes.Icone(Model.Tipo) fs-4 @tomIcone" aria-hidden="true"></i>
         <form method="post" asp-page="/Notifications/Index" asp-page-handler="Abrir" asp-route-id="@Model.Id" class="flex-grow-1 m-0">
             <button type="submit" class="btn btn-link text-start text-reset text-decoration-none p-0 w-100 border-0" style="min-height:auto">
                 <span class="d-flex justify-content-between gap-2">
-                    <span class="@(lida ? "" : "fw-semibold")">@Model.Titulo</span>
+                    <span class="@(lida ? "" : "fw-semibold")">
+                        @if (!lida) { <span class="cn-notif-ponto" aria-hidden="true"></span><span class="visually-hidden">Não lida: </span> }
+                        @Model.Titulo
+                    </span>
                     <small class="text-muted text-nowrap">@TempoRelativo.Formatar(Model.CriadoEm, DateTime.UtcNow)</small>
                 </span>
                 @if (!string.IsNullOrEmpty(Model.Mensagem))

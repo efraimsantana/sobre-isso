@@ -15,6 +15,16 @@
   --cn-success: #34D27B;
   --cn-warning: #F5B544;
   --cn-danger: #F26B6B;
+  /* Texto de status sobre fundo/superfície (no escuro, a própria cor já passa de 6:1). */
+  --cn-danger-text: #F26B6B;
+  /* Borda de controle neutro (botão secundário, segmentado): visível sem gritar. */
+  --cn-border-strong: #3D3D3D;
+  /* Triplos RGB para as utilidades do Bootstrap (text-success, text-bg-*…). */
+  --cn-success-rgb: 52, 210, 123;
+  --cn-warning-rgb: 245, 181, 68;
+  --cn-danger-rgb: 242, 107, 107;
+  --cn-brand-text-rgb: 253, 86, 2;
+  --cn-tint: 14%;
 }
 
 [data-bs-theme="light"] {
@@ -30,6 +40,14 @@
   --cn-success: #167C3A;
   --cn-warning: #B45309;
   --cn-danger: #DC2626;
+  /* #DC2626 fica em 4,4:1 sobre o fundo #F5F5F5: texto de erro usa o vermelho mais fechado (6,0:1). */
+  --cn-danger-text: #B91C1C;
+  --cn-border-strong: #CFCFCF;
+  --cn-success-rgb: 22, 124, 58;
+  --cn-warning-rgb: 180, 83, 9;
+  --cn-danger-rgb: 185, 28, 28;
+  --cn-brand-text-rgb: 194, 65, 12;
+  --cn-tint: 10%;
 }
 
 :root {
@@ -43,6 +61,11 @@
   --cn-mod-corrida: #FD5602;
   --cn-mod-ciclismo: #3B82F6;
   --cn-mod-natacao: #06B6D4;
+
+  /* Estados do laranja (botão primário) e tintas: cor de status misturada à superfície,
+     sem transparência, para o contraste não depender do que está atrás. */
+  --cn-brand-hover: #FF6A1F;
+  --cn-brand-pressed: #E14C00;
 
   --cn-radius: 12px;
   --cn-font-display: 'Saira', 'Inter', system-ui, sans-serif;
@@ -64,15 +87,60 @@
   --bs-primary: var(--cn-brand);
   --bs-primary-rgb: 253, 86, 2;
   --bs-link-color: var(--cn-brand-text);
-  --bs-link-color-rgb: 253, 86, 2;
+  --bs-link-color-rgb: var(--cn-brand-text-rgb);
   --bs-link-hover-color: var(--cn-brand);
+  --bs-link-hover-color-rgb: var(--cn-brand-text-rgb);
+  --bs-secondary-bg: var(--cn-surface-2);
+  --bs-emphasis-color: var(--cn-text);
+  --bs-font-sans-serif: var(--cn-font-body);
+  --bs-focus-ring-color: rgba(253, 86, 2, .35);
+
+  /* Tintas de status: fundo do alerta, borda e cor do texto/ícone. */
+  --cn-brand-bg: color-mix(in srgb, var(--cn-brand) var(--cn-tint), var(--cn-surface));
+  --cn-success-bg: color-mix(in srgb, var(--cn-success) var(--cn-tint), var(--cn-surface));
+  --cn-warning-bg: color-mix(in srgb, var(--cn-warning) var(--cn-tint), var(--cn-surface));
+  --cn-danger-bg: color-mix(in srgb, var(--cn-danger) var(--cn-tint), var(--cn-surface));
+  --cn-brand-line: color-mix(in srgb, var(--cn-brand) 45%, var(--cn-surface));
+  --cn-success-line: color-mix(in srgb, var(--cn-success) 45%, var(--cn-surface));
+  --cn-warning-line: color-mix(in srgb, var(--cn-warning) 45%, var(--cn-surface));
+  --cn-danger-line: color-mix(in srgb, var(--cn-danger) 45%, var(--cn-surface));
+
+  /* Camada semântica do Bootstrap (compilada em azul/verde/vermelho próprios) mapeada nos status CN.
+     "info" não tem matiz na paleta: vira neutro. */
   --bs-success: var(--cn-success);
   --bs-warning: var(--cn-warning);
   --bs-danger: var(--cn-danger);
-  --bs-font-sans-serif: var(--cn-font-body);
-  --bs-focus-ring-color: rgba(253, 86, 2, .35);
+  --bs-success-rgb: var(--cn-success-rgb);
+  --bs-warning-rgb: var(--cn-warning-rgb);
+  --bs-danger-rgb: var(--cn-danger-rgb);
+  --bs-primary-text-emphasis: var(--cn-brand-text);
+  --bs-success-text-emphasis: var(--cn-success);
+  --bs-warning-text-emphasis: var(--cn-warning);
+  --bs-danger-text-emphasis: var(--cn-danger-text);
+  --bs-info-text-emphasis: var(--cn-text);
+  --bs-secondary-text-emphasis: var(--cn-text);
+  --bs-primary-bg-subtle: var(--cn-brand-bg);
+  --bs-success-bg-subtle: var(--cn-success-bg);
+  --bs-warning-bg-subtle: var(--cn-warning-bg);
+  --bs-danger-bg-subtle: var(--cn-danger-bg);
+  --bs-info-bg-subtle: var(--cn-surface-2);
+  --bs-secondary-bg-subtle: var(--cn-surface-2);
+  --bs-primary-border-subtle: var(--cn-brand-line);
+  --bs-success-border-subtle: var(--cn-success-line);
+  --bs-warning-border-subtle: var(--cn-warning-line);
+  --bs-danger-border-subtle: var(--cn-danger-line);
+  --bs-info-border-subtle: var(--cn-border-strong);
+  --bs-secondary-border-subtle: var(--cn-border-strong);
+  --bs-form-valid-color: var(--cn-success);
+  --bs-form-valid-border-color: var(--cn-success);
+  --bs-form-invalid-color: var(--cn-danger-text);
+  --bs-form-invalid-border-color: var(--cn-danger);
 }
-[data-bs-theme="light"] { --bs-link-color-rgb: 194, 65, 12; }
+
+/* Superfícies do navegador: seleção, cursor, controles nativos e barra de rolagem na paleta. */
+::selection { background: color-mix(in srgb, var(--cn-brand) 35%, var(--cn-bg)); color: var(--cn-text); }
+html { accent-color: var(--cn-brand); scrollbar-color: var(--cn-border-strong) var(--cn-bg); }
+input, textarea, [contenteditable] { caret-color: var(--cn-brand); }
 
 body {
   font-family: var(--cn-font-body);
@@ -93,16 +161,16 @@ h1, h2, h3, .cn-display {
 .text-brand { color: var(--cn-brand-text) !important; }
 
 /* Botões: laranja com texto PRETO (contraste AA). Altura mínima de toque 44px. */
-.btn { min-height: var(--cn-touch); border-radius: var(--cn-radius); font-weight: 600; }
+.btn { min-height: var(--cn-touch); border-radius: var(--cn-radius); font-weight: 600; --bs-btn-focus-box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
 .btn-primary {
   --bs-btn-bg: var(--cn-brand);
   --bs-btn-border-color: var(--cn-brand);
   --bs-btn-color: var(--cn-on-brand);
-  --bs-btn-hover-bg: #ff6a1f;
-  --bs-btn-hover-border-color: #ff6a1f;
+  --bs-btn-hover-bg: var(--cn-brand-hover);
+  --bs-btn-hover-border-color: var(--cn-brand-hover);
   --bs-btn-hover-color: var(--cn-on-brand);
-  --bs-btn-active-bg: #e14c00;
-  --bs-btn-active-border-color: #e14c00;
+  --bs-btn-active-bg: var(--cn-brand-pressed);
+  --bs-btn-active-border-color: var(--cn-brand-pressed);
   --bs-btn-active-color: var(--cn-on-brand);
   --bs-btn-disabled-bg: var(--cn-brand);
   --bs-btn-disabled-border-color: var(--cn-brand);
@@ -115,11 +183,116 @@ h1, h2, h3, .cn-display {
   --bs-btn-hover-border-color: var(--cn-brand);
   --bs-btn-hover-color: var(--cn-on-brand);
   --bs-btn-active-bg: var(--cn-brand);
+  --bs-btn-active-border-color: var(--cn-brand);
+  --bs-btn-active-color: var(--cn-on-brand);
+  --bs-btn-disabled-color: var(--cn-brand-text);
+  --bs-btn-disabled-border-color: var(--cn-brand);
+}
+/* Secundário: neutro de verdade (o cinza compilado do Bootstrap fica em 4,2:1 no escuro). */
+.btn-outline-secondary {
+  --bs-btn-color: var(--cn-text);
+  --bs-btn-border-color: var(--cn-border-strong);
+  --bs-btn-hover-bg: var(--cn-surface-2);
+  --bs-btn-hover-border-color: var(--cn-text-muted);
+  --bs-btn-hover-color: var(--cn-text);
+  --bs-btn-active-bg: var(--cn-surface-2);
+  --bs-btn-active-border-color: var(--cn-text);
+  --bs-btn-active-color: var(--cn-text);
+  --bs-btn-disabled-color: var(--cn-text-muted);
+  --bs-btn-disabled-border-color: var(--cn-border);
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--cn-danger-text);
+  --bs-btn-border-color: var(--cn-danger-line);
+  --bs-btn-hover-bg: var(--cn-danger-bg);
+  --bs-btn-hover-border-color: var(--cn-danger);
+  --bs-btn-hover-color: var(--cn-danger-text);
+  --bs-btn-active-bg: var(--cn-danger-bg);
+  --bs-btn-active-border-color: var(--cn-danger);
+  --bs-btn-active-color: var(--cn-danger-text);
+  --bs-btn-focus-box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--cn-danger) 35%, transparent);
+}
+.btn-danger {
+  --bs-btn-bg: var(--cn-danger);
+  --bs-btn-border-color: var(--cn-danger);
+  --bs-btn-color: var(--cn-on-brand);
+  --bs-btn-hover-bg: var(--cn-danger-text);
+  --bs-btn-hover-border-color: var(--cn-danger-text);
+  --bs-btn-hover-color: var(--cn-on-brand);
+  --bs-btn-active-bg: var(--cn-danger-text);
   --bs-btn-active-color: var(--cn-on-brand);
 }
+[data-bs-theme="light"] .btn-danger { --bs-btn-color: #FFFFFF; --bs-btn-hover-color: #FFFFFF; --bs-btn-active-color: #FFFFFF; }
+.btn-link { --bs-btn-focus-box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
+
+/* Escolha segmentada (unidade, tema, origem…): as opções ficam neutras e só a marcada leva laranja,
+   em tinta, para não competir com o botão primário da tela (The Laranja Escasso Rule). */
+.btn-check + .btn-outline-primary {
+  --bs-btn-color: var(--cn-text);
+  --bs-btn-border-color: var(--cn-border-strong);
+  --bs-btn-hover-bg: var(--cn-surface-2);
+  --bs-btn-hover-border-color: var(--cn-text-muted);
+  --bs-btn-hover-color: var(--cn-text);
+}
+.btn-check:checked + .btn-outline-primary,
+.btn-check + .btn-outline-primary:active {
+  background-color: var(--cn-brand-bg);
+  border-color: var(--cn-brand);
+  color: var(--cn-brand-text);
+  position: relative; z-index: 1;
+}
+.btn-check:checked + .btn-outline-secondary { background-color: var(--cn-surface-2); border-color: var(--cn-text); color: var(--cn-text); }
+.btn-check:focus-visible + .btn { box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
+
 .btn-wide { width: 100%; }
 /* Badge laranja do Bootstrap vem com texto branco (3,2:1): texto preto, como todo laranja CN. */
 .text-bg-primary { color: var(--cn-on-brand) !important; }
+/* Badges neutros (passo 1·2·3, "arquivado", "somente leitura", tags de plano): tom de superfície, não o cinza #6C757D. */
+.text-bg-secondary, .text-bg-dark {
+  background-color: var(--cn-surface-2) !important;
+  color: var(--cn-text) !important;
+  box-shadow: inset 0 0 0 1px var(--cn-border-strong);
+}
+.text-bg-success { background-color: var(--cn-success-bg) !important; color: var(--cn-success) !important; box-shadow: inset 0 0 0 1px var(--cn-success-line); }
+.text-bg-warning { background-color: var(--cn-warning-bg) !important; color: var(--cn-warning) !important; box-shadow: inset 0 0 0 1px var(--cn-warning-line); }
+.text-bg-danger { background-color: var(--cn-danger-bg) !important; color: var(--cn-danger-text) !important; box-shadow: inset 0 0 0 1px var(--cn-danger-line); }
+
+/* Alertas: tinta de status no fundo, borda da mesma cor, texto do corpo (lê melhor que texto todo colorido)
+   e o ícone, se houver, na cor do status. */
+.alert { --bs-alert-color: var(--cn-text); --bs-alert-link-color: var(--cn-brand-text); }
+.alert > .bi:first-child { color: var(--bs-alert-icon, inherit); }
+.alert-success { --bs-alert-icon: var(--cn-success); }
+.alert-warning { --bs-alert-icon: var(--cn-warning); }
+.alert-danger { --bs-alert-icon: var(--cn-danger-text); }
+.alert-secondary, .alert-info { --bs-alert-icon: var(--cn-text-muted); }
+
+/* Listas: item ativo em tinta de laranja (o padrão compilado é azul #0D6EFD). */
+.list-group {
+  --bs-list-group-bg: var(--cn-surface);
+  --bs-list-group-border-color: var(--cn-border);
+  --bs-list-group-color: var(--cn-text);
+  --bs-list-group-action-color: var(--cn-text);
+  --bs-list-group-action-hover-color: var(--cn-text);
+  --bs-list-group-action-hover-bg: var(--cn-surface-2);
+  --bs-list-group-action-active-color: var(--cn-text);
+  --bs-list-group-action-active-bg: var(--cn-surface-2);
+  --bs-list-group-active-bg: var(--cn-brand-bg);
+  --bs-list-group-active-border-color: var(--cn-brand-line);
+  --bs-list-group-active-color: var(--cn-text);
+}
+.dropdown-menu {
+  --bs-dropdown-bg: var(--cn-surface-2);
+  --bs-dropdown-border-color: var(--cn-border-strong);
+  --bs-dropdown-link-color: var(--cn-text);
+  --bs-dropdown-link-hover-bg: var(--cn-surface);
+  --bs-dropdown-link-active-bg: var(--cn-brand-bg);
+  --bs-dropdown-link-active-color: var(--cn-text);
+}
+
+/* Ícone de seção com sentido: atenção/sucesso/perigo, sem gastar o laranja. */
+.cn-ico-ok { color: var(--cn-success); }
+.cn-ico-atencao { color: var(--cn-warning); }
+.cn-ico-perigo { color: var(--cn-danger-text); }
 
 .card {
   --bs-card-bg: var(--cn-surface);
@@ -135,7 +308,30 @@ h1, h2, h3, .cn-display {
   min-height: var(--cn-touch);
 }
 .form-control:focus, .form-select:focus { border-color: var(--cn-brand); box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); background-color: var(--cn-surface-2); color: var(--cn-text); }
-.form-check-input:checked { background-color: var(--cn-brand); border-color: var(--cn-brand); }
+.form-check-input { background-color: var(--cn-surface-2); border-color: var(--cn-border-strong); }
+.form-check-input:checked, .form-check-input[type="checkbox"]:indeterminate { background-color: var(--cn-brand); border-color: var(--cn-brand); }
+/* Foco do checkbox/switch: anel laranja (o compilado é azul #86B7FE). */
+.form-check-input:focus { border-color: var(--cn-brand); box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
+/* Marca do checkbox e botão do switch em preto sobre o laranja (The Preto-sobre-Laranja Rule). */
+.form-check-input:checked[type="checkbox"] {
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%230A0A0A' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+}
+.form-check-input:checked[type="radio"] {
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%230A0A0A'/%3e%3c/svg%3e");
+}
+.form-switch .form-check-input:focus:not(:checked) {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23FD5602'/%3e%3c/svg%3e");
+}
+.form-switch .form-check-input:checked {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%230A0A0A'/%3e%3c/svg%3e");
+}
+.form-range::-webkit-slider-thumb { background-color: var(--cn-brand); }
+.form-range::-moz-range-thumb { background-color: var(--cn-brand); }
+.form-range:focus::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--cn-bg), 0 0 0 .25rem var(--bs-focus-ring-color); }
+/* Campo inválido: borda e mensagem no vermelho CN (texto legível nos dois temas). */
+.form-control.is-invalid, .form-select.is-invalid, .was-validated .form-control:invalid { border-color: var(--cn-danger); }
+.field-validation-error, .validation-summary-errors, .invalid-feedback { color: var(--cn-danger-text); }
+.input-validation-error { border-color: var(--cn-danger) !important; }
 
 /* Faixas diagonais (traços de velocidade do logo) — usar com moderação */
 .cn-stripes {
@@ -198,3 +394,10 @@ h1, h2, h3, .cn-display {
 
 /* Logos por tema */
 [data-bs-theme="dark"] .cn-only-light, [data-bs-theme="light"] .cn-only-dark { display: none !important; }
+
+/* ---------- Notificações ---------- */
+/* Nova: sobe um tom de superfície (The Tom antes de Sombra Rule) e leva um ponto laranja; lida: recua para o texto suave. */
+.cn-notif-nova { --bs-card-bg: var(--cn-surface-2); --bs-card-border-color: var(--cn-border-strong); }
+.cn-notif-lida { --bs-card-bg: var(--cn-bg); }
+.cn-notif-lida button > span > span:first-child { color: var(--cn-text-muted); }
+.cn-notif-ponto { display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: var(--cn-brand); margin-right: .4rem; vertical-align: .1em; }

@@ -5,7 +5,7 @@
   --fc-neutral-bg-color: var(--cn-surface-2);
   --fc-neutral-text-color: var(--cn-text-muted);
   --fc-list-event-hover-bg-color: var(--cn-surface-2);
-  --fc-today-bg-color: rgba(253, 86, 2, .10);
+  --fc-today-bg-color: var(--cn-brand-bg);
   --fc-button-text-color: var(--cn-text);
   --fc-button-bg-color: var(--cn-surface-2);
   --fc-button-border-color: var(--cn-border);

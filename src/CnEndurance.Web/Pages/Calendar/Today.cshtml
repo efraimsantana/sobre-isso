@@ -23,7 +23,7 @@
     @if (Model.Pendentes.Count > 0)
     {
         <section class="mb-4" aria-labelledby="sec-pendentes">
-            <h2 class="h5" id="sec-pendentes"><i class="bi bi-person-plus text-brand" aria-hidden="true"></i> Solicitações pendentes (@Model.Pendentes.Count)</h2>
+            <h2 class="h5" id="sec-pendentes"><i class="bi bi-person-plus text-muted" aria-hidden="true"></i> Solicitações pendentes (@Model.Pendentes.Count)</h2>
             <div class="list-group">
                 @foreach (var s in Model.Pendentes.Take(5))
                 {
@@ -37,13 +37,13 @@
     }
 
     <section class="mb-4" aria-labelledby="sec-alertas">
-        <h2 class="h5" id="sec-alertas"><i class="bi bi-activity text-brand" aria-hidden="true"></i> Alertas de carga e dor</h2>
+        <h2 class="h5" id="sec-alertas"><i class="bi bi-activity @(Model.Alertas.Count > 0 ? "cn-ico-atencao" : "text-muted")" aria-hidden="true"></i> Alertas de carga e dor</h2>
         <partial name="/Pages/Load/_LoadAlertsPanel.cshtml" model="new LoadAlertsPanelVm(Model.Alertas, true)" />
         @if (Model.Alertas.Count > 0) { <a class="small" href="/alertas">Ver todos</a> }
     </section>
 
     <section class="mb-4" aria-labelledby="sec-avaliar">
-        <h2 class="h5" id="sec-avaliar"><i class="bi bi-clipboard-check text-brand" aria-hidden="true"></i> Aguardando sua avaliação</h2>
+        <h2 class="h5" id="sec-avaliar"><i class="bi bi-clipboard-check text-muted" aria-hidden="true"></i> Aguardando sua avaliação</h2>
         @if (p.AguardandoAvaliacao.Count == 0)
         {
             <p class="small text-muted">Tudo avaliado. 👊</p>
@@ -66,7 +66,7 @@
     </section>
 
     <section class="mb-4" aria-labelledby="sec-semtreino">
-        <h2 class="h5" id="sec-semtreino"><i class="bi bi-calendar-x text-brand" aria-hidden="true"></i> Sem treino na próxima semana</h2>
+        <h2 class="h5" id="sec-semtreino"><i class="bi bi-calendar-x text-muted" aria-hidden="true"></i> Sem treino na próxima semana</h2>
         <p class="small text-muted mb-2">Semana de @Datas.Curta(p.ProximaSemanaInicio) a @Datas.Curta(p.ProximaSemanaInicio.AddDays(6)) (treinos seus).</p>
         @if (p.SemTreinoNaProximaSemana.Count == 0)
         {
@@ -87,7 +87,7 @@
     </section>
 
     <section class="mb-4" aria-labelledby="sec-provas">
-        <h2 class="h5" id="sec-provas"><i class="bi bi-flag-fill text-brand" aria-hidden="true"></i> Provas próximas</h2>
+        <h2 class="h5" id="sec-provas"><i class="bi bi-flag-fill text-muted" aria-hidden="true"></i> Provas próximas</h2>
         @if (p.ProvasProximas.Count == 0)
         {
             <p class="small text-muted">Nenhuma prova dos seus atletas nos próximos @ITodayService.DiasProvasProximas dias.</p>
