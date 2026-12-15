@@ -40,7 +40,7 @@
     <section class="mb-4" aria-labelledby="sec-alertas">
         <h2 class="h5" id="sec-alertas"><i class="bi bi-activity @(Model.Alertas.Count > 0 ? "cn-ico-atencao" : "text-muted")" aria-hidden="true"></i> Alertas de carga e dor</h2>
         <partial name="/Pages/Load/_LoadAlertsPanel.cshtml" model="new LoadAlertsPanelVm(Model.Alertas, true)" />
-        @if (Model.Alertas.Count > 0) { <a class="small" href="/alertas">Ver todos</a> }
+        @if (Model.Alertas.Count > 0) { <a class="small cn-alvo" href="/alertas">Ver todos</a> }
     </section>
 
     <section class="mb-4" aria-labelledby="sec-avaliar">
@@ -192,7 +192,7 @@
 <section class="mb-4" aria-labelledby="sec-proximos">
     <div class="d-flex justify-content-between align-items-center">
         <h2 class="h5 mb-2" id="sec-proximos">Próximos treinos</h2>
-        <a class="small" href="/calendario">Calendário <i class="bi bi-chevron-right"></i></a>
+        <a class="small cn-alvo" href="/calendario">Calendário <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
     </div>
     @if (h.Proximos.Count == 0)
     {

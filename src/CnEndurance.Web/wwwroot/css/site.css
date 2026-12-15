@@ -389,6 +389,17 @@ a:not(.btn):focus-visible, summary:focus-visible {
   color: var(--cn-text-muted); text-decoration: none;
 }
 .cn-icone-toque:hover { color: var(--cn-text); }
+
+/* Alvos de toque de 44px (DESIGN.md) em controles de texto, sem mudar o layout: o respiro vertical
+   entra como padding e sai como margem negativa. 1lh é a altura da linha do próprio elemento. */
+.cn-alvo, summary {
+  --cn-alvo-folga: max(0px, calc((var(--cn-touch) - 1lh) / 2));
+  padding-block: var(--cn-alvo-folga); margin-block: calc(-1 * var(--cn-alvo-folga));
+}
+.cn-alvo { display: inline-block; }
+.list-group-item-action { min-height: var(--cn-touch); }
+.list-group-item-action.d-flex { align-items: center; }
+.cn-topbar > a:first-child { min-height: var(--cn-touch); }
 /* Barra lateral na cor do tipo de treino: style="--cn-tipo: …" no elemento. */
 .cn-tipo-bar { border-left: 4px solid var(--cn-tipo, var(--cn-border)); }
 
