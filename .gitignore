@@ -19,3 +19,6 @@ appsettings.*.local.json
 # SO
 .DS_Store
 Thumbs.db
+
+# logs do script expor-tailscale.ps1
+logs/
