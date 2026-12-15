@@ -12,6 +12,8 @@ coverage*/
 
 # Segredos / ambiente local
 .env
+.env.prod
+.env.*.local
 appsettings.*.local.json
 
 # SO

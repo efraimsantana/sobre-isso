@@ -1,0 +1,95 @@
+@page "/privacidade"
+@model CnEndurance.Web.Pages.Privacy.IndexModel
+@{
+    ViewData["Title"] = "Privacidade";
+    var ptBr = new System.Globalization.CultureInfo("pt-BR");
+    var fuso = CnEndurance.Web.Features.Notifications.TrainingReminderService.ResolverFuso("America/Sao_Paulo");
+}
+<h1 class="h3 mb-3">Privacidade e dados</h1>
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+
+<section class="card mb-3" aria-labelledby="sec-consent">
+    <div class="card-body">
+        <h2 id="sec-consent" class="h5"><i class="bi bi-shield-check text-brand" aria-hidden="true"></i> Consentimentos</h2>
+
+        <div class="d-flex justify-content-between align-items-start gap-2 py-2 border-bottom">
+            <div>
+                <div class="fw-semibold">Termos de uso e política de privacidade</div>
+                <div class="small text-muted">
+                    @if (Model.TermosAtualizados)
+                    {
+                        <text>Você aceitou a versão vigente (@Model.TermosVersaoAtual).</text>
+                    }
+                    else
+                    {
+                        <text>Há uma versão nova (@Model.TermosVersaoAtual). Você aceitou: @(string.IsNullOrEmpty(Model.Usuario.TermosAceitosVersao) ? "nenhuma" : Model.Usuario.TermosAceitosVersao).</text>
+                    }
+                    <a href="/termos">Termos</a> · <a href="/privacidade/politica">Política</a>
+                </div>
+            </div>
+            @if (!Model.TermosAtualizados)
+            {
+                <form method="post" asp-page-handler="AceitarTermos" class="m-0">
+                    <button type="submit" class="btn btn-sm btn-primary">Aceitar</button>
+                </form>
+            }
+        </div>
+
+        <div class="d-flex justify-content-between align-items-start gap-2 pt-2">
+            <div>
+                <div class="fw-semibold">Dados de saúde</div>
+                <div class="small text-muted">
+                    FC, esforço, dor e observações de saúde que você registra para o seu treinador.
+                    @if (Model.Usuario.ConsentimentoDadosSaudeEm is { } em)
+                    {
+                        <br /><text>Autorizado em @TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(em, DateTimeKind.Utc), fuso).ToString("dd/MM/yyyy HH:mm", ptBr).</text>
+                    }
+                    else
+                    {
+                        <br /><text>Não autorizado.</text>
+                    }
+                </div>
+            </div>
+            <form method="post" asp-page-handler="ConsentimentoSaude" class="m-0">
+                <input type="hidden" name="autorizar" value="@((Model.Usuario.ConsentimentoDadosSaudeEm is null).ToString().ToLowerInvariant())" />
+                <button type="submit" class="btn btn-sm @(Model.Usuario.ConsentimentoDadosSaudeEm is null ? "btn-primary" : "btn-outline-secondary")">
+                    @(Model.Usuario.ConsentimentoDadosSaudeEm is null ? "Autorizar" : "Retirar")
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="card mb-3" aria-labelledby="sec-export">
+    <div class="card-body">
+        <h2 id="sec-export" class="h5"><i class="bi bi-download text-brand" aria-hidden="true"></i> Exportar meus dados</h2>
+        <p class="text-muted small">Um arquivo ZIP com tudo o que é seu: conta, perfis, zonas, treinos, execuções, conversas, provas, notificações (<code>dados.json</code>) e suas fotos.</p>
+        <a class="btn btn-outline-primary btn-wide" asp-page-handler="Exportar"><i class="bi bi-file-earmark-zip" aria-hidden="true"></i> Baixar meus dados</a>
+    </div>
+</section>
+
+<section class="card border-danger-subtle" aria-labelledby="sec-delete">
+    <div class="card-body">
+        <h2 id="sec-delete" class="h5 text-danger"><i class="bi bi-trash3" aria-hidden="true"></i> Excluir minha conta</h2>
+        <ul class="small text-muted ps-3">
+            <li>Seus treinos, execuções, fotos, conversas, zonas, provas e notificações são apagados.</li>
+            <li>Todos os seus vínculos são encerrados e seus treinadores/atletas são avisados.</li>
+            <li>Se você é treinador, os treinos que prescreveu continuam no histórico dos atletas, sem seu nome.</li>
+            <li><strong>Não dá para desfazer.</strong> Quer guardar algo? Baixe seus dados antes.</li>
+        </ul>
+        <form method="post" asp-page-handler="Excluir" class="mt-2">
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+            <div class="mb-2">
+                <label asp-for="Exclusao.Senha" class="form-label">Sua senha</label>
+                <input asp-for="Exclusao.Senha" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Exclusao.Senha" class="text-danger small"></span>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="Exclusao.Entendi" class="form-check-input" />
+                <label asp-for="Exclusao.Entendi" class="form-check-label">Entendi que a exclusão é definitiva.</label>
+                <div><span asp-validation-for="Exclusao.Entendi" class="text-danger small"></span></div>
+            </div>
+            <button type="submit" class="btn btn-danger btn-wide">Excluir minha conta</button>
+        </form>
+    </div>
+</section>

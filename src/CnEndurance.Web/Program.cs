@@ -78,6 +78,8 @@ try
     builder.Services.Configure<ModalidadesOptions>(config.GetSection(ModalidadesOptions.Section));
     builder.Services.AddSingleton<IModalidades, Modalidades>();
     builder.Services.AddCnAuthorization();
+    builder.Services.AddCnRateLimiting(config); // Fase 6: login/cadastro/upload (Infrastructure/ProductionExtensions.cs)
+    builder.Services.AddCnTelemetry(config);    // Fase 6: OpenTelemetry (liga com OTEL_EXPORTER_OTLP_ENDPOINT)
 
     // ---------- Features (cada uma preenche o próprio Add*Feature; não editar esta lista) ----------
     builder.Services
@@ -100,6 +102,7 @@ try
         // Tudo exige login por padrão; libere explicitamente o que é público.
         o.Conventions.AuthorizeFolder("/");
         foreach (var page in PublicPages.All) o.Conventions.AllowAnonymousToPage(page);
+        o.AddCnRateLimitConventions();
     });
     builder.Services.AddAntiforgery(o => o.HeaderName = "RequestVerificationToken"); // htmx envia o token neste header
     builder.Services.Configure<ForwardedHeadersOptions>(o =>
@@ -141,6 +144,7 @@ try
     app.UseRouting();
     app.UseAuthentication();
     app.UseAuthorization();
+    app.UseRateLimiter();
 
     app.MapHealthChecks("/health", new() { ResponseWriter = HealthResponse.WriteAsync }).AllowAnonymous();
     app.MapStaticAssets();
@@ -170,5 +174,6 @@ public static class PublicPages
         "/Account/ConfirmEmail", "/Account/ResendEmailConfirmation", "/Account/ForgotPassword",
         "/Account/ForgotPasswordConfirmation", "/Account/ResetPassword", "/Account/AccessDenied",
         "/Coaching/InviteAccept", // /convite/{codigo}: visitante vê o treinador e vai para cadastro/login
+        "/Privacy/Policy", "/Privacy/Terms", "/Privacy/Deleted",
     ];
 }
