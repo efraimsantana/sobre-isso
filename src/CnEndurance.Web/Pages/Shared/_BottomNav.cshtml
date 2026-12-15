@@ -15,7 +15,17 @@
     {
         var ativo = path.StartsWith(href, StringComparison.OrdinalIgnoreCase);
         <a href="@href" class="@(ativo ? "active" : "")" aria-current="@(ativo ? "page" : null)">
-            <i class="bi @(ativo ? icone + "-fill" : icone)" aria-hidden="true"></i>
+            @if (href == AppRoutes.Notificacoes)
+            {
+                <span class="position-relative d-inline-block">
+                    <i class="bi @(ativo ? icone + "-fill" : icone)" aria-hidden="true"></i>
+                    <span hx-get="/notificacoes?handler=Contador" hx-trigger="load" hx-swap="outerHTML"></span>
+                </span>
+            }
+            else
+            {
+                <i class="bi @(ativo ? icone + "-fill" : icone)" aria-hidden="true"></i>
+            }
             <span>@rotulo</span>
         </a>
     }
