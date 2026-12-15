@@ -14,7 +14,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>@(string.IsNullOrEmpty(title) ? "CN Endurance" : $"{title} · CN Endurance")</title>
     <meta name="description" content="Seu treino, do plano à linha de chegada." />
-    <meta name="theme-color" content="#0A0A0A" />
+    @* Cor da barra do navegador/PWA acompanha o tema (fundo --cn-bg de cada um). *@
+    @if (tema == Tema.Sistema)
+    {
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F5F5" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A0A0A" />
+    }
+    else
+    {
+        <meta name="theme-color" content="@(tema == Tema.Claro ? "#F5F5F5" : "#0A0A0A")" />
+    }
     <meta name="request-verification-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
 
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -48,9 +57,9 @@
                     <button type="submit" class="btn btn-link text-muted p-1" title="Sair" aria-label="Sair"><i class="bi bi-box-arrow-right"></i></button>
                 </form>
             }
-            else
+            else if (!(Context.Request.Path.StartsWithSegments("/Account/Login") || Context.Request.Path.StartsWithSegments("/Account/Register")))
             {
-                <a class="btn btn-sm btn-outline-primary" asp-page="/Account/Login">Entrar</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-page="/Account/Login">Entrar</a>
             }
         </div>
     </header>
