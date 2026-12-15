@@ -1,0 +1,85 @@
+@page "/provas"
+@model CnEndurance.Web.Pages.Goals.IndexModel
+@using CnEndurance.Web.Features.Goals
+@using CnEndurance.Web.Features.Prescription
+@{
+    ViewData["Title"] = Model.Proprio || Model.AthleteId is null ? "Provas e objetivos" : "Provas de " + Model.NomeAtleta;
+    var u = CurrentUser.Unidade;
+    var hoje = Datas.Hoje();
+    var novaUrl = Model.Proprio ? "/provas/editar" : $"/provas/editar?atleta={Model.AthleteId}";
+}
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+
+@if (Model.AthleteId is null)
+{
+    <h1 class="h3">Provas dos atletas</h1>
+    <p class="text-muted">Escolha o atleta para ver ou cadastrar provas e objetivos.</p>
+    @if (Model.Atletas.Count == 0)
+    {
+        <p class="text-muted">Você ainda não tem atletas ativos. <a href="/atletas">Convide alguém</a>.</p>
+    }
+    <div class="list-group">
+        @foreach (var a in Model.Atletas)
+        {
+            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="/provas?atleta=@a.Id">
+                @a.Nome <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+        }
+    </div>
+    return;
+}
+
+@if (!Model.Proprio)
+{
+    <a href="/atletas/@Model.AthleteId" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> @Model.NomeAtleta</a>
+}
+<div class="d-flex align-items-center justify-content-between mt-2 mb-3 gap-2">
+    <h1 class="h3 mb-0">@(Model.Proprio ? "Minhas provas" : "Provas de " + Model.NomeAtleta)</h1>
+    <a class="btn btn-primary" href="@novaUrl"><i class="bi bi-plus-lg"></i> Nova</a>
+</div>
+
+@if (Model.Itens.Count == 0)
+{
+    <div class="card"><div class="card-body text-muted">
+        <i class="bi bi-flag" aria-hidden="true"></i> Nenhuma prova ou objetivo cadastrado ainda. Qual é a próxima linha de chegada?
+    </div></div>
+}
+<div class="vstack gap-2">
+@foreach (var item in Model.Itens)
+{
+    var g = item.Goal;
+    var passada = g.Data is DateOnly d0 && d0 < hoje;
+    <a class="card text-decoration-none text-reset @(passada ? "opacity-75" : "")" href="/provas/editar/@g.Id" style="border-left:4px solid @(g.Tipo == GoalTipo.Prova ? "var(--cn-brand)" : "var(--cn-border)")">
+        <div class="card-body py-2">
+            <div class="d-flex justify-content-between gap-2">
+                <div>
+                    <div class="fw-semibold">
+                        <i class="bi @(g.Tipo == GoalTipo.Prova ? "bi-flag-fill text-brand" : "bi-bullseye")" aria-hidden="true"></i>
+                        @g.Nome
+                    </div>
+                    <div class="small text-muted">
+                        @(g.Tipo == GoalTipo.Prova ? "Prova" : "Objetivo") · @GoalsService.Rotulo(g.Modalidade)
+                        @if (g.Data is DateOnly d) { <span>· @Datas.Curta(d)/@d.Year</span> }
+                        @if (g.DistanciaM is int m) { <span class="cn-num">· @UnitFormatter.FormatarDistancia(m, u)</span> }
+                        @if (g.TempoAlvoSeg is int s) { <span class="cn-num">· alvo @UnitFormatter.FormatarDuracao(s)</span> }
+                        @if (g.Local is not null) { <span>· @g.Local</span> }
+                    </div>
+                    @if (g.Resultado?.TempoSeg is int r)
+                    {
+                        <div class="small cn-status-completed"><i class="bi bi-trophy" aria-hidden="true"></i> Resultado: <span class="cn-num">@UnitFormatter.FormatarDuracao(r)</span></div>
+                    }
+                    <div class="small text-muted">Cadastrado por @(g.CriadoPorId == CurrentUser.Id ? "você" : item.CriadoPorNome)</div>
+                </div>
+                <div class="text-end">
+                    <span class="badge @(g.Prioridade == GoalPrioridade.A ? "text-bg-primary" : "text-bg-secondary")" title="Prioridade @g.Prioridade">@g.Prioridade</span>
+                    @if (g.Data is DateOnly d2 && d2 >= hoje)
+                    {
+                        var faltam = d2.DayNumber - hoje.DayNumber;
+                        <div class="small cn-num mt-1">@(faltam == 0 ? "hoje!" : faltam == 1 ? "amanhã" : $"em {faltam} dias")</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </a>
+}
+</div>
