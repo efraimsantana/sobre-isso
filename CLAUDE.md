@@ -27,7 +27,7 @@ dotnet ef migrations add <Feature>_<Descricao> --project BackEnd/src/CnEndurance
 
 - E2E (Playwright, `BackEnd/tests/CnEndurance.E2E`) fica pulado por padrão (`[E2EFact]`); roda com `CN_E2E=1` — ver o README do projeto para instalar o Chromium.
 - Mailpit (e-mails de dev): http://localhost:8025 · console MinIO: http://localhost:9001.
-- Em `Development`, `DevSeeder` cria `treinador@teste.local` / `atleta@teste.local` (senha `Teste@12345`), já vinculados. Desliga com `DevSeed__Enabled=false`.
+- Em `Development`, `DevSeeder` cria `treinador@teste.local` / `atleta@teste.local` (senha `Teste@12345`), já vinculados, além de `admin@teste.local` (Admin + Atleta) e `candidato@teste.local` (atleta com solicitação de treinador pendente). Desliga com `DevSeed__Enabled=false`.
 - Não há linter/formatter configurado além do build.
 
 ## Arquitetura
