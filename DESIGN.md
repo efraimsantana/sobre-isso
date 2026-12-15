@@ -1,0 +1,288 @@
+---
+name: CN Endurance
+description: Seu treino, do plano à linha de chegada.
+colors:
+  laranja-cn: "#FD5602"
+  laranja-cn-hover: "#FF6A1F"
+  laranja-cn-pressed: "#E14C00"
+  laranja-cn-texto-claro: "#C2410C"
+  preto-cn: "#0A0A0A"
+  superficie: "#161616"
+  superficie-2: "#1F1F1F"
+  borda: "#2A2A2A"
+  texto: "#F5F5F5"
+  texto-suave: "#A3A3A3"
+  sucesso: "#34D27B"
+  atencao: "#F5B544"
+  perigo: "#F26B6B"
+  fundo-claro: "#F5F5F5"
+  superficie-clara: "#FFFFFF"
+  superficie-2-clara: "#F0F0F0"
+  borda-clara: "#E5E5E5"
+  texto-suave-claro: "#525252"
+  sucesso-claro: "#16A34A"
+  atencao-claro: "#B45309"
+  perigo-claro: "#DC2626"
+  zona-z1: "#94A3B8"
+  zona-z2: "#3B82F6"
+  zona-z3: "#22C55E"
+  zona-z4: "#F59E0B"
+  zona-z5: "#EF4444"
+typography:
+  display:
+    fontFamily: "Saira, Inter, system-ui, sans-serif"
+    fontSize: "2.5rem"
+    fontWeight: 800
+    lineHeight: 1.2
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Saira, Inter, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 800
+    lineHeight: 1.2
+    letterSpacing: "-0.01em"
+  numero-grande:
+    fontFamily: "Saira, Inter, system-ui, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 700
+    lineHeight: 1.2
+    fontFeature: "tnum"
+  metrica:
+    fontFamily: "Saira, Inter, system-ui, sans-serif"
+    fontSize: "1.35rem"
+    fontWeight: 700
+    lineHeight: 1.2
+    fontFeature: "tnum"
+  body:
+    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  title:
+    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 600
+    lineHeight: 1.5
+  label:
+    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "0.8rem"
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: "0.06em"
+  chip:
+    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "0.8rem"
+    fontWeight: 700
+    lineHeight: 1.5
+rounded:
+  xs: "6px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  pill: "999px"
+spacing:
+  xs: "0.25rem"
+  sm: "0.5rem"
+  md: "1rem"
+  lg: "1.5rem"
+  toque: "44px"
+  nav-inferior: "64px"
+components:
+  button-primary:
+    backgroundColor: "{colors.laranja-cn}"
+    textColor: "{colors.preto-cn}"
+    rounded: "{rounded.md}"
+    height: "{spacing.toque}"
+  button-primary-hover:
+    backgroundColor: "{colors.laranja-cn-hover}"
+    textColor: "{colors.preto-cn}"
+  button-primary-active:
+    backgroundColor: "{colors.laranja-cn-pressed}"
+    textColor: "{colors.preto-cn}"
+  button-outline:
+    backgroundColor: "transparent"
+    textColor: "{colors.laranja-cn}"
+    rounded: "{rounded.md}"
+    height: "{spacing.toque}"
+  button-outline-hover:
+    backgroundColor: "{colors.laranja-cn}"
+    textColor: "{colors.preto-cn}"
+  card:
+    backgroundColor: "{colors.superficie}"
+    textColor: "{colors.texto}"
+    rounded: "{rounded.md}"
+    padding: "1rem"
+  input:
+    backgroundColor: "{colors.superficie-2}"
+    textColor: "{colors.texto}"
+    rounded: "{rounded.md}"
+    height: "{spacing.toque}"
+  nav-inferior:
+    backgroundColor: "{colors.superficie}"
+    textColor: "{colors.texto-suave}"
+    height: "{spacing.nav-inferior}"
+  nav-inferior-ativo:
+    textColor: "{colors.laranja-cn}"
+  chip-zona:
+    textColor: "{colors.preto-cn}"
+    typography: "{typography.chip}"
+    rounded: "{rounded.pill}"
+    padding: "0.1rem 0.5rem"
+  tag:
+    backgroundColor: "transparent"
+    textColor: "{colors.texto-suave}"
+    rounded: "{rounded.pill}"
+    padding: "0.1rem 0.5rem"
+---
+
+# Design System: CN Endurance
+
+## Overview
+
+**Creative North Star: "A Planilha de Pista"**
+
+O CN Endurance é o quadro que o treinador leva para a pista, não um painel corporativo. Cada tela responde a uma pergunta prática ("o que eu corro hoje?", "quem precisa de atenção?") com números grandes, zonas rotuladas e o laranja reservado ao que importa agora: o botão principal, o treino do dia, a aba ativa, a barra do gráfico. Tudo o mais fica em preto, grafite e cinza, para que o laranja tenha peso.
+
+A precisão vem dos números. Paces, distâncias e tempos usam Saira itálico, com algarismos tabulares, que conversa com o letreiro inclinado do logo; o texto corrido usa Inter, sóbrio. O tema escuro é o padrão porque o app é aberto na rua, cedo ou à noite, e porque é a cor da marca; o claro existe como opção no perfil, com os mesmos papéis.
+
+O sistema rejeita duas direções: o **SaaS genérico** (Bootstrap cru, cartões brancos idênticos, painel corporativo sem assunto) e o **clone de TrainingPeaks** (densidade de ferramenta profissional, gráficos demais, jargão sem tradução). Bootstrap é a base técnica, não a aparência: todo componente passa pelos tokens `--cn-*`.
+
+**Key Characteristics:**
+- Escuro por padrão, plano, com profundidade feita por tons de superfície e não por sombras.
+- Laranja CN como sinal escasso; texto sobre laranja sempre preto.
+- Números em Saira itálico tabular; interface em Inter.
+- Zonas e status sempre com rótulo ou ícone, nunca só cor.
+- Mobile-first: alvos de 44px, navegação inferior, uma coluna até 960px.
+
+## Colors
+
+Uma paleta quase monocromática de pretos e grafites, com um único acento quente e um conjunto funcional de cores de dado (zonas, tipos, status) que nunca competem com a marca.
+
+### Primary
+- **Laranja CN** (#FD5602): botões principais, aba ativa da navegação inferior, barra lateral do treino em destaque (`cn-card-accent`), barras do gráfico de carga, anel de foco, dia de hoje no calendário (a 10% de opacidade). Hover clareia para #FF6A1F; pressionado escurece para #E14C00.
+- **Laranja CN para texto no tema claro** (#C2410C): links e texto laranja sobre fundo claro, onde o #FD5602 não passa em contraste.
+
+### Neutral
+- **Preto CN** (#0A0A0A): fundo da página no escuro e cor do texto sobre o laranja.
+- **Superfície** (#161616) e **Superfície 2** (#1F1F1F): cartões, e dentro deles campos, cartões aninhados e cabeçalhos de lista.
+- **Borda** (#2A2A2A): contorno de cartões, divisores de lista, bordas de campo.
+- **Texto** (#F5F5F5) e **Texto suave** (#A3A3A3): conteúdo e informação secundária.
+- Tema claro: fundo #F5F5F5, superfície #FFFFFF, superfície 2 #F0F0F0, borda #E5E5E5, texto #0A0A0A, texto suave #525252.
+
+### Funcionais
+- **Status:** Sucesso (#34D27B; claro #16A34A) para treino concluído, Atenção (#F5B544; claro #B45309) para parcial e alertas de carga, Perigo (#F26B6B; claro #DC2626) para não realizado, dor e erros.
+- **Zonas:** Z1 #94A3B8, Z2 #3B82F6, Z3 #22C55E, Z4 #F59E0B, Z5 #EF4444. Z4 é âmbar para não se confundir com o laranja da marca.
+- **Tipos de treino** (etiqueta do calendário, definidos em `Domain/TiposTreino.cs`): Regenerativo #94A3B8, Rodagem #3B82F6, Longão #8B5CF6, Tempo Run #F59E0B, Intervalado #EF4444, Fartlek #EAB308, Subida #A16207, Prova #FD5602, Fortalecimento #14B8A6, Descanso #525252.
+- **Modalidades** (reservadas para quando ciclismo e natação forem ativados): Corrida #FD5602, Ciclismo #3B82F6, Natação #06B6D4.
+
+### Named Rules
+**The Preto-sobre-Laranja Rule.** Texto sobre o laranja CN é sempre #0A0A0A (6,1:1). Branco sobre laranja não passa no WCAG AA e é proibido.
+
+**The Laranja Escasso Rule.** Numa tela, o laranja marca a ação principal e o estado ativo, e só. Se três coisas estão laranja, nenhuma está.
+
+**The Rótulo Sempre Rule.** Cor de zona, tipo ou status nunca aparece sozinha: zona leva "Z1…Z5", status leva ✓ ◐ ✕, tipo leva o nome.
+
+## Typography
+
+**Display Font:** Saira itálico (700 e 800), com fallback Inter e system-ui. Quadrada e inclinada, conversa com o letreiro do logo e dá movimento a títulos e números.
+**Body Font:** Inter (400 a 700), com fallback system-ui. Neutra e legível em tela pequena.
+
+Ambas são servidas localmente em `wwwroot/fonts` (woff2, latin e latin-ext) para funcionar offline no PWA.
+
+### Hierarchy
+- **Display** (Saira itálico 800, até 2,5rem, responsivo pelo Bootstrap, tracking -0,01em): `h1`, `h2`, `h3` e `.cn-display`. Títulos de página e marcos.
+- **Headline** (Saira itálico 800, 1,25rem): títulos de cartão (`h2.h5`, `h3.h5`).
+- **Número grande** (Saira itálico 700, 2rem, tabular): `.cn-big-num`, o número herói de um cartão ("8,0 km", "4:35/km").
+- **Métrica** (Saira itálico 700, 1,35rem, tabular): valores de execução (`.cn-fb-metric .val`), sob um rótulo em caixa-alta de 0,75rem.
+- **Title** (Inter 600, 1rem): nome de item em listas, rótulo de passo do treino, botões.
+- **Body** (Inter 400, 1rem, altura de linha 1,5): texto de interface e comentários.
+- **Label** (Inter 400, 0,8rem, caixa-alta, tracking 0,06em, texto suave): `.cn-section-title`, cabeçalhos de seção.
+
+### Named Rules
+**The Número Tabular Rule.** Todo pace, tempo, distância ou contagem usa `font-variant-numeric: tabular-nums` (`.cn-num`, `.cn-pace`), para os valores alinharem em coluna.
+
+**The Itálico com Propósito Rule.** Saira itálico é para títulos e números; nunca para parágrafos, rótulos de campo ou texto de botão comum.
+
+## Layout
+
+Mobile-first em uma coluna. A área principal (`.cn-main`) tem 1rem de respiro lateral, largura máxima de 960px centralizada, e reserva embaixo a altura da navegação inferior (64px) mais 1,5rem e a área segura do aparelho. Telas de autenticação estreitam para 440px.
+
+O ritmo vertical segue a escala do Bootstrap (0,25 / 0,5 / 1 / 1,5rem); cartões empilham com `mb-3` (1rem). Quebras observadas: 768px (grade do plano vira 7 colunas, calendário ganha mais respiro) e 992px (a navegação inferior vira uma barra flutuante de até 640px, centralizada, com cantos superiores de 16px). A barra superior é fixa no topo, translúcida com desfoque, respeitando `safe-area-inset-top`.
+
+Densidade moderada: listas com 0,75rem por item e divisor de 1px; formulários com campos em largura total e botões largos (`.btn-wide`).
+
+## Elevation & Depth
+
+O sistema é plano. Não há sombras de elevação; a profundidade vem de três tons empilhados (fundo #0A0A0A → superfície #161616 → superfície 2 #1F1F1F) e de bordas de 1px.
+
+**Shadow Vocabulary:**
+- `0 0 0 .2rem rgba(253, 86, 2, .35)`: anel de foco de campos e botões.
+- `0 0 0 2px #FD5602`: contorno de uma prova no calendário em grade.
+- `0 0 0 1px rgba(0,0,0,.35)`: aro do ponto de cor do treinador, para separá-lo de fundos coloridos.
+- `backdrop-filter: blur(8px)` sobre fundo a 92%: só a barra superior.
+
+**The Tom antes de Sombra Rule.** Para destacar uma camada, suba um tom de superfície ou use a borda; não adicione `box-shadow` de elevação.
+
+## Shapes
+
+Cantos suaves e consistentes: 12px em cartões, botões, campos, fotos e QR code; 16px na navegação inferior flutuante do desktop; 8px em células da grade do plano e botões do calendário; 6px em eventos do calendário e itens do plano; pílula (999px) em chips de zona e tags.
+
+Destaque por **barra lateral de 4px** à esquerda: laranja CN no treino em destaque e nas repetições do editor de passos, âmbar ou vermelho nos alertas de carga, a cor do tipo nos itens do plano. Passos aninhados do treino usam uma linha de 2px laranja.
+
+O único ornamento é a **faixa diagonal** (`.cn-stripes`, listras a -60° em laranja), inspirada nos traços de velocidade do logo, para cabeçalhos e login, com moderação.
+
+## Components
+
+### Buttons
+Largos, firmes, legíveis com o polegar.
+- **Primário** (`.btn-primary`): fundo laranja CN, texto preto, peso 600, cantos de 12px, altura mínima de 44px. Hover #FF6A1F, pressionado #E14C00; desabilitado mantém as cores com a opacidade do Bootstrap.
+- **Contorno** (`.btn-outline-primary`): borda laranja, texto laranja (claro: #C2410C); no hover enche de laranja com texto preto.
+- **Secundário** (`.btn-outline-secondary`): ações neutras (cancelar, filtros). **Perigo** (`.btn-outline-danger`): excluir, encerrar vínculo.
+- **Foco:** anel laranja a 35%.
+
+### Cards
+A unidade de conteúdo: fundo de superfície, borda de 1px, cantos de 12px, corpo com 1rem de respiro. A variante **destaque** (`.cn-card-accent`) leva a barra lateral laranja de 4px e marca o treino do dia ou o item que pede ação.
+
+### Inputs
+Campos em superfície 2, borda de 1px, cantos de 12px, altura mínima de 44px. No foco, a borda vira laranja com o anel de 0,2rem. Checkbox e rádio marcados ficam laranja. Grupos de escolha (RPE de 0 a 10, sensação por emoji) usam botões `btn-check` em grade que, marcados, enchem de laranja com texto preto.
+
+### Navigation
+- **Barra superior:** monograma CN (32px) à esquerda; seletor de modo Atleta/Treinador e sair à direita.
+- **Navegação inferior:** 5 itens em grade (Hoje · Calendário · Registrar ou Atletas · Notificações · Perfil), ícone Bootstrap Icons de 1,35rem sobre rótulo de 0,72rem. Inativo em texto suave; ativo em laranja, com o ícone na versão preenchida e `aria-current="page"`. Foco com contorno laranja de 2px por dentro.
+
+### Chips e tags
+- **Chip de zona** (`.cn-zone`): pílula com o texto "Z1…Z5" em negrito 0,8rem sobre a cor da zona; texto preto, exceto Z2 e Z5, em branco.
+- **Tag** (`.cn-tag`): pílula com contorno de 1px e texto suave de 0,75rem, para foco do vínculo, grupo e metadados.
+
+### Signature: estrutura do treino
+A lista de passos (`_WorkoutStructure`) é o coração do app: cada passo tem rótulo em peso 600, duração alinhada à direita, e abaixo o alvo resolvido (chip de zona + pace/FC do atleta) em texto suave de 0,9rem. Repetições aninham com recuo e linha laranja de 2px. O editor equivalente (`.cn-step-edit`) usa caixas em superfície 2 com cantos de 12px, e as repetições ganham a barra laranja de 4px.
+
+### Signature: calendário
+FullCalendar tematizado pelos tokens: fundo de superfície com cantos de 12px, título do mês em Saira itálico 800, hoje em laranja a 10%, botão ativo laranja com texto preto. Eventos com a cor do tipo, cantos de 6px, ícone de status (✓ ◐ ✕) e ponto da cor do treinador. Treinos de outro treinador aparecem esmaecidos e hachurados (somente leitura). No celular usa a lista semanal, sem coluna de horário e com o texto quebrando em vez de vazar.
+
+### Outros recorrentes
+- **Métricas** (`.cn-fb-metrics`): grade automática de blocos com rótulo em caixa-alta e valor em Saira.
+- **Conversa** (`.cn-fb-chat`): balões de 12px em superfície 2; os próprios em laranja misturado a 18% com a superfície, alinhados à direita.
+- **Fotos** (`.cn-fb-photos`): grade quadrada de 96px mínimos, cantos de 12px.
+- **Gráfico de carga:** SVG com barras em laranja CN (a semana atual em laranja a 65%), planejado em contorno tracejado de texto suave.
+- **Alerta de carga:** cartão com barra lateral de 4px em âmbar (atenção) ou vermelho (dor).
+
+## Do's and Don'ts
+
+### Do:
+- **Do** usar os tokens `--cn-*` (ou as variáveis do Bootstrap já mapeadas neles) em todo CSS novo; nunca hex solto fora de `site.css`.
+- **Do** manter texto preto (#0A0A0A) sobre o laranja CN e #C2410C para laranja como texto no tema claro.
+- **Do** garantir altura mínima de 44px em botões, campos e itens tocáveis (`--cn-touch`).
+- **Do** escrever números de treino em `.cn-num`/`.cn-pace` (tabular) e destacá-los com Saira itálico quando forem o dado principal.
+- **Do** acompanhar toda cor de zona, tipo ou status com rótulo ou ícone.
+- **Do** criar profundidade com os tons de superfície e a borda de 1px; destacar com a barra lateral de 4px.
+- **Do** testar cada tela nos dois temas (escuro padrão, claro opcional).
+
+### Don't:
+- **Don't** colocar texto branco sobre o laranja CN.
+- **Don't** usar laranja em mais de uma ação principal por tela, nem como cor de fundo de seções inteiras.
+- **Don't** deixar componentes com a aparência padrão do Bootstrap (azul, cartões brancos genéricos): é o "SaaS genérico" que o sistema rejeita.
+- **Don't** empilhar gráficos, tabelas densas e jargão sem tradução: o app não é um clone de TrainingPeaks; cada tela responde a uma pergunta.
+- **Don't** adicionar sombras de elevação, gradientes decorativos ou glassmorphism além da barra superior.
+- **Don't** usar Saira itálico em parágrafos, rótulos de campo ou texto corrido.
+- **Don't** usar o âmbar de Z4 e o laranja CN como se fossem a mesma cor, nem mostrar ícones de natação e ciclismo como funcionalidade enquanto só corrida estiver ativa.

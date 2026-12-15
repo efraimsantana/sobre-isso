@@ -1,0 +1,628 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T17:10:06.688Z",
+  "title": "Design System: CN Endurance",
+  "extensions": {
+    "colorMeta": {
+      "laranja-cn": {
+        "role": "primary",
+        "displayName": "Laranja CN",
+        "canonical": "#FD5602",
+        "oklch": "oklch(67.4% 0.215 39.1)",
+        "tonalRamp": [
+          "#1C0200",
+          "#481000",
+          "#792400",
+          "#AF3801",
+          "#E74F08",
+          "#F58E6C",
+          "#FDC1AD",
+          "#FFE9E2"
+        ]
+      },
+      "laranja-cn-hover": {
+        "role": "primary",
+        "displayName": "Laranja CN (hover)",
+        "canonical": "#FF6A1F",
+        "oklch": "oklch(70.2% 0.198 42.5)",
+        "tonalRamp": [
+          "#1B0300",
+          "#451400",
+          "#762900",
+          "#AA3F01",
+          "#DF590F",
+          "#EF936D",
+          "#F9C3AE",
+          "#FEE9E1"
+        ]
+      },
+      "laranja-cn-pressed": {
+        "role": "primary",
+        "displayName": "Laranja CN (pressionado)",
+        "canonical": "#E14C00",
+        "oklch": "oklch(61.7% 0.196 39.4)",
+        "tonalRamp": [
+          "#1B0300",
+          "#461301",
+          "#792500",
+          "#AE3900",
+          "#E05723",
+          "#F09272",
+          "#FAC2B0",
+          "#FEE9E2"
+        ]
+      },
+      "laranja-cn-texto-claro": {
+        "role": "primary",
+        "displayName": "Laranja CN para texto (tema claro)",
+        "canonical": "#C2410C",
+        "oklch": "oklch(55.3% 0.174 38.4)",
+        "tonalRamp": [
+          "#1A0401",
+          "#431607",
+          "#7A2301",
+          "#B03600",
+          "#D75F38",
+          "#E9957B",
+          "#F5C4B4",
+          "#FFE9E2"
+        ]
+      },
+      "preto-cn": {
+        "role": "neutral",
+        "displayName": "Preto CN",
+        "canonical": "#0A0A0A",
+        "oklch": "oklch(14.5% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "superficie": {
+        "role": "neutral",
+        "displayName": "Superfície",
+        "canonical": "#161616",
+        "oklch": "oklch(20.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "superficie-2": {
+        "role": "neutral",
+        "displayName": "Superfície 2",
+        "canonical": "#1F1F1F",
+        "oklch": "oklch(23.9% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "borda": {
+        "role": "neutral",
+        "displayName": "Borda",
+        "canonical": "#2A2A2A",
+        "oklch": "oklch(28.5% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "texto": {
+        "role": "neutral",
+        "displayName": "Texto",
+        "canonical": "#F5F5F5",
+        "oklch": "oklch(97.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "texto-suave": {
+        "role": "neutral",
+        "displayName": "Texto suave",
+        "canonical": "#A3A3A3",
+        "oklch": "oklch(71.5% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "sucesso": {
+        "role": "status",
+        "displayName": "Sucesso",
+        "canonical": "#34D27B",
+        "oklch": "oklch(76.4% 0.178 153.7)",
+        "tonalRamp": [
+          "#001004",
+          "#003015",
+          "#00542B",
+          "#047A42",
+          "#05A459",
+          "#72C38D",
+          "#B2DEBE",
+          "#D9F8E1"
+        ]
+      },
+      "atencao": {
+        "role": "status",
+        "displayName": "Atenção",
+        "canonical": "#F5B544",
+        "oklch": "oklch(81.3% 0.145 78.0)",
+        "tonalRamp": [
+          "#130900",
+          "#362200",
+          "#5D3E00",
+          "#875D04",
+          "#B47D06",
+          "#CEA76A",
+          "#E4CEAC",
+          "#FCECD4"
+        ]
+      },
+      "perigo": {
+        "role": "status",
+        "displayName": "Perigo",
+        "canonical": "#F26B6B",
+        "oklch": "oklch(69.3% 0.167 22.4)",
+        "tonalRamp": [
+          "#190404",
+          "#431516",
+          "#792125",
+          "#B22F37",
+          "#D65C5D",
+          "#E99390",
+          "#F5C3C0",
+          "#FEE9E7"
+        ]
+      },
+      "fundo-claro": {
+        "role": "neutral",
+        "displayName": "Fundo (claro)",
+        "canonical": "#F5F5F5",
+        "oklch": "oklch(97.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "superficie-clara": {
+        "role": "neutral",
+        "displayName": "Superfície (claro)",
+        "canonical": "#FFFFFF",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "superficie-2-clara": {
+        "role": "neutral",
+        "displayName": "Superfície 2 (claro)",
+        "canonical": "#F0F0F0",
+        "oklch": "oklch(95.5% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "borda-clara": {
+        "role": "neutral",
+        "displayName": "Borda (claro)",
+        "canonical": "#E5E5E5",
+        "oklch": "oklch(92.2% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "texto-suave-claro": {
+        "role": "neutral",
+        "displayName": "Texto suave (claro)",
+        "canonical": "#525252",
+        "oklch": "oklch(43.9% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "sucesso-claro": {
+        "role": "status",
+        "displayName": "Sucesso (claro)",
+        "canonical": "#16A34A",
+        "oklch": "oklch(62.7% 0.170 149.2)",
+        "tonalRamp": [
+          "#001003",
+          "#033011",
+          "#005421",
+          "#047B34",
+          "#2DA251",
+          "#7CC189",
+          "#B7DCBC",
+          "#DCF7DF"
+        ]
+      },
+      "atencao-claro": {
+        "role": "status",
+        "displayName": "Atenção (claro)",
+        "canonical": "#B45309",
+        "oklch": "oklch(55.5% 0.146 49.0)",
+        "tonalRamp": [
+          "#170601",
+          "#3E1C07",
+          "#702F00",
+          "#A24800",
+          "#C96D37",
+          "#DE9D7A",
+          "#EEC8B4",
+          "#FEEADF"
+        ]
+      },
+      "perigo-claro": {
+        "role": "status",
+        "displayName": "Perigo (claro)",
+        "canonical": "#DC2626",
+        "oklch": "oklch(57.7% 0.215 27.3)",
+        "tonalRamp": [
+          "#1D0201",
+          "#4A0D0A",
+          "#85050B",
+          "#C10212",
+          "#E94840",
+          "#F78A7E",
+          "#FFBFB6",
+          "#FEE9E6"
+        ]
+      },
+      "zona-z1": {
+        "role": "data",
+        "displayName": "Z1 Regenerativo",
+        "canonical": "#94A3B8",
+        "oklch": "oklch(71.1% 0.035 -103.2)",
+        "tonalRamp": [
+          "#090B0F",
+          "#22272E",
+          "#3C4653",
+          "#59677A",
+          "#7D8A9D",
+          "#A5AFBC",
+          "#CCD1D9",
+          "#EBEFF4"
+        ]
+      },
+      "zona-z2": {
+        "role": "data",
+        "displayName": "Z2 Aeróbico",
+        "canonical": "#3B82F6",
+        "oklch": "oklch(62.3% 0.188 -100.2)",
+        "tonalRamp": [
+          "#020A1F",
+          "#0C254D",
+          "#10408C",
+          "#155ECF",
+          "#4486F0",
+          "#81AFF8",
+          "#B8D2FD",
+          "#E6EFFE"
+        ]
+      },
+      "zona-z3": {
+        "role": "data",
+        "displayName": "Z3 Moderado",
+        "canonical": "#22C55E",
+        "oklch": "oklch(72.3% 0.192 149.6)",
+        "tonalRamp": [
+          "#001002",
+          "#003010",
+          "#005422",
+          "#007B35",
+          "#00A549",
+          "#73C384",
+          "#B3DEBA",
+          "#D9F8DE"
+        ]
+      },
+      "zona-z4": {
+        "role": "data",
+        "displayName": "Z4 Limiar",
+        "canonical": "#F59E0B",
+        "oklch": "oklch(76.9% 0.165 70.1)",
+        "tonalRamp": [
+          "#150800",
+          "#392000",
+          "#613B00",
+          "#8E5900",
+          "#BC7800",
+          "#D8A263",
+          "#EACBA9",
+          "#FEEBD6"
+        ]
+      },
+      "zona-z5": {
+        "role": "data",
+        "displayName": "Z5 VO2 / Anaeróbico",
+        "canonical": "#EF4444",
+        "oklch": "oklch(63.7% 0.208 25.3)",
+        "tonalRamp": [
+          "#1C0202",
+          "#490E0E",
+          "#830B14",
+          "#C0031D",
+          "#E64B49",
+          "#F58C83",
+          "#FDBFB9",
+          "#FEE9E6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "h1–h3 e .cn-display: títulos de página e marcos."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de cartão."
+      },
+      "numero-grande": {
+        "displayName": "Número grande",
+        "purpose": ".cn-big-num: o número herói de um cartão."
+      },
+      "metrica": {
+        "displayName": "Métrica",
+        "purpose": "Valores de execução sob rótulo em caixa-alta."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto de interface e comentários."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Nome de item em listas, rótulo de passo, botões."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": ".cn-section-title: cabeçalho de seção em caixa-alta."
+      },
+      "chip": {
+        "displayName": "Chip",
+        "purpose": "Rótulo Z1–Z5 nos chips de zona."
+      }
+    },
+    "shadows": [
+      {
+        "name": "anel-foco",
+        "value": "0 0 0 .2rem rgba(253, 86, 2, .35)",
+        "purpose": "Foco de campos e botões."
+      },
+      {
+        "name": "contorno-prova",
+        "value": "0 0 0 2px #FD5602",
+        "purpose": "Prova no calendário em grade."
+      },
+      {
+        "name": "aro-ponto",
+        "value": "0 0 0 1px rgba(0,0,0,.35)",
+        "purpose": "Ponto de cor do treinador sobre fundo colorido."
+      },
+      {
+        "name": "vidro-topbar",
+        "value": "backdrop-filter: blur(8px)",
+        "purpose": "Só a barra superior, sobre fundo a 92%."
+      }
+    ],
+    "motion": [
+      {
+        "name": "transicao-padrao",
+        "value": "Transições padrão do Bootstrap 5 (~.15s ease-in-out)",
+        "purpose": "Hover e foco de botões e campos; não há animações próprias."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "992px"
+      },
+      {
+        "name": "conteudo-max",
+        "value": "960px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal da tela: laranja CN com texto preto, 44px.",
+      "html": "<button class=\"ds-btn-primary\">Registrar treino</button>",
+      "css": ".ds-btn-primary{--cn-brand:#FD5602;--cn-on-brand:#0A0A0A;--cn-bg:#0A0A0A;--cn-surface:#161616;--cn-surface-2:#1F1F1F;--cn-border:#2A2A2A;--cn-text:#F5F5F5;--cn-text-muted:#A3A3A3;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--cn-brand);color:var(--cn-on-brand);border:1px solid var(--cn-brand);border-radius:12px;min-height:44px;padding:.5rem 1.25rem;font-weight:600;font-size:1rem;cursor:pointer;transition:background .15s}.ds-btn-primary:hover{background:#FF6A1F;border-color:#FF6A1F}.ds-btn-primary:active{background:#E14C00;border-color:#E14C00}.ds-btn-primary:focus-visible{outline:none;box-shadow:0 0 0 .2rem rgba(253,86,2,.35)}"
+    },
+    {
+      "name": "Botão contorno",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Ação secundária: borda e texto laranja; enche no hover.",
+      "html": "<button class=\"ds-btn-outline\">Já tenho conta</button>",
+      "css": ".ds-btn-outline{--cn-brand:#FD5602;--cn-on-brand:#0A0A0A;--cn-bg:#0A0A0A;--cn-surface:#161616;--cn-surface-2:#1F1F1F;--cn-border:#2A2A2A;--cn-text:#F5F5F5;--cn-text-muted:#A3A3A3;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:transparent;color:var(--cn-brand);border:1px solid var(--cn-brand);border-radius:12px;min-height:44px;padding:.5rem 1.25rem;font-weight:600;font-size:1rem;cursor:pointer;transition:background .15s,color .15s}.ds-btn-outline:hover{background:var(--cn-brand);color:var(--cn-on-brand)}.ds-btn-outline:active{background:#E14C00;border-color:#E14C00;color:var(--cn-on-brand)}.ds-btn-outline:focus-visible{outline:none;box-shadow:0 0 0 .2rem rgba(253,86,2,.35)}"
+    },
+    {
+      "name": "Cartão do treino do dia",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Cartão destaque com barra laranja de 4px e número herói em Saira.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-label\">Treino de hoje</div><div class=\"ds-card-title\">Rodagem leve</div><div class=\"ds-big\">8,0 km</div><div class=\"ds-muted\">Z2 · 5:40–6:05/km</div></div>",
+      "css": ".ds-card{--cn-brand:#FD5602;--cn-on-brand:#0A0A0A;--cn-bg:#0A0A0A;--cn-surface:#161616;--cn-surface-2:#1F1F1F;--cn-border:#2A2A2A;--cn-text:#F5F5F5;--cn-text-muted:#A3A3A3;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--cn-surface);color:var(--cn-text);border:1px solid var(--cn-border);border-left:4px solid var(--cn-brand);border-radius:12px;padding:1rem;max-width:340px}.ds-card-label{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--cn-text-muted)}.ds-card-title{font-family:Saira,Inter,system-ui,sans-serif;font-style:italic;font-weight:800;font-size:1.25rem;margin:.25rem 0}.ds-big{font-family:Saira,Inter,system-ui,sans-serif;font-style:italic;font-weight:700;font-size:2rem;font-variant-numeric:tabular-nums}.ds-muted{color:var(--cn-text-muted);font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo em superfície 2, 44px, foco laranja.",
+      "html": "<label class=\"ds-field\"><span>Distância (km)</span><input class=\"ds-input\" inputmode=\"decimal\" placeholder=\"8,0\" /></label>",
+      "css": ".ds-field{--cn-brand:#FD5602;--cn-on-brand:#0A0A0A;--cn-bg:#0A0A0A;--cn-surface:#161616;--cn-surface-2:#1F1F1F;--cn-border:#2A2A2A;--cn-text:#F5F5F5;--cn-text-muted:#A3A3A3;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:flex;flex-direction:column;gap:.35rem;color:var(--cn-text);max-width:320px}.ds-field span{font-size:.9rem}.ds-input{background:var(--cn-surface-2);color:var(--cn-text);border:1px solid var(--cn-border);border-radius:12px;min-height:44px;padding:.375rem .75rem;font:inherit}.ds-input:hover{border-color:#3a3a3a}.ds-input:focus,.ds-input:focus-visible{outline:none;border-color:var(--cn-brand);box-shadow:0 0 0 .2rem rgba(253,86,2,.35)}"
+    },
+    {
+      "name": "Navegação inferior",
+      "kind": "nav",
+      "refersTo": "nav-inferior",
+      "description": "Cinco itens com ícone e rótulo; o ativo em laranja.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"ds-active\" aria-current=\"page\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09z\"/></svg><span>Hoje</span></a><a href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z\"/></svg><span>Calendário</span></a><a href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z\"/></svg><span>Registrar</span></a><a href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2zM8 1.918l-.797.161A4.002 4.002 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4.002 4.002 0 0 0-3.203-3.92L8 1.917z\"/></svg><span>Notificações</span></a><a href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z\"/></svg><span>Perfil</span></a></nav>",
+      "css": ".ds-nav{--cn-brand:#FD5602;--cn-on-brand:#0A0A0A;--cn-bg:#0A0A0A;--cn-surface:#161616;--cn-surface-2:#1F1F1F;--cn-border:#2A2A2A;--cn-text:#F5F5F5;--cn-text-muted:#A3A3A3;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:grid;grid-template-columns:repeat(5,1fr);height:64px;background:var(--cn-surface);border-top:1px solid var(--cn-border);max-width:420px}.ds-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;color:var(--cn-text-muted);text-decoration:none;font-size:.72rem;font-weight:500}.ds-nav a:hover{color:var(--cn-text)}.ds-nav a.ds-active,.ds-nav a:active{color:var(--cn-brand)}.ds-nav a:focus-visible{outline:2px solid var(--cn-brand);outline-offset:-4px}"
+    },
+    {
+      "name": "Chips de zona",
+      "kind": "chip",
+      "refersTo": "chip-zona",
+      "description": "Pílulas Z1–Z5, sempre com rótulo.",
+      "html": "<div class=\"ds-zones\"><span class=\"ds-zone ds-z1\">Z1</span><span class=\"ds-zone ds-z2\">Z2</span><span class=\"ds-zone ds-z3\">Z3</span><span class=\"ds-zone ds-z4\">Z4</span><span class=\"ds-zone ds-z5\">Z5</span></div>",
+      "css": ".ds-zones{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:flex;gap:.4rem}.ds-zone{display:inline-flex;align-items:center;padding:.1rem .5rem;border-radius:999px;font-weight:700;font-size:.8rem;color:#0A0A0A}.ds-z1{background:#94A3B8}.ds-z2{background:#3B82F6;color:#fff}.ds-z3{background:#22C55E}.ds-z4{background:#F59E0B}.ds-z5{background:#EF4444;color:#fff}.ds-zone:hover{filter:brightness(1.05)}.ds-zone:focus-visible{outline:2px solid #FD5602;outline-offset:2px}.ds-zone:active{filter:brightness(.95)}"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Metadado em pílula com contorno (foco, grupo).",
+      "html": "<span class=\"ds-tag\"><span class=\"ds-dot\"></span>Corrida · Grupo Manhã</span>",
+      "css": ".ds-tag{--cn-brand:#FD5602;--cn-on-brand:#0A0A0A;--cn-bg:#0A0A0A;--cn-surface:#161616;--cn-surface-2:#1F1F1F;--cn-border:#2A2A2A;--cn-text:#F5F5F5;--cn-text-muted:#A3A3A3;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:inline-flex;align-items:center;gap:.3rem;font-size:.75rem;padding:.1rem .5rem;border-radius:999px;border:1px solid var(--cn-border);color:var(--cn-text-muted)}.ds-dot{width:.6rem;height:.6rem;border-radius:50%;background:#FD5602}.ds-tag:hover{color:var(--cn-text)}.ds-tag:focus-visible{outline:2px solid var(--cn-brand)}.ds-tag:active{border-color:var(--cn-brand)}"
+    },
+    {
+      "name": "Estrutura do treino",
+      "kind": "custom",
+      "description": "Passos com duração à direita e alvo resolvido (zona + pace); repetição com linha laranja.",
+      "html": "<ul class=\"ds-ws\"><li><div class=\"ds-ws-head\"><b>Aquecimento</b><span>15 min</span></div><div class=\"ds-ws-t\"><span class=\"ds-zone2\">Z1</span> 6:20/km+</div></li><li><div class=\"ds-ws-head\"><b>6 × repetir</b></div><ul class=\"ds-ws ds-ws-nest\"><li><div class=\"ds-ws-head\"><b>Tiro</b><span>800 m</span></div><div class=\"ds-ws-t\"><span class=\"ds-zone2 ds-zz4\">Z4</span> 4:35–4:50/km</div></li></ul></li></ul>",
+      "css": ".ds-ws{--cn-brand:#FD5602;--cn-on-brand:#0A0A0A;--cn-bg:#0A0A0A;--cn-surface:#161616;--cn-surface-2:#1F1F1F;--cn-border:#2A2A2A;--cn-text:#F5F5F5;--cn-text-muted:#A3A3A3;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;list-style:none;margin:0;padding:0;color:var(--cn-text);background:var(--cn-surface);max-width:360px}.ds-ws>li{padding:.45rem .75rem;border-bottom:1px solid var(--cn-border)}.ds-ws-nest{margin:.35rem 0 0 .6rem;padding-left:.75rem;border-left:2px solid var(--cn-brand)}.ds-ws-nest>li{padding:.45rem 0;border:0}.ds-ws-head{display:flex;gap:.5rem}.ds-ws-head span{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}.ds-ws-t{display:flex;gap:.4rem;align-items:center;font-size:.9rem;color:var(--cn-text-muted);margin-top:.15rem;padding-left:1.5rem;font-variant-numeric:tabular-nums}.ds-zone2{padding:.1rem .5rem;border-radius:999px;font-weight:700;font-size:.8rem;background:#94A3B8;color:#0A0A0A}.ds-zz4{background:#F59E0B}.ds-ws li:hover{background:var(--cn-surface-2)}.ds-ws li:focus-visible{outline:2px solid var(--cn-brand)}.ds-ws li:active{background:var(--cn-surface-2)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Planilha de Pista",
+    "overview": "O CN Endurance é o quadro que o treinador leva para a pista, não um painel corporativo. Cada tela responde a uma pergunta prática (\"o que eu corro hoje?\", \"quem precisa de atenção?\") com números grandes, zonas rotuladas e o laranja reservado ao que importa agora: o botão principal, o treino do dia, a aba ativa, a barra do gráfico. Tudo o mais fica em preto, grafite e cinza, para que o laranja tenha peso.\n\nA precisão vem dos números. Paces, distâncias e tempos usam Saira itálico, com algarismos tabulares, que conversa com o letreiro inclinado do logo; o texto corrido usa Inter, sóbrio. O tema escuro é o padrão porque o app é aberto na rua, cedo ou à noite, e porque é a cor da marca; o claro existe como opção no perfil, com os mesmos papéis.\n\nO sistema rejeita duas direções: o **SaaS genérico** (Bootstrap cru, cartões brancos idênticos, painel corporativo sem assunto) e o **clone de TrainingPeaks** (densidade de ferramenta profissional, gráficos demais, jargão sem tradução). Bootstrap é a base técnica, não a aparência: todo componente passa pelos tokens `--cn-*`.",
+    "keyCharacteristics": [
+      "Escuro por padrão, plano, com profundidade feita por tons de superfície e não por sombras.",
+      "Laranja CN como sinal escasso; texto sobre laranja sempre preto.",
+      "Números em Saira itálico tabular; interface em Inter.",
+      "Zonas e status sempre com rótulo ou ícone, nunca só cor.",
+      "Mobile-first: alvos de 44px, navegação inferior, uma coluna até 960px."
+    ],
+    "rules": [
+      {
+        "name": "The Preto-sobre-Laranja Rule",
+        "body": "Texto sobre o laranja CN é sempre #0A0A0A (6,1:1). Branco sobre laranja não passa no WCAG AA e é proibido.",
+        "section": "colors"
+      },
+      {
+        "name": "The Laranja Escasso Rule",
+        "body": "Numa tela, o laranja marca a ação principal e o estado ativo, e só. Se três coisas estão laranja, nenhuma está.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rótulo Sempre Rule",
+        "body": "Cor de zona, tipo ou status nunca aparece sozinha: zona leva \"Z1…Z5\", status leva ✓ ◐ ✕, tipo leva o nome.",
+        "section": "colors"
+      },
+      {
+        "name": "The Número Tabular Rule",
+        "body": "Todo pace, tempo, distância ou contagem usa `font-variant-numeric: tabular-nums` (`.cn-num`, `.cn-pace`), para os valores alinharem em coluna.",
+        "section": "typography"
+      },
+      {
+        "name": "The Itálico com Propósito Rule",
+        "body": "Saira itálico é para títulos e números; nunca para parágrafos, rótulos de campo ou texto de botão comum.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tom antes de Sombra Rule",
+        "body": "Para destacar uma camada, suba um tom de superfície ou use a borda; não adicione `box-shadow` de elevação.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** usar os tokens `--cn-*` (ou as variáveis do Bootstrap já mapeadas neles) em todo CSS novo; nunca hex solto fora de `site.css`.",
+      "**Do** manter texto preto (#0A0A0A) sobre o laranja CN e #C2410C para laranja como texto no tema claro.",
+      "**Do** garantir altura mínima de 44px em botões, campos e itens tocáveis (`--cn-touch`).",
+      "**Do** escrever números de treino em `.cn-num`/`.cn-pace` (tabular) e destacá-los com Saira itálico quando forem o dado principal.",
+      "**Do** acompanhar toda cor de zona, tipo ou status com rótulo ou ícone.",
+      "**Do** criar profundidade com os tons de superfície e a borda de 1px; destacar com a barra lateral de 4px.",
+      "**Do** testar cada tela nos dois temas (escuro padrão, claro opcional)."
+    ],
+    "donts": [
+      "**Don't** colocar texto branco sobre o laranja CN.",
+      "**Don't** usar laranja em mais de uma ação principal por tela, nem como cor de fundo de seções inteiras.",
+      "**Don't** deixar componentes com a aparência padrão do Bootstrap (azul, cartões brancos genéricos): é o \"SaaS genérico\" que o sistema rejeita.",
+      "**Don't** empilhar gráficos, tabelas densas e jargão sem tradução: o app não é um clone de TrainingPeaks; cada tela responde a uma pergunta.",
+      "**Don't** adicionar sombras de elevação, gradientes decorativos ou glassmorphism além da barra superior.",
+      "**Don't** usar Saira itálico em parágrafos, rótulos de campo ou texto corrido.",
+      "**Don't** usar o âmbar de Z4 e o laranja CN como se fossem a mesma cor, nem mostrar ícones de natação e ciclismo como funcionalidade enquanto só corrida estiver ativa."
+    ]
+  }
+}
