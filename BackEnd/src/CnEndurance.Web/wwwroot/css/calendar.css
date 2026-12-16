@@ -67,10 +67,14 @@
 /* Lista (celular): sem coluna "dia inteiro", texto quebra em vez de vazar. */
 #cn-calendar .fc-list-event-time { display: none; }
 #cn-calendar .fc-list-event-title { width: 100%; }
-#cn-calendar .fc-list-event-graphic { width: 1.25rem; padding-right: 0; }
+/* Sem o ponto do FullCalendar: o tipo aparece como etiqueta escrita na linha de baixo. */
+#cn-calendar .fc-list-event-graphic { display: none; }
 .fc-list .cn-fc-ev { flex-wrap: wrap; font-size: 1rem; }
 .fc-list .cn-fc-titulo { overflow: visible; }
-.fc-list .cn-fc-sub { flex-basis: 100%; font-size: var(--cn-fs-meta); }
+.fc-list .cn-fc-sub { flex-basis: 100%; font-size: var(--cn-fs-meta); display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .4rem; margin-top: .2rem; }
+.fc-list .cn-fc-sub > span:not(.cn-fc-tipo) + span::before { content: "·"; margin-right: .4rem; }
+.cn-fc-tipo { display: inline-block; border-radius: 999px; padding: .05rem .5rem; font-size: var(--cn-fs-micro); font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.cn-fc-quem { display: inline-flex; align-items: center; }
 @media (max-width: 767.98px) {
   #cn-calendar { padding: .35rem; }
   #cn-calendar .fc-toolbar-title { font-size: 1rem; }
