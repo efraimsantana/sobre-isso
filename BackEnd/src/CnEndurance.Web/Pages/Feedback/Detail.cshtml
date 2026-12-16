@@ -28,7 +28,7 @@ else
             · <span class="cn-fb-dot" style="background:@d.TreinadorCor"></span> @d.TreinadorNome
             @if (!d.SouAtleta) { <span>· atleta: <strong>@d.AtletaNome</strong></span> }
         </div>
-        <h1 class="h4 mb-1">@w.Nome</h1>
+        <h1 class="h4 cn-nome-treino mb-1">@w.Nome</h1>
         <div class="mb-2 @st.Classe"><i class="bi @st.Icone" aria-hidden="true"></i> @st.Texto</div>
         <details>
             <summary class="small text-muted">Treino prescrito</summary>
@@ -74,7 +74,7 @@ else
                 {
                     <div class="cn-fb-metric"><div class="lbl">FC média</div><div class="val">@fc bpm</div></div>
                 }
-                <div class="cn-fb-metric"><div class="lbl">RPE</div><div class="val">@e.Rpe <span class="small text-muted fst-normal fw-normal">@FeedbackUi.RotuloRpe(e.Rpe)</span></div></div>
+                <div class="cn-fb-metric"><div class="lbl">RPE</div><div class="val">@e.Rpe <span class="cn-fb-metric-txt">@FeedbackUi.RotuloRpe(e.Rpe)</span></div></div>
                 <div class="cn-fb-metric"><div class="lbl">Sensação</div><div class="val" title="@FeedbackUi.RotuloSensacao(e.Sensacao)"><span aria-hidden="true">@FeedbackUi.Emoji(e.Sensacao)</span><span class="visually-hidden">@FeedbackUi.RotuloSensacao(e.Sensacao)</span></div></div>
                 <div class="cn-fb-metric"><div class="lbl">Carga (sRPE)</div><div class="val">@e.CargaSrpe</div></div>
                 @foreach (var m in MetricasModalidade.Para(w.Modalidade).Where(m => e.MetricasEspecificas.ContainsKey(m.Chave)))

@@ -50,7 +50,7 @@ typography:
   headline:
     fontFamily: "Saira, Inter, system-ui, sans-serif"
     fontSize: "1.25rem"
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "-0.01em"
   numero-grande:
@@ -61,7 +61,7 @@ typography:
     fontFeature: "tnum"
   metrica:
     fontFamily: "Saira, Inter, system-ui, sans-serif"
-    fontSize: "1.35rem"
+    fontSize: "1.25rem"
     fontWeight: 700
     lineHeight: 1.2
     fontFeature: "tnum"
@@ -220,10 +220,11 @@ Os tamanhos são tokens em `site.css` (`--cn-fs-page`, `--cn-fs-entity`, `--cn-f
 
 - **Display** (Saira itálico 800, até 2,5rem, responsivo pelo Bootstrap, tracking -0,01em): o `h1` sem classe da página inicial e `.cn-display`. Marcos.
 - **Título de página** (Saira itálico 800, 1,875rem fixo, entrelinha 1,15): `h1.h3`. Um passo nítido acima do headline; no celular o `.h3` responsivo do Bootstrap (≈23px) quase empatava com os títulos de seção (20px).
-- **Título de entidade** (Saira itálico 800, 1,625rem, entrelinha 1,15): `h1.h4`, o nome ao lado do avatar (perfil, atleta, treinador) ou no cartão do treino.
-- **Headline** (Saira itálico 800, 1,25rem): títulos de cartão (`h2.h5`, `h3.h5`).
+- **Título de entidade** (Saira itálico 800, 1,625rem, entrelinha 1,15): `h1.h4`, o nome ao lado do avatar (perfil, atleta, treinador).
+- **Nome do treino** (Saira itálico 700, 1,25rem, entrelinha 1,2): `.cn-nome-treino`, no detalhe, no registro e no cartão de hoje. É texto livre e costuma ser longo ("Semana 1 - 3. Quarta - Fortalecimento Inferiores"); no tamanho e peso de entidade virava um bloco de quatro linhas.
+- **Headline** (Saira itálico 700, 1,25rem): títulos de cartão e de seção (`h2.h5`, `h3.h5`). O 800 fica só no `h1`; em `h2`/`h3` o Saira largo pesava demais no celular.
 - **Número grande** (Saira itálico 700, 2rem, tabular): `.cn-big-num`, o número herói de um cartão ("8,0 km", "4:35/km").
-- **Métrica** (Saira itálico 700, 1,35rem, tabular): valores de execução (`.cn-fb-metric .val`), sob um rótulo em caixa-alta de 0,75rem.
+- **Métrica** (Saira itálico 700, 1,25rem, tabular): valores de execução (`.cn-fb-metric .val`), sob um rótulo em caixa-alta de 0,75rem. Complemento em palavra ("Difícil" ao lado do RPE) vai em `.cn-fb-metric-txt`, Inter meta, não Saira.
 - **Title** (Inter 600, 1rem): nome de item em listas, rótulo de passo do treino, botões, `<legend>` de grupo de campos (o 1,5rem do Reboot é anulado no `site.css`).
 - **Body** (Inter 400, 1rem, altura de linha 1,5): texto de interface e comentários.
 - **Meta** (Inter 400, 0,875rem): `small`/`.small`, texto secundário e de ajuda.
