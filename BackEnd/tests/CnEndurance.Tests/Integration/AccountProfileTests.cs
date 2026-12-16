@@ -50,6 +50,16 @@ public class AccountProfileTests(AppFixture app)
     }
 
     [Fact]
+    public async Task VersaoDoSistema_AparecePerfilELogin()
+    {
+        var versao = CnEndurance.Web.Infrastructure.AppVersion.Exibicao;
+        var user = await app.CriarUsuarioAsync(Roles.Athlete);
+        var cli = await app.LoginAsync(user.Email!);
+        Assert.Contains(versao, await cli.GetStringAsync("/perfil"));
+        Assert.Contains(versao, await app.CreateBrowser().GetStringAsync("/Account/Login"));
+    }
+
+    [Fact]
     public async Task NomeVazio_NaoSalva()
     {
         var user = await app.CriarUsuarioAsync(Roles.Athlete);

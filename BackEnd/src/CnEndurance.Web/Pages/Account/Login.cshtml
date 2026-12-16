@@ -34,5 +34,6 @@
         <button type="submit" class="btn btn-primary btn-wide btn-lg">Entrar</button>
         <p class="text-center mt-3">Novo por aqui? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Criar conta</a></p>
     </form>
+    <p class="text-center text-muted small mt-4 mb-0 cn-app-versao">@AppVersion.Exibicao</p>
 </div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }
