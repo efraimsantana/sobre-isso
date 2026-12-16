@@ -20,7 +20,7 @@
   border-radius: var(--cn-radius);
   padding: .5rem;
 }
-#cn-calendar .fc-toolbar-title { font-family: var(--cn-font-display); font-style: italic; font-weight: 800; font-size: 1.25rem; }
+#cn-calendar .fc-toolbar-title { font-family: var(--cn-font-display); font-style: italic; font-weight: 700; font-size: 1.25rem; }
 #cn-calendar .fc-toolbar-title::first-letter { text-transform: uppercase; }
 #cn-calendar .fc-button { min-height: var(--cn-touch); min-width: var(--cn-touch); border-radius: 8px; font-weight: 600; text-transform: capitalize; }
 #cn-calendar .fc-button-primary:not(:disabled).fc-button-active,

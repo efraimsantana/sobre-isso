@@ -27,7 +27,9 @@
 .cn-fb-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .75rem; }
 /* Rótulo da métrica = papel Label (como .cn-section-title). */
 .cn-fb-metric .lbl { font-size: var(--cn-fs-label); font-weight: 600; color: var(--cn-text-muted); text-transform: uppercase; letter-spacing: .06em; }
-.cn-fb-metric .val { font-family: var(--cn-font-display); font-style: italic; font-weight: 700; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.cn-fb-metric .val { font-family: var(--cn-font-display); font-style: italic; font-weight: 700; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+/* Complemento em texto do valor (ex.: "Difícil" ao lado do RPE): Inter normal, não Saira itálico. */
+.cn-fb-metric .val .cn-fb-metric-txt { font-family: var(--cn-font-body); font-style: normal; font-weight: 400; font-size: var(--cn-fs-meta); color: var(--cn-text-muted); }
 
 .cn-fb-chat { display: flex; flex-direction: column; gap: .5rem; }
 .cn-fb-msg { max-width: 85%; padding: .5rem .75rem; border-radius: var(--cn-radius); background: var(--cn-surface-2); }

@@ -73,7 +73,7 @@
 
   /* Escala tipográfica por papel (DESIGN.md › Typography). Tamanho fora daqui precisa de motivo. */
   --cn-fs-page: 1.875rem;   /* título de página (h1.h3) — um passo nítido acima do headline */
-  --cn-fs-entity: 1.625rem; /* título de entidade (h1.h4): nome ao lado do avatar ou no cartão do treino */
+  --cn-fs-entity: 1.625rem; /* título de entidade (h1.h4): nome ao lado do avatar */
   --cn-fs-headline: 1.25rem;/* títulos de cartão e de seção (.h5) */
   --cn-fs-meta: .875rem;    /* texto secundário (small) */
   --cn-fs-label: .8rem;     /* rótulos em caixa-alta, chips e tags */
@@ -170,10 +170,16 @@ h1, h2, h3, .cn-display {
   font-weight: 800;
   letter-spacing: -.01em;
 }
+/* 800 fica só no h1 (marcos e títulos de página): em títulos de cartão/seção e no nome do treino,
+   que é texto livre e costuma ser longo, o Saira 800 largo pesa demais no celular. */
+h2, h3 { font-weight: 700; }
+/* Nome do treino como título (detalhe, registro, cartão de hoje): tamanho de headline, peso 700. */
+.cn-nome-treino { font-size: var(--cn-fs-headline); font-weight: 700; line-height: 1.2; letter-spacing: 0; }
 /* Saira itálico 800 é compacto na vertical: entrelinha mais curta que a do Bootstrap (1,2) nos títulos grandes. */
 h1.h3, h1.h4 { line-height: 1.15; }
 h1.h3 { font-size: var(--cn-fs-page); }
 h1.h4 { font-size: var(--cn-fs-entity); }
+h1.cn-nome-treino { font-size: var(--cn-fs-headline); line-height: 1.2; }
 h1, h2, h3, h4, h5, h6, .cn-display, legend { text-wrap: balance; }
 p, li, dd, .small, small, .form-text { text-wrap: pretty; }
 /* O Reboot do Bootstrap dá 1,5rem a todo <legend>: aqui ele é rótulo de grupo de campos (papel Title/Body). */

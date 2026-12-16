@@ -16,7 +16,7 @@
 <div class="card cn-card-accent my-3">
     <div class="card-body">
         <div class="small text-muted"><span class="cn-cap">@w.Data.ToString("dddd, dd/MM")</span> · @FeedbackUi.NomeTipo(w.Tipo) · @Model.TreinadorNome</div>
-        <h1 class="h4 mb-2">@w.Nome</h1>
+        <h1 class="h4 cn-nome-treino mb-2">@w.Nome</h1>
         <partial name="_WorkoutStructure" model="await Estruturas.ParaTreinoAsync(w, CurrentUser.Unidade)" />
     </div>
 </div>
