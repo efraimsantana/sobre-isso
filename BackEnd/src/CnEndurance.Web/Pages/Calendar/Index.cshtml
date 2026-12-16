@@ -48,6 +48,8 @@
         }
         else
         {
+            <a class="btn btn-sm btn-primary" id="cn-cal-novo" href="@MeusTreinosRoutes.Novo(Model.DataInicial)"><i class="bi bi-plus-lg"></i> Treino</a>
+            <a class="btn btn-sm btn-outline-secondary" href="@MeusTreinosRoutes.Lista"><i class="bi bi-list-ul"></i> Meus treinos</a>
             <a class="btn btn-sm btn-outline-secondary" href="/provas"><i class="bi bi-flag"></i> Minhas provas</a>
         }
     </div>
@@ -62,7 +64,7 @@
      data-atleta="@atletaId"
      data-treinador="@(Model.VisaoTreinador ? "true" : "false")"
      data-data="@Datas.Iso(Model.DataInicial)"
-     data-novo="/atletas/@atletaId/treinos/novo"
+     data-novo="@(Model.VisaoTreinador ? $"/atletas/{atletaId}/treinos/novo" : MeusTreinosRoutes.Novo())"
      data-copiar="/atletas/@atletaId/copiar-semana"></div>
 
 <div class="small text-muted mt-2 cn-cal-legenda">
@@ -72,7 +74,9 @@
     <span>○ planejado</span>
     <span>🏁 prova</span>
     <span><i class="bi bi-exclamation-triangle-fill text-warning"></i> outro treinador no mesmo dia</span>
-    @if (Model.VisaoTreinador) { <span><i class="bi bi-lock"></i> somente leitura</span> <span><i class="bi bi-arrows-move"></i> arraste seus treinos para remarcar</span> }
+    @if (Model.VisaoTreinador) { <span><i class="bi bi-lock"></i> somente leitura</span> }
+    <span><i class="bi bi-person"></i> @(Model.VisaoTreinador ? "treino cadastrado pelo atleta" : "treino que você criou")</span>
+    <span><i class="bi bi-arrows-move"></i> arraste @(Model.VisaoTreinador ? "seus treinos" : "os treinos que você criou") para remarcar</span>
 </div>
 
 <div class="modal fade" id="cn-cal-modal" tabindex="-1" aria-labelledby="cn-cal-modal-titulo" aria-hidden="true">

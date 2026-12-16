@@ -1,0 +1,13 @@
+@model CnEndurance.Web.Domain.ScheduledWorkout
+@using CnEndurance.Web.Features.Prescription
+@* Duplicar / Excluir no modal do calendário — só para quem pode alterar (treinador que prescreveu ou atleta no treino próprio). *@
+<form method="post" asp-page="/Calendar/Index" asp-page-handler="Duplicar" class="d-flex gap-2">
+    <input type="hidden" name="workoutId" value="@Model.Id" />
+    <label class="visually-hidden" for="dup-@Model.Id">Data da cópia</label>
+    <input id="dup-@Model.Id" type="date" name="data" class="form-control" value="@Datas.Iso(Model.Data.AddDays(7))" required />
+    <button class="btn btn-outline-secondary text-nowrap" type="submit"><i class="bi bi-copy"></i> Duplicar</button>
+</form>
+<form method="post" asp-page="/Calendar/Index" asp-page-handler="Excluir" onsubmit="return confirm('Excluir este treino?')">
+    <input type="hidden" name="workoutId" value="@Model.Id" />
+    <button class="btn btn-outline-danger w-100" type="submit"><i class="bi bi-trash"></i> Excluir</button>
+</form>

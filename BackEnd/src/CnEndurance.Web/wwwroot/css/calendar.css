@@ -76,3 +76,6 @@
   #cn-calendar .fc-toolbar-title { font-size: 1rem; }
   #cn-calendar .fc-toolbar.fc-header-toolbar { gap: .35rem; }
 }
+/* Treino que o atleta cadastrou para si: ícone de pessoa (cor herdada no grid, muted na lista). */
+.cn-fc-do-atleta-ico { flex: 0 0 auto; }
+.fc-list .cn-fc-do-atleta-ico { color: var(--cn-text-muted); }

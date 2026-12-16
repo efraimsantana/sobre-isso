@@ -27,9 +27,12 @@ public sealed record EventoCalendario(
     EventoProps ExtendedProps);
 
 /// <param name="Kind">"treino" ou "prova".</param>
-/// <param name="Proprio">Treino prescrito por quem vê (treinador) — pode editar/arrastar se Planned.</param>
-/// <param name="Resumo">Treino visto só em resumo (de outro treinador, somente leitura).</param>
-/// <param name="Conflito">Mais de um treinador com treino neste dia (§4.7 d).</param>
+/// <param name="Proprio">Treino criado por quem vê (treinador que prescreveu, ou atleta no treino próprio) — pode
+/// editar/arrastar se Planned.</param>
+/// <param name="Resumo">Treino visto só em resumo (de outro treinador ou treino próprio do atleta visto por um treinador;
+/// somente leitura).</param>
+/// <param name="DoAtleta">Treino cadastrado pelo próprio atleta (CoachId == AthleteId).</param>
+/// <param name="Conflito">Mais de um treinador com treino neste dia (§4.7 d). Treinos próprios do atleta não contam.</param>
 public sealed record EventoProps(
     string Kind,
     Guid? WorkoutId = null,
@@ -43,11 +46,15 @@ public sealed record EventoProps(
     bool Resumo = false,
     string? Estimativa = null,
     bool Conflito = false,
-    string? Prioridade = null);
+    string? Prioridade = null,
+    bool DoAtleta = false);
 
 /// <summary>Detalhe de um treino aberto no calendário (já autorizado).</summary>
 /// <param name="Detalhes">Quem vê pode ver o conteúdo completo (atleta dono ou treinador que prescreveu).</param>
-/// <param name="PodeEditar">Treinador que prescreveu, vínculo ativo, treino ainda Planned.</param>
+/// <param name="PodeEditar">Quem criou pode alterar e o treino ainda está Planned: treinador que prescreveu (vínculo
+/// ativo) ou o atleta no treino próprio.</param>
+/// <param name="Proprio">Treino criado por quem vê (treinador que prescreveu ou atleta no treino próprio).</param>
+/// <param name="DoAtleta">Treino cadastrado pelo próprio atleta (CoachId == AthleteId).</param>
 public sealed record DetalheTreino(
     ScheduledWorkout Treino,
     string NomeTreinador,
@@ -57,7 +64,13 @@ public sealed record DetalheTreino(
     bool EhAtleta,
     bool TemExecucao,
     EstruturaView? Estrutura,
-    string? Estimativa);
+    string? Estimativa,
+    bool Proprio = false,
+    bool DoAtleta = false)
+{
+    /// <summary>Rótulo de quem criou o treino, do ponto de vista de quem vê.</summary>
+    public string Autor => Proprio ? "Você" : DoAtleta ? NomeTreinador + " (treino próprio)" : NomeTreinador;
+}
 
 public interface ICalendarService
 {
@@ -93,7 +106,9 @@ public sealed class CalendarService(
         if (treinos is null) return null;
         var ehAtleta = viewerId == athleteId;
 
+        // Conflito = mais de um TREINADOR no dia; treino que o atleta cadastrou para si não conta.
         var diasComConflito = treinos
+            .Where(t => !t.Treino.CriadoPeloAtleta)
             .GroupBy(t => t.Treino.Data)
             .Where(g => g.Select(t => t.Treino.CoachId).Distinct().Count() > 1)
             .Select(g => g.Key)
@@ -103,10 +118,13 @@ public sealed class CalendarService(
         foreach (var item in treinos)
         {
             var t = item.Treino;
+            // item.Proprio = criado por quem vê: o treinador que prescreveu ou o atleta no treino próprio.
             var completo = ehAtleta || item.Proprio;
+            var doAtleta = t.CriadoPeloAtleta;
             var cor = TiposTreino.Cor(t.Tipo);
             var classes = new List<string> { "cn-fc-treino", "cn-fc-" + t.Status.ToString().ToLowerInvariant() };
             if (!completo) classes.Add("cn-fc-resumo");
+            if (doAtleta) classes.Add("cn-fc-do-atleta");
             var conflito = diasComConflito.Contains(t.Data);
             if (conflito) classes.Add("cn-fc-conflito");
 
@@ -118,7 +136,7 @@ public sealed class CalendarService(
                 BackgroundColor: cor,
                 BorderColor: cor,
                 TextColor: CorTexto(cor),
-                StartEditable: item.Proprio && !ehAtleta && t.Status == WorkoutStatus.Planned,
+                StartEditable: item.Proprio && t.Status == WorkoutStatus.Planned,
                 ClassNames: classes,
                 ExtendedProps: new EventoProps(
                     Kind: "treino",
@@ -126,12 +144,13 @@ public sealed class CalendarService(
                     Tipo: TiposTreino.Rotulo(t.Tipo),
                     Status: StatusRotulo(t.Status),
                     StatusIcone: StatusIcone(t.Status),
-                    Treinador: item.Proprio && !ehAtleta ? "Você" : item.NomeTreinador,
-                    CorTreinador: item.CorTreinador,
-                    Proprio: item.Proprio && !ehAtleta,
+                    Treinador: item.Proprio ? "Você" : doAtleta ? item.NomeTreinador + " (atleta)" : item.NomeTreinador,
+                    CorTreinador: doAtleta ? CorDoAtleta : item.CorTreinador,
+                    Proprio: item.Proprio,
                     Resumo: !completo,
                     Estimativa: WorkoutEstimator.Estimar(t.Estrutura).Texto(unidade),
-                    Conflito: conflito)));
+                    Conflito: conflito,
+                    DoAtleta: doAtleta)));
         }
 
         foreach (var g in await goals.NoPeriodoAsync(athleteId, de, ate, ct))
@@ -176,10 +195,15 @@ public sealed class CalendarService(
             w.Descricao = null;
             w.NotaDoTreinador = null;
         }
-        return new DetalheTreino(w, treinador.Nome, treinador.Cor ?? "#FD5602", detalhes, podeEditar,
+        var doAtleta = w.CriadoPeloAtleta;
+        return new DetalheTreino(w, treinador.Nome, doAtleta ? CorDoAtleta : treinador.Cor ?? "#FD5602", detalhes, podeEditar,
             viewerId == w.AthleteId, temExecucao, estrutura,
-            (estrutura?.Estimativa ?? WorkoutEstimator.Estimar(w.Estrutura)).Texto(unidade));
+            (estrutura?.Estimativa ?? WorkoutEstimator.Estimar(w.Estrutura)).Texto(unidade),
+            Proprio: viewerId == w.CoachId, DoAtleta: doAtleta);
     }
+
+    /// <summary>Cor do marcador de "quem criou" nos treinos que o atleta cadastrou para si (token do tema).</summary>
+    public const string CorDoAtleta = "var(--cn-text-muted)";
 
     public static string Iso(DateOnly d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 

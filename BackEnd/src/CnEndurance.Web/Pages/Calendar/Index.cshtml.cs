@@ -18,7 +18,10 @@ namespace CnEndurance.Web.Pages.Calendar;
 /// <item><c>?data=yyyy-MM-dd</c> abre o calendário nessa data (links das notificações).</item>
 /// </list>
 /// Handlers: <c>Eventos</c> (JSON do FullCalendar), <c>Detalhe</c> (partial htmx), <c>Remarcar</c> (arrastar, JSON),
-/// <c>Duplicar</c> e <c>Excluir</c> (só o treinador que prescreveu, via IPrescriptionService).
+/// <c>Duplicar</c> e <c>Excluir</c> — só quem criou o treino, via IPrescriptionService com o id de quem está logado:
+/// o treinador que prescreveu ou o atleta no treino próprio (CoachId == AthleteId). Atleta em treino do treinador e
+/// treinador em treino próprio do atleta → 404 (a regra está em <see cref="ICoachingAccess.CanEditWorkoutAsync"/>).
+/// Clique num dia: treinador → prescrever para o atleta; atleta → <see cref="MeusTreinosRoutes.Novo"/>.
 /// </summary>
 public class IndexModel(
     ICalendarService calendario,
@@ -74,7 +77,7 @@ public class IndexModel(
         return detalhe is null ? NotFound() : Partial("_CalendarDetail", detalhe);
     }
 
-    /// <summary>POST ?handler=Remarcar (arrastar): JSON { ok, erros, avisos }. Só quem prescreveu; senão 404.</summary>
+    /// <summary>POST ?handler=Remarcar (arrastar): JSON { ok, erros, avisos }. Só quem criou o treino; senão 404.</summary>
     public async Task<IActionResult> OnPostRemarcarAsync(Guid workoutId, string? data, CancellationToken ct)
     {
         if (!Datas.TryLer(data, out var d)) return new JsonResult(new { ok = false, erros = new[] { "Data inválida." }, avisos = Array.Empty<string>() });

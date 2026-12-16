@@ -1,5 +1,6 @@
 // Calendário (feature Calendar): FullCalendar com eventos do handler ?handler=Eventos.
-// Treinador: arrastar os próprios treinos remarca (POST ?handler=Remarcar); clique abre o detalhe (htmx → modal).
+// Arrastar os treinos que quem vê criou remarca (POST ?handler=Remarcar): treinador nos que prescreveu, atleta nos
+// treinos próprios. Clique no treino abre o detalhe (htmx → modal); clique no dia abre o cadastro (data-novo).
 (function () {
   'use strict';
   var el = document.getElementById('cn-calendar');
@@ -61,6 +62,7 @@
       wrap.appendChild(span('cn-fc-status', p.statusIcone, p.status));
       if (p.conflito) wrap.appendChild(span('bi bi-exclamation-triangle-fill cn-fc-conflito-ico', '', 'Outro treinador tem treino neste dia'));
       if (p.resumo) wrap.appendChild(span('bi bi-lock cn-fc-lock', '', 'Somente leitura'));
+      if (p.doAtleta) wrap.appendChild(span('bi bi-person cn-fc-do-atleta-ico', '', p.proprio ? 'Treino que você criou' : 'Treino cadastrado pelo atleta'));
       wrap.appendChild(span('cn-fc-titulo', arg.event.title));
       // Na lista, estimativa e treinador vão numa linha própria abaixo do título: o "·" nunca abre linha.
       if (arg.view.type.indexOf('list') === 0) {
@@ -96,7 +98,9 @@
       // Sessão expirada: o cookie de login redireciona para a tela de entrar (200 em HTML, não JSON).
       var json = (r.headers.get('Content-Type') || '').indexOf('application/json') >= 0;
       if (r.redirected || r.status === 401 || (r.ok && !json)) throw new Error('Sua sessão expirou. Entre de novo para remarcar.');
-      if (r.status === 403 || r.status === 404) throw new Error('Você só pode remarcar os treinos que prescreveu.');
+      if (r.status === 403 || r.status === 404) throw new Error(treinador
+        ? 'Você só pode remarcar os treinos que prescreveu.'
+        : 'Você só pode remarcar os treinos que você criou. Os do treinador só ele altera.');
       if (!r.ok) throw new Error('Não foi possível remarcar agora. Tente de novo em instantes.');
       return r.json();
     }).then(function (j) {
@@ -155,7 +159,8 @@
       abrirDetalhe(p.workoutId);
     },
     eventDrop: remarcar,
-    dateClick: treinador ? function (info) {
+    // Treinador: prescrever para o atleta; atleta: cadastrar treino próprio no dia.
+    dateClick: ds.novo ? function (info) {
       window.location.href = ds.novo + '?data=' + info.dateStr.substring(0, 10);
     } : undefined,
     datesSet: function (info) {
