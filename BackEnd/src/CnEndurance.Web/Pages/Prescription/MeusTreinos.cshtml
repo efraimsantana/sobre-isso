@@ -1,0 +1,125 @@
+@page "/meus-treinos"
+@model CnEndurance.Web.Pages.Prescription.MeusTreinosModel
+@using CnEndurance.Web.Features.Prescription
+@{
+    ViewData["Title"] = "Meus treinos";
+    var baseUrl = MeusTreinosRoutes.Lista;
+    var porDia = Model.Treinos.GroupBy(t => t.Treino.Data).ToDictionary(g => g.Key, g => g.ToList());
+    var u = CurrentUser.Unidade;
+}
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<partial name="_Avisos" />
+<div class="d-flex align-items-center justify-content-between mb-1 gap-2">
+    <h1 class="h3 mb-0">Meus treinos</h1>
+    <a class="btn btn-primary" href="@MeusTreinosRoutes.Novo()"><i class="bi bi-plus-lg" aria-hidden="true"></i> Novo treino</a>
+</div>
+<p class="small text-muted mb-3">Os treinos que você cadastra ficam só no seu calendário. Os enviados pelo treinador não podem ser alterados aqui.</p>
+
+<nav class="d-flex align-items-center justify-content-between mb-2" aria-label="Período">
+    <a class="btn btn-sm btn-outline-secondary" href="@baseUrl?de=@Datas.Iso(Model.Inicio.AddDays(-MeusTreinosModel.DiasPorPagina))" aria-label="Período anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+    <span class="small fw-semibold">@Model.Inicio.ToString("dd/MM") – @Model.Fim.ToString("dd/MM/yyyy")</span>
+    <a class="btn btn-sm btn-outline-secondary" href="@baseUrl?de=@Datas.Iso(Model.Inicio.AddDays(MeusTreinosModel.DiasPorPagina))" aria-label="Próximo período"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+</nav>
+
+<div class="vstack gap-2">
+@for (var dia = Model.Inicio; dia <= Model.Fim; dia = dia.AddDays(1))
+{
+    var hoje = dia == Datas.Hoje();
+    porDia.TryGetValue(dia, out var doDia);
+    <section aria-label="@Datas.Longa(dia)">
+        <div class="d-flex align-items-center justify-content-between">
+            <h2 class="h6 mb-1 @(hoje ? "text-brand" : "text-muted")">@Datas.Curta(dia)@(hoje ? " · hoje" : "")</h2>
+            <a class="cn-icone-toque" href="@MeusTreinosRoutes.Novo(dia)" aria-label="Novo treino em @Datas.Curta(dia)" title="Novo treino"><i class="bi bi-plus-circle" aria-hidden="true"></i></a>
+        </div>
+        @if (doDia is null)
+        {
+            <div class="small text-muted ps-1 pb-1">—</div>
+        }
+        else
+        {
+            @foreach (var item in doDia)
+            {
+                var t = item.Treino;
+                var proprio = item.Proprio; // CoachId == eu → treino que eu cadastrei
+                <div class="card mb-2 cn-tipo-bar" style="--cn-tipo:@TiposTreino.Cor(t.Tipo)">
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <div class="fw-semibold">@t.Nome</div>
+                                <div class="small text-muted">
+                                    @if (proprio)
+                                    {
+                                        <span><i class="bi bi-person" aria-hidden="true"></i> Cadastrado por você</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="d-inline-block rounded-circle me-1" style="width:.6rem;height:.6rem;background:@item.CorTreinador" aria-hidden="true"></span><span>Enviado por @item.NomeTreinador</span>
+                                    }
+                                    · @TiposTreino.Rotulo(t.Tipo)
+                                    @switch (t.Status)
+                                    {
+                                        case WorkoutStatus.Completed: <span class="cn-status-completed">· ✓ concluído</span> break;
+                                        case WorkoutStatus.Partial: <span class="cn-status-partial">· ◐ parcial</span> break;
+                                        case WorkoutStatus.Skipped: <span class="cn-status-skipped">· ✕ não realizado</span> break;
+                                    }
+                                </div>
+                            </div>
+                            @if (!proprio)
+                            {
+                                <span class="badge text-bg-secondary">Somente leitura</span>
+                            }
+                        </div>
+
+                        @if (Model.Estruturas.TryGetValue(t.Id, out var est))
+                        {
+                            <details class="mt-2">
+                                <summary class="small">
+                                    Ver treino
+                                    @if (est.Estimativa.Texto(u) is string e) { <span class="text-muted cn-num ms-1">@e</span> }
+                                </summary>
+                                <div class="mt-2">
+                                    @if (!proprio && !string.IsNullOrWhiteSpace(t.NotaDoTreinador)) { <p class="small mb-2"><i class="bi bi-chat-quote" aria-hidden="true"></i> @t.NotaDoTreinador</p> }
+                                    <partial name="_WorkoutStructure" model="est" view-data="@(new ViewDataDictionary(ViewData) { ["SemEstimativa"] = true })" />
+                                </div>
+                            </details>
+                        }
+                        @if (item.TemExecucao)
+                        {
+                            <a class="btn btn-sm btn-outline-primary mt-2" href="@CnEndurance.Web.Features.Feedback.FeedbackRoutes.Detalhe(t.Id)"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Ver execução</a>
+                        }
+                        @if (proprio && t.Status == WorkoutStatus.Planned)
+                        {
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                <a class="btn btn-sm btn-outline-primary" href="@MeusTreinosRoutes.Editar(t.Id)"><i class="bi bi-pencil" aria-hidden="true"></i> Editar</a>
+                                <form method="post" asp-page-handler="Excluir" asp-route-de="@Model.De" onsubmit="return confirm('Excluir este treino?')">
+                                    <input type="hidden" name="workoutId" value="@t.Id" />
+                                    <button class="btn btn-sm btn-outline-danger cn-btn-icone" type="submit" title="Excluir"><i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Excluir</span></button>
+                                </form>
+                            </div>
+                            @* Remarcar e duplicar: cada data com rótulo visível e botão com texto, para não confundir uma ação com a outra. *@
+                            <div class="row g-2 mt-0">
+                                <form method="post" asp-page-handler="Remarcar" asp-route-de="@Model.De" class="col-12 col-sm-6 col-lg-4">
+                                    <input type="hidden" name="workoutId" value="@t.Id" />
+                                    <label for="remarcar-@t.Id" class="form-label small mb-1">Remarcar para</label>
+                                    <div class="d-flex gap-1">
+                                        <input type="date" id="remarcar-@t.Id" name="data" class="form-control form-control-sm" value="@Datas.Iso(t.Data)" required />
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit">Remarcar</button>
+                                    </div>
+                                </form>
+                                <form method="post" asp-page-handler="Duplicar" asp-route-de="@Model.De" class="col-12 col-sm-6 col-lg-4">
+                                    <input type="hidden" name="workoutId" value="@t.Id" />
+                                    <label for="duplicar-@t.Id" class="form-label small mb-1">Duplicar para</label>
+                                    <div class="d-flex gap-1">
+                                        <input type="date" id="duplicar-@t.Id" name="data" class="form-control form-control-sm" value="@Datas.Iso(t.Data.AddDays(7))" required />
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit">Duplicar</button>
+                                    </div>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </section>
+}
+</div>

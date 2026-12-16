@@ -1,0 +1,29 @@
+@page "/meus-treinos/{id:guid}/editar"
+@model CnEndurance.Web.Pages.Prescription.MeusTreinosEditarModel
+@using CnEndurance.Web.Features.Prescription
+@{
+    ViewData["Title"] = "Editar treino";
+    var t = Model.Treino;
+}
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<a href="@MeusTreinosRoutes.Lista?de=@Datas.Iso(Datas.InicioDaSemana(t.Data))" class="cn-voltar"><i class="bi bi-chevron-left" aria-hidden="true"></i> Meus treinos</a>
+<h1 class="h3 mt-2 mb-1">Editar treino</h1>
+<p class="text-muted small">@Datas.Longa(t.Data)</p>
+@if (Model.SomenteLeitura)
+{
+    <div class="alert alert-secondary">Você já registrou este treino. Ele não pode mais ser alterado.</div>
+}
+
+<form method="post">
+    <partial name="_TreinoAtletaForm" model="Model" />
+    @if (!Model.SomenteLeitura)
+    {
+        <button type="submit" class="btn btn-primary btn-wide">Salvar</button>
+    }
+</form>
+@if (!Model.SomenteLeitura)
+{
+    <form method="post" asp-page-handler="Excluir" class="mt-2" onsubmit="return confirm('Excluir este treino?')">
+        <button type="submit" class="btn btn-outline-danger btn-wide"><i class="bi bi-trash" aria-hidden="true"></i> Excluir treino</button>
+    </form>
+}

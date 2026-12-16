@@ -1,7 +1,10 @@
 @model CnEndurance.Web.Pages.Prescription.TreinoAtletaPageBase
-@* Formulário comum de New/Edit (treino de um atleta). *@
+@* Formulário comum de New/Edit (treino de um atleta) e de Meus treinos (TreinoProprio: sem nota do treinador). *@
 <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-<input type="hidden" name="Input.TemplateId" value="@Model.Input.TemplateId" />
+@if (!Model.TreinoProprio)
+{
+    <input type="hidden" name="Input.TemplateId" value="@Model.Input.TemplateId" />
+}
 <fieldset disabled="@Model.SomenteLeitura">
     <div class="mb-3">
         <label class="form-label" for="Input_Data">Data</label>
@@ -14,15 +17,18 @@
     <partial name="/Pages/Catalog/_TreinoCampos.cshtml" model="Model.Input" />
 
     <h2 class="h5 mt-4">Passos</h2>
-    <p class="small text-muted mb-2">A prévia já mostra os alvos nas zonas de @Model.NomeAtleta.</p>
+    <p class="small text-muted mb-2">A prévia já mostra os alvos @(Model.TreinoProprio ? "nas suas zonas" : "nas zonas de " + Model.NomeAtleta).</p>
     <partial name="/Pages/Catalog/_EditorPassos.cshtml" model="Model.Editor" />
 
     <div class="mb-3 mt-3">
         <label class="form-label" for="Input_Observacoes">Observações do treino</label>
         <textarea class="form-control" id="Input_Observacoes" name="Input.Observacoes" rows="2" maxlength="2000">@Model.Input.Observacoes</textarea>
     </div>
+    @if (!Model.TreinoProprio)
+    {
     <div class="mb-3">
         <label class="form-label" for="Input_Nota">Nota para @Model.NomeAtleta (opcional)</label>
         <textarea class="form-control" id="Input_Nota" name="Input.Nota" rows="2" maxlength="2000" placeholder="Ex.: se o joelho incomodar, troque por rodagem leve.">@Model.Input.Nota</textarea>
     </div>
+    }
 </fieldset>

@@ -1,0 +1,15 @@
+@page "/meus-treinos/novo"
+@model CnEndurance.Web.Pages.Prescription.MeusTreinosNovoModel
+@using CnEndurance.Web.Features.Prescription
+@{
+    ViewData["Title"] = "Novo treino";
+}
+<partial name="_StatusMessage" model="Model.StatusMessage" />
+<a href="@MeusTreinosRoutes.Lista" class="cn-voltar"><i class="bi bi-chevron-left" aria-hidden="true"></i> Meus treinos</a>
+<h1 class="h3 mt-2">Novo treino</h1>
+<p class="text-muted small">Fica só no seu calendário. Os treinos do seu treinador não mudam.</p>
+
+<form method="post">
+    <partial name="_TreinoAtletaForm" model="Model" />
+    <button type="submit" class="btn btn-primary btn-wide">Cadastrar treino</button>
+</form>
