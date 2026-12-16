@@ -83,3 +83,29 @@
 /* Treino que o atleta cadastrou para si: ícone de pessoa (cor herdada no grid, muted na lista). */
 .cn-fc-do-atleta-ico { flex: 0 0 auto; }
 .fc-list .cn-fc-do-atleta-ico { color: var(--cn-text-muted); }
+
+/* Lista: cabeçalho do dia como marco da semana — Saira itálico, faixa própria e respiro entre os dias. */
+#cn-calendar .fc-list-day > th { border-top: .6rem solid var(--cn-bg); }
+#cn-calendar .fc-list-day:first-child > th { border-top: 0; }
+#cn-calendar .fc-list-day-cushion {
+  display: flex; align-items: baseline; justify-content: space-between; gap: .5rem;
+  padding: .7rem .9rem;
+  background: var(--cn-surface-2);
+  border-bottom: 2px solid var(--cn-border-strong);
+}
+#cn-calendar .fc-list-day-cushion::after { display: none; }
+#cn-calendar .fc-list-day-text,
+#cn-calendar .fc-list-day-side-text {
+  font-family: var(--cn-font-display); font-style: italic; font-weight: 700;
+  font-size: 1.125rem; line-height: 1.2; font-variant-numeric: tabular-nums;
+}
+#cn-calendar .fc-list-day-side-text { color: var(--cn-text-muted); }
+/* Hoje: tinta laranja e etiqueta escrita, para achar o dia de cara. */
+#cn-calendar .fc-list-day.fc-day-today .fc-list-day-cushion { background: var(--cn-brand-bg); border-bottom-color: var(--cn-brand); }
+#cn-calendar .fc-list-day.fc-day-today .fc-list-day-text { color: var(--cn-brand-text); }
+#cn-calendar .fc-list-day.fc-day-today .fc-list-day-text::after {
+  content: "Hoje"; margin-left: .5rem; vertical-align: .15em;
+  font-family: var(--cn-font-body); font-style: normal; font-size: var(--cn-fs-micro); font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em;
+  background: var(--cn-brand); color: var(--cn-on-brand); border-radius: 999px; padding: .1rem .45rem;
+}
