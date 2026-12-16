@@ -18,20 +18,45 @@ calendário). Retornam `Resultado<T>` (Features/Catalog): `NaoEncontrado` = não
 | `EnviarAsync(coachId, PedidoEnvio)` | Modelo → atletas e **grupos** (só membros ativos) × datas (≤ 31) → lote |
 | `DesfazerLoteAsync(coachId, loteId)` | Remove só os `Planned` (de atletas ativos); sem restantes, apaga o lote |
 | `LotesRecentesAsync` / `ObterLoteAsync` | Tela do lote |
-| `ObterParaEdicaoAsync(coachId, workoutId)` | Só quem prescreveu, com vínculo ativo |
+| `ObterParaEdicaoAsync(coachId, workoutId)` | Só quem criou: treinador que prescreveu (vínculo ativo) ou o atleta no treino próprio |
 | `CustomizarAsync(coachId, workoutId, ConteudoTreino, nota)` | Marca `Customizado=true` se o conteúdo mudou e veio de modelo/lote/plano |
-| `RemarcarAsync` / `DuplicarAsync` / `ExcluirAsync` | Só quem prescreveu; treino já registrado (Status ≠ Planned) não muda |
+| `RemarcarAsync` / `DuplicarAsync` / `ExcluirAsync` | Só quem criou; treino já registrado (Status ≠ Planned) não muda |
 | `ConflitosAsync(coachId, atletas, datas)` | Treinos de outros treinadores nos dias |
 | `ExpandirDestinatariosAsync(coachId, atletas, grupos)` | Atletas ativos de atletas+grupos; id alheio → null |
-| `ListarDoAtletaAsync(viewerId, athleteId, de, ate)` | Atleta ou treinador ativo (null = sem permissão). `TreinoListado.Proprio=false` → mostrar só resumo |
+| `ListarDoAtletaAsync(viewerId, athleteId, de, ate)` | Atleta ou treinador ativo (null = sem permissão). `TreinoListado.Proprio` = o treino é de quem está vendo (`CoachId == viewerId`): para o treinador, `false` → só resumo; para o atleta, `true` só nos treinos que ele cadastrou |
 
 Conteúdo: `ConteudoTreino.De(template | scheduledWorkout | trainingPlanItem)`.
+
+### Treinos próprios do atleta
+
+O atleta (papel Atleta) cadastra treinos no **próprio** calendário e gerencia só os que ele cadastrou. Não há tabela
+nem migration: treino próprio é um `ScheduledWorkout` com `CoachId == AthleteId` (`ScheduledWorkout.CriadoPeloAtleta`,
+não mapeado — em LINQ use `w.CoachId == w.AthleteId`).
+
+- **API:** os mesmos métodos, passando o **próprio id como `coachId`**:
+  `CriarAsync(atletaId, new RascunhoTreino(atletaId, data, conteudo, null, nota))`, `ObterParaEdicaoAsync`,
+  `CustomizarAsync`, `RemarcarAsync`, `DuplicarAsync`, `ExcluirAsync`. `ListarDoAtletaAsync(atletaId, atletaId, …)`
+  devolve `Proprio = true` nos treinos próprios.
+- **Autorização:** página com `AthleteOperations.CreateOwnWorkout` (papel Atleta e `userId == athleteId`) /
+  `ICoachingAccess.CanCreateOwnWorkout`. `CanEditWorkoutAsync`: treino próprio → só o atleta; treino do treinador → só o
+  treinador que prescreveu (o atleta **nunca** altera treino enviado pelo treinador — continua só leitura; registrar
+  execução e comentar seguem como antes). Sem permissão → `NaoEncontrado`/null → **404**, também em htmx/JSON.
+- **Restrições:** sem modelo (`TemplateId`), plano (`PlanAssignmentId`) ou lote → `NaoEncontrado`; `Customizado` nunca
+  é marcado; treino já registrado não muda.
+- **Treinadores:** os ativos veem só o **resumo** (como treino de outro treinador); sem detalhes, conversa nem
+  avaliação (`CanReviewAsync` é sempre falso). O treino próprio entra na carga do atleta (e nos alertas de carga).
+- **Notificações:** criar/alterar/remarcar/excluir e registrar execução de treino próprio **não notificam ninguém**
+  (`PrescriptionNotifier`, `FeedbackNotifier`). O lembrete diário do treino de amanhã vale também para ele (sem "com …").
+- **Rotas** (`MeusTreinosRoutes`): `/meus-treinos` (lista), `/meus-treinos/novo?data=yyyy-MM-dd`,
+  `/meus-treinos/{id}/editar` (treino do treinador → 404).
+- Testes da matriz de acesso: `tests/CnEndurance.Tests/Integration/TreinoProprioAccessTests.cs`.
 
 ### Notificações
 
 `PrescriptionNotifier` (implementa `IPrescriptionNotifier` sobre o `INotificationService`), chamado pelo serviço
 DEPOIS do SaveChanges, em melhor esforço: treinos novos → **uma** `NovoTreino` por atleta por operação
 (avulso, envio, cópia de semana, plano); treino alterado/remarcado ou removido → atleta, só se for de hoje em diante.
+Treino próprio do atleta (`CoachId == AthleteId`) → ninguém é notificado.
 URL: `/calendario?data=yyyy-MM-dd`. `NoOpPrescriptionNotifier` fica disponível para testes.
 
 ## Renderização da estrutura (reutilizável)

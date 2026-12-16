@@ -22,7 +22,7 @@ No MVP (corrida):
 
 - Qualquer pessoa se cadastra como **Atleta**. Para ser **Treinador**, solicita pelo perfil e um **administrador aprova** (ver `docs/PLANO-APROVACAO-TREINADOR.md`).
 - O atleta **solicita** ser treinado por um ou **mais treinadores** (ex.: corrida + fortalecimento), por busca ou **link/QR code de convite**; cada treinador aceita ou recusa.
-- Somente treinadores prescrevem: o atleta **não cria treinos próprios**.
+- Somente treinadores **prescrevem** para outros. O atleta pode cadastrar **treinos próprios** no seu calendário e só gerencia os que ele cadastrou; treinos enviados pelo treinador continuam só leitura para ele.
 - Distâncias e paces exibidos em **km (min/km) ou milhas (min/mi)**, conforme a preferência de cada usuário.
 - O treinador mantém um **catálogo de treinos** e **prescreve** treinos para um ou vários atletas (ou **grupos**) de uma vez.
 - Treinos podem ser definidos por **zonas**, e o sistema converte para o pace/FC **de cada atleta** automaticamente.
@@ -377,15 +377,18 @@ Autorização **baseada em recurso** (`IAuthorizationHandler`) e consultas sempr
 |---|---|
 | Ver calendário, provas, zonas e carga de um atleta | O próprio atleta; qualquer treinador com vínculo **Active** |
 | Ver detalhes de um treino (execução, fotos, conversa, avaliação) | O atleta dono e **o treinador que prescreveu** |
-| Criar treinos | **Somente treinadores** com vínculo ativo — o atleta não cria treinos |
-| Editar / excluir / remarcar treino prescrito | Somente o treinador que o criou |
+| Criar treinos para um atleta | **Somente treinadores** com vínculo ativo |
+| Cadastrar treino próprio (no próprio calendário) | O atleta (papel Atleta), só para si — `CoachId == AthleteId`, sem modelo/plano/lote |
+| Editar / excluir / remarcar / duplicar treino | Quem criou: o treinador que prescreveu (com vínculo ativo) ou, no treino próprio, só o atleta. O atleta **nunca** altera treino enviado pelo treinador |
 | Editar zonas do atleta | O atleta e qualquer treinador vinculado (registra quem alterou) |
 | Cadastrar provas/objetivos | O atleta e qualquer treinador vinculado |
 | Registrar execução, enviar fotos | Somente o atleta dono do treino |
 | Comentar no treino | Atleta dono e treinador que prescreveu |
-| Avaliar (nota) | Treinador que prescreveu, após execução registrada |
+| Avaliar (nota) | Treinador que prescreveu, após execução registrada. Treino próprio do atleta não tem avaliação |
 | Catálogo, planos, grupos | Somente o treinador dono |
 | Ver fotos | URL pré-assinada de curta duração gerada após checar permissão — **bucket sempre privado** |
+
+Treino próprio do atleta: os treinadores ativos veem só o **resumo** no calendário do aluno (como treinos de outros treinadores) e ele entra na carga do atleta; detalhes, conversa e avaliação ficam só com o atleta, e criar/alterar/excluir/registrar não notifica ninguém.
 
 Ao encerrar um vínculo, o treinador **perde todo o acesso** aos dados do atleta, inclusive aos treinos antigos que ele mesmo prescreveu; o atleta mantém o histórico completo. Se o vínculo for refeito depois, o acesso volta.
 
