@@ -144,7 +144,10 @@
 }
 
 <section class="mb-4" aria-labelledby="sec-hoje">
-    <h2 class="h5" id="sec-hoje">Treino de hoje</h2>
+    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+        <h2 class="h5 mb-0" id="sec-hoje">Treino de hoje</h2>
+        <a class="btn btn-sm btn-outline-primary" href="@MeusTreinosRoutes.Novo(h.Hoje)"><i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar treino</a>
+    </div>
     @if (h.TreinosDeHoje.Count == 0)
     {
         <div class="card"><div class="card-body text-muted">
@@ -160,7 +163,7 @@
                     <div>
                         <h3 class="h5 mb-0">@t.Nome</h3>
                         <div class="small text-muted">
-                            <span class="cn-cal-dot" style="background:@item.CorTreinador" aria-hidden="true"></span>@item.NomeTreinador · @TiposTreino.Rotulo(t.Tipo)
+                            <span class="cn-cal-dot" style="background:@item.CorAutor" aria-hidden="true"></span>@item.Autor · @TiposTreino.Rotulo(t.Tipo)
                             @if (item.Estrutura?.Estimativa.Texto(u) is string e) { <span class="cn-num">· @e</span> }
                         </div>
                     </div>
@@ -171,10 +174,10 @@
                 </div>
                 @if (!string.IsNullOrWhiteSpace(t.NotaDoTreinador))
                 {
-                    <p class="small mt-2 mb-2"><i class="bi bi-chat-quote" aria-hidden="true"></i> @t.NotaDoTreinador</p>
+                    <p class="small mt-2 mb-2"><i class="bi @(item.Proprio ? "bi-sticky" : "bi-chat-quote")" aria-hidden="true"></i> @t.NotaDoTreinador</p>
                 }
                 @if (item.Estrutura is not null) { <div class="mt-2"><partial name="_WorkoutStructure" model="item.Estrutura" view-data="@(new ViewDataDictionary(ViewData) { ["SemEstimativa"] = true })" /></div> }
-                <div class="mt-3">
+                <div class="mt-3 d-flex flex-column gap-2">
                     @if (item.TemExecucao)
                     {
                         <a class="btn btn-outline-primary btn-wide" href="@FeedbackRoutes.Detalhe(t.Id)"><i class="bi bi-clipboard-check"></i> Ver execução</a>
@@ -182,6 +185,10 @@
                     else if (t.Status == WorkoutStatus.Planned)
                     {
                         <a class="btn btn-primary btn-wide" href="@FeedbackRoutes.RegistrarTreino(t.Id)"><i class="bi bi-check2-circle"></i> Registrar treino</a>
+                    }
+                    @if (item.Proprio && t.Status == WorkoutStatus.Planned)
+                    {
+                        <a class="btn btn-outline-secondary btn-wide" href="@MeusTreinosRoutes.Editar(t.Id)"><i class="bi bi-pencil"></i> Editar treino</a>
                     }
                 </div>
             </div>
@@ -192,7 +199,10 @@
 <section class="mb-4" aria-labelledby="sec-proximos">
     <div class="d-flex justify-content-between align-items-center">
         <h2 class="h5 mb-2" id="sec-proximos">Próximos treinos</h2>
-        <a class="small cn-alvo" href="/calendario">Calendário <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <div class="d-flex gap-3">
+            <a class="small cn-alvo" href="@MeusTreinosRoutes.Lista">Meus treinos</a>
+            <a class="small cn-alvo" href="/calendario">Calendário <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        </div>
     </div>
     @if (h.Proximos.Count == 0)
     {
@@ -204,13 +214,15 @@
             @foreach (var item in h.Proximos)
             {
                 var t = item.Treino;
-                <a class="list-group-item list-group-item-action cn-tipo-bar" href="/calendario?data=@Datas.Iso(t.Data)" style="--cn-tipo:@TiposTreino.Cor(t.Tipo)">
+                var destino = item.Proprio && t.Status == WorkoutStatus.Planned ? MeusTreinosRoutes.Editar(t.Id) : $"/calendario?data={Datas.Iso(t.Data)}";
+                <a class="list-group-item list-group-item-action cn-tipo-bar" href="@destino" style="--cn-tipo:@TiposTreino.Cor(t.Tipo)">
                     <div class="d-flex justify-content-between gap-2">
                         <span class="fw-semibold">@t.Nome</span>
                         <span class="small text-muted cn-cap">@Datas.Curta(t.Data)</span>
                     </div>
                     <div class="small text-muted">
-                        <span class="cn-cal-dot" style="background:@item.CorTreinador" aria-hidden="true"></span>@item.NomeTreinador · @TiposTreino.Rotulo(t.Tipo)
+                        <span class="cn-cal-dot" style="background:@item.CorAutor" aria-hidden="true"></span>@item.Autor · @TiposTreino.Rotulo(t.Tipo)
+                        @if (item.Proprio) { <i class="bi bi-pencil ms-1" aria-label="Editável"></i> }
                         @if (CnEndurance.Web.Features.Catalog.WorkoutEstimator.Estimar(t.Estrutura).Texto(u) is string e) { <span class="cn-num">· @e</span> }
                     </div>
                 </a>
