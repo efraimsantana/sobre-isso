@@ -6,6 +6,9 @@ namespace CnEndurance.Web.Features.Feedback;
 /// <summary>Textos e ícones de exibição da feature (status, sensação, tipos).</summary>
 public static class FeedbackUi
 {
+    /// <summary>Rótulo exibido no lugar do nome do treinador quando o treino foi cadastrado pelo próprio atleta.</summary>
+    public const string TreinoProprio = "Treino próprio";
+
     private static readonly TimeZoneInfo Fuso = AcharFuso();
 
     private static TimeZoneInfo AcharFuso()

@@ -22,7 +22,8 @@ public sealed class RegisterListService(AppDbContext db, LoadClock clock)
             .Where(w => w.AthleteId == athleteId && w.Data <= hoje && w.Data >= inicio && w.Tipo != TipoTreino.Descanso)
             .OrderByDescending(w => w.Data).ThenBy(w => w.Ordem)
             .Select(w => new RegisterListItem(w.Id, w.Data, w.Nome, w.Tipo, w.Modalidade, w.Status,
-                w.Coach.Nome, w.Coach.CoachProfile != null ? w.Coach.CoachProfile.CorNoCalendario : "#FD5602",
+                w.CoachId == w.AthleteId ? FeedbackUi.TreinoProprio : w.Coach.Nome,
+                w.CoachId != w.AthleteId && w.Coach.CoachProfile != null ? w.Coach.CoachProfile.CorNoCalendario : "#FD5602",
                 w.Execution != null ? w.Execution.DistanciaRealM : null,
                 w.Execution != null ? w.Execution.DuracaoRealSeg : null,
                 w.Photos.Count, w.Review != null))

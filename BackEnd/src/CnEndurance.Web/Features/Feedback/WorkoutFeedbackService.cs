@@ -47,8 +47,8 @@ public sealed class WorkoutFeedbackService(
         {
             Workout = workout,
             AtletaNome = workout.Athlete.Nome,
-            TreinadorNome = workout.Coach.Nome,
-            TreinadorCor = workout.Coach.CoachProfile?.CorNoCalendario ?? "#FD5602",
+            TreinadorNome = workout.CriadoPeloAtleta ? FeedbackUi.TreinoProprio : workout.Coach.Nome,
+            TreinadorCor = (workout.CriadoPeloAtleta ? null : workout.Coach.CoachProfile?.CorNoCalendario) ?? "#FD5602",
             Fotos = await photos.ListAsync(userId, workout, ct) ?? [],
             Comentarios = await CommentsAsync(userId, workout, ct),
             SouAtleta = userId == workout.AthleteId,
@@ -61,7 +61,7 @@ public sealed class WorkoutFeedbackService(
         await db.WorkoutComments.AsNoTracking()
             .Where(c => c.ScheduledWorkoutId == workout.Id)
             .OrderBy(c => c.CriadoEm)
-            .Select(c => new CommentView(c.Id, c.Autor.Nome, c.Texto, c.CriadoEm, c.AutorId == workout.CoachId, c.AutorId == userId))
+            .Select(c => new CommentView(c.Id, c.Autor.Nome, c.Texto, c.CriadoEm, c.AutorId == workout.CoachId && !workout.CriadoPeloAtleta, c.AutorId == userId))
             .ToListAsync(ct);
 
     /// <summary>Workout (sem tracking) se o usuário pode ver os detalhes; senão nulo.</summary>
