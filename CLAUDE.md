@@ -46,6 +46,7 @@ Um único projeto web (`BackEnd/src/CnEndurance.Web`, back e front juntos: Razor
 
 - **Escopo de edição:** trabalhe em `Features/<X>/`, `Pages/<X>/` e nos testes da feature. `Program.cs`, `_Layout` e `AppDbContext` são compartilhados; em `Program.cs` a única edição esperada é acrescentar páginas públicas em `PublicPages.All` (tudo exige login por padrão).
 - **Autorização:** nunca confie no id da URL. Use `ICoachingAccess` / `IAuthorizationService` (`WorkoutOperations`, `AthleteOperations`, `CoachResourceOperations`) e filtre por `ICurrentUser.Id` ou `ActiveAthleteIds(coachId)`. Sem permissão → **404**, inclusive em handlers htmx/JSON. Treino de outro treinador: só resumo (`CanViewWorkoutSummaryAsync`); URL pré-assinada de foto só depois de `CanViewWorkoutDetailsAsync`.
+- **Treino próprio do atleta** = `ScheduledWorkout` com `CoachId == AthleteId` (sem migration): o atleta cria/gerencia só os seus pelo `IPrescriptionService` com o próprio id como `coachId` (`AthleteOperations.CreateOwnWorkout`); nunca altera treino do treinador; treinadores veem só resumo, sem avaliação nem notificações (ver `Features/Prescription/README.md`).
 - **Unidades:** banco sempre métrico (m, s, s/km); exiba/leia só via `UnitFormatter` com `ICurrentUser.Unidade`.
 - **Modalidade:** criação/edição de treino, plano e zona valida `IModalidades.TipoValido(modalidade, tipo)`.
 - **Modo de uso** (`Atleta`/`Treinador`) vem de `ICurrentUser.Modo` (cookie `cn_modo`). Ao mudar nome/unidade/tema do perfil, chame `SignInManager.RefreshSignInAsync` para atualizar as claims.
