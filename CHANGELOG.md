@@ -13,6 +13,10 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+## [0.3.1] - 2026-12-16
+
+- Acesso aos planos de treino pelos atalhos de "Meus atletas" e pelo perfil do treinador.
+
 ## [0.3.0] - 2026-12-16
 
 - Início do controle de versão: versão exibida no app (perfil e login).
