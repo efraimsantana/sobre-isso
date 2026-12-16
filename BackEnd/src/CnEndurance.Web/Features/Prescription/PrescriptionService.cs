@@ -396,7 +396,7 @@ public sealed class PrescriptionService(
         var lista = await db.ScheduledWorkouts.AsNoTracking()
             .Where(w => ids.Contains(w.AthleteId) && dias.Contains(w.Data) && w.CoachId != coachId)
             .OrderBy(w => w.Data).ThenBy(w => w.Ordem)
-            .Select(w => new ConflitoDia(w.AthleteId, w.Data, w.Id, w.Tipo, w.Coach.Nome))
+            .Select(w => new ConflitoDia(w.AthleteId, w.Data, w.Id, w.Tipo, w.Coach.Nome, w.CoachId == w.AthleteId))
             .ToListAsync(ct);
         return lista;
     }

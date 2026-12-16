@@ -41,9 +41,12 @@ public sealed record PedidoEnvio(
     string? NotaDoTreinador = null);
 
 /// <summary>Treino de OUTRO treinador no mesmo dia (aviso, não bloqueia — §4.7 d).</summary>
-public sealed record ConflitoDia(Guid AthleteId, DateOnly Data, Guid WorkoutId, TipoTreino Tipo, string NomeTreinador)
+/// <param name="DoAtleta">Treino cadastrado pelo próprio atleta (CoachId == AthleteId).</param>
+public sealed record ConflitoDia(Guid AthleteId, DateOnly Data, Guid WorkoutId, TipoTreino Tipo, string NomeTreinador, bool DoAtleta = false)
 {
-    public string Mensagem => $"Já existe {TiposTreino.Rotulo(Tipo)} de {NomeTreinador} neste dia ({Data:dd/MM}).";
+    public string Mensagem => DoAtleta
+        ? $"O atleta já cadastrou {TiposTreino.Rotulo(Tipo)} por conta própria neste dia ({Data:dd/MM})."
+        : $"Já existe {TiposTreino.Rotulo(Tipo)} de {NomeTreinador} neste dia ({Data:dd/MM}).";
 }
 
 public sealed record PreviaAtleta(Guid AthleteId, string Nome, EstruturaView Estrutura, IReadOnlyList<ConflitoDia> Conflitos);

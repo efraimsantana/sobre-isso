@@ -152,7 +152,7 @@ public class WorkoutModel(AppDbContext db, ICoachingAccess access, ExecutionServ
             .SingleOrDefaultAsync(x => x.Id == id, ct);
         if (w is null || !access.CanRegisterExecution(me.Id, w)) return false;
         Workout = w;
-        TreinadorNome = w.Coach.Nome;
+        TreinadorNome = w.CriadoPeloAtleta ? FeedbackUi.TreinoProprio : w.Coach.Nome;
         Fotos = await fotos.ListAsync(me.Id, w, ct) ?? [];
         if (w.Execution?.PaceMedioSegKm is int pace) PaceCalculado = UnitFormatter.FormatarRitmo(w.Modalidade, pace, Unidade);
         return true;
