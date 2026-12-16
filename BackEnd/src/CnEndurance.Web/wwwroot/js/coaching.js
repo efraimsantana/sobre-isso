@@ -17,8 +17,3 @@ document.addEventListener('click', async (e) => {
   }
 });
 
-// Confirmação antes de enviar formulários marcados com data-cn-confirm (texto vem de atributo, sem montar JS com dados do usuário).
-document.addEventListener('submit', (e) => {
-  const msg = e.target.dataset?.cnConfirm;
-  if (msg && !window.confirm(msg)) e.preventDefault();
-});

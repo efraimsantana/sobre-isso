@@ -13,7 +13,7 @@
                 @if (f.PodeExcluir)
                 {
                     <form method="post" asp-page-handler="ExcluirFoto" asp-route-fotoId="@f.Id" class="cn-fb-photo-del"
-                          onsubmit="return confirm('Excluir esta foto?');">
+                          data-cn-confirm="Excluir esta foto?" data-cn-confirm-acao="Excluir">
                         <button type="submit" class="btn btn-sm btn-dark" aria-label="Excluir foto @(i + 1)"><i class="bi bi-trash" aria-hidden="true"></i></button>
                     </form>
                 }

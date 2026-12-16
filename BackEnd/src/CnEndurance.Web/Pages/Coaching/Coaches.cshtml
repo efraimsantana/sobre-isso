@@ -33,7 +33,7 @@
                         desde @((v.RespondidoEm ?? v.SolicitadoEm).ToLocalTime().ToString("dd/MM/yyyy"))
                     </div>
                 </div>
-                <form method="post" asp-page-handler="Encerrar" asp-route-id="@v.Id" data-cn-confirm="Encerrar o vínculo com @v.OutroNome? Ele deixa de ver seus dados.">
+                <form method="post" asp-page-handler="Encerrar" asp-route-id="@v.Id" data-cn-confirm="Encerrar o vínculo com @v.OutroNome? Ele deixa de ver seus dados." data-cn-confirm-acao="Encerrar vínculo">
                     <button type="submit" class="btn btn-sm btn-outline-secondary">Encerrar</button>
                 </form>
             </div>

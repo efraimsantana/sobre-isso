@@ -85,7 +85,7 @@
             </div>
             @if (a.Planejados > 0)
             {
-                <form method="post" asp-page-handler="Desfazer" asp-route-assignmentId="@a.Aplicacao.Id" onsubmit="return confirm('Remover os treinos ainda não registrados desta aplicação?')">
+                <form method="post" asp-page-handler="Desfazer" asp-route-assignmentId="@a.Aplicacao.Id" data-cn-confirm="Remover os treinos ainda não registrados desta aplicação?" data-cn-confirm-acao="Desfazer">
                     <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-arrow-counterclockwise"></i> Desfazer</button>
                 </form>
             }

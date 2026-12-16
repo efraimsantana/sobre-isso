@@ -92,7 +92,7 @@
     </div>
 </div>
 
-<form method="post" asp-page-handler="Encerrar" asp-route-id="@a.Id" data-cn-confirm="Encerrar o vínculo com @a.Nome? Você perde o acesso aos dados e treinos deste atleta.">
+<form method="post" asp-page-handler="Encerrar" asp-route-id="@a.Id" data-cn-confirm="Encerrar o vínculo com @a.Nome? Você perde o acesso aos dados e treinos deste atleta." data-cn-confirm-acao="Encerrar vínculo">
     <input type="hidden" name="vinculoId" value="@v.Id" />
     <button type="submit" class="btn btn-link text-danger w-100">Encerrar vínculo</button>
 </form>
