@@ -8,7 +8,17 @@ using Microsoft.EntityFrameworkCore;
 namespace CnEndurance.Web.Features.Calendar;
 
 /// <summary>Treino na tela Hoje do atleta (o atleta vê o conteúdo de todos os seus treinos).</summary>
-public sealed record TreinoDoDia(ScheduledWorkout Treino, string NomeTreinador, string CorTreinador, bool TemExecucao, EstruturaView? Estrutura);
+/// <param name="Proprio">Treino que o atleta cadastrou para si (CoachId == AthleteId): ele pode editar enquanto Planned.</param>
+public sealed record TreinoDoDia(ScheduledWorkout Treino, string NomeTreinador, string CorTreinador, bool TemExecucao, EstruturaView? Estrutura)
+{
+    public bool Proprio => Treino.CriadoPeloAtleta;
+
+    /// <summary>"Você" no treino próprio; senão o nome do treinador.</summary>
+    public string Autor => Proprio ? "Você" : NomeTreinador;
+
+    /// <summary>Cor do marcador de autor (token neutro no treino próprio).</summary>
+    public string CorAutor => Proprio ? CalendarService.CorDoAtleta : CorTreinador;
+}
 
 public sealed record HojeAtleta(
     DateOnly Hoje,
@@ -19,7 +29,7 @@ public sealed record HojeAtleta(
     public int? DiasParaProva => ProximaProva?.Data is DateOnly d ? d.DayNumber - Hoje.DayNumber : null;
 }
 
-/// <summary>Treino do treinador com execução registrada e ainda sem avaliação.</summary>
+/// <summary>Treino do treinador com execução registrada e ainda sem avaliação (treino próprio do atleta não entra).</summary>
 public sealed record TreinoAguardandoAvaliacao(Guid WorkoutId, Guid AthleteId, string NomeAtleta, string NomeTreino, DateOnly Data, WorkoutStatus Status);
 
 public sealed record AtletaSemTreino(Guid AthleteId, string Nome);
@@ -41,7 +51,8 @@ public interface ITodayService
 
     /// <summary>
     /// Painel: treinos aguardando avaliação (do treinador, com execução e sem review, atleta ativo), atletas ativos sem
-    /// nenhum treino DESTE treinador na próxima semana (seg–dom) e provas próximas dos atletas.
+    /// nenhum treino DESTE treinador na próxima semana (seg–dom) e provas próximas dos atletas. Treinos que o atleta
+    /// cadastrou para si (CoachId == AthleteId) não entram em nenhuma das listas.
     /// Solicitações pendentes e alertas de carga vêm de Coaching e Load.
     /// </summary>
     Task<PainelTreinador> PainelAsync(Guid coachId, DateOnly hoje, CancellationToken ct = default);
@@ -82,7 +93,8 @@ public sealed class TodayService(
         var ativos = access.ActiveAthleteIds(coachId);
 
         var aguardando = await db.ScheduledWorkouts.AsNoTracking()
-            .Where(w => w.CoachId == coachId && ativos.Contains(w.AthleteId) && w.Execution != null && w.Review == null)
+            .Where(w => w.CoachId == coachId && w.CoachId != w.AthleteId && ativos.Contains(w.AthleteId)
+                        && w.Execution != null && w.Review == null)
             .OrderByDescending(w => w.Data)
             .Take(10)
             .Select(w => new TreinoAguardandoAvaliacao(w.Id, w.AthleteId, w.Athlete.Nome, w.Nome, w.Data, w.Status))

@@ -4,9 +4,11 @@
 @using CnEndurance.Web.Features.Prescription
 @*
     Conteúdo do modal do treino no calendário (handler Detalhe). Quem chega aqui já pode ver ao menos o resumo.
-    Atleta: estrutura com zonas convertidas + Registrar / Ver execução.
+    Atleta: estrutura com zonas convertidas + Registrar / Ver execução; no treino PRÓPRIO (cadastrado por ele) ainda
+    editar / duplicar / excluir. Treino do treinador: sem ações de alteração.
     Treinador que prescreveu: estrutura + editar / duplicar / excluir / ver execução.
-    Outro treinador: só resumo (tipo, duração/distância, status) — sem execução, fotos ou conversa.
+    Outro treinador (ou treino próprio do atleta visto por um treinador): só resumo (tipo, duração/distância, status) —
+    sem execução, fotos ou conversa.
 *@
 @{
     var t = Model.Treino;
@@ -30,7 +32,7 @@
 </div>
 <div class="modal-body">
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3 small">
-        <span><span class="cn-cal-dot" style="background:@Model.CorTreinador" aria-hidden="true"></span>@(Model.PodeEditar || (Model.Detalhes && !Model.EhAtleta) ? "Você" : Model.NomeTreinador)</span>
+        <span><span class="cn-cal-dot" style="background:@Model.CorTreinador" aria-hidden="true"></span>@Model.Autor</span>
         <span class="@classeStatus">@CalendarService.StatusIcone(t.Status) @CalendarService.StatusRotulo(t.Status)</span>
         @if (Model.Estimativa is string e) { <span class="cn-num text-muted">@e</span> }
         @if (!Model.Detalhes) { <span class="badge text-bg-secondary"><i class="bi bi-lock"></i> Somente leitura</span> }
@@ -38,7 +40,14 @@
 
     @if (!Model.Detalhes)
     {
-        <p class="small text-muted mb-0">Treino de @Model.NomeTreinador. Os detalhes, a execução e a conversa ficam só com quem prescreveu.</p>
+        @if (Model.DoAtleta)
+        {
+            <p class="small text-muted mb-0">Treino que @Model.NomeTreinador cadastrou no próprio calendário. Os detalhes e a execução ficam só com o atleta.</p>
+        }
+        else
+        {
+            <p class="small text-muted mb-0">Treino de @Model.NomeTreinador. Os detalhes, a execução e a conversa ficam só com quem prescreveu.</p>
+        }
     }
     else
     {
@@ -67,6 +76,15 @@
             {
                 <p class="small text-muted mb-0 text-center">Dá para registrar a partir do dia do treino.</p>
             }
+            @if (Model.PodeEditar)
+            {
+                <a class="btn btn-outline-primary" href="@MeusTreinosRoutes.Editar(t.Id)"><i class="bi bi-pencil"></i> Editar</a>
+                <partial name="_CalendarDetailAcoes" model="t" />
+            }
+            else if (!Model.DoAtleta)
+            {
+                <p class="small text-muted mb-0 text-center"><i class="bi bi-lock" aria-hidden="true"></i> Enviado por @Model.NomeTreinador: só o treinador altera.</p>
+            }
         }
         else
         {
@@ -77,16 +95,7 @@
             @if (Model.PodeEditar)
             {
                 <a class="btn btn-primary" href="/treinos/@t.Id/editar"><i class="bi bi-pencil"></i> Editar</a>
-                <form method="post" asp-page="/Calendar/Index" asp-page-handler="Duplicar" class="d-flex gap-2">
-                    <input type="hidden" name="workoutId" value="@t.Id" />
-                    <label class="visually-hidden" for="dup-@t.Id">Data da cópia</label>
-                    <input id="dup-@t.Id" type="date" name="data" class="form-control" value="@Datas.Iso(t.Data.AddDays(7))" required />
-                    <button class="btn btn-outline-secondary text-nowrap" type="submit"><i class="bi bi-copy"></i> Duplicar</button>
-                </form>
-                <form method="post" asp-page="/Calendar/Index" asp-page-handler="Excluir" onsubmit="return confirm('Excluir este treino?')">
-                    <input type="hidden" name="workoutId" value="@t.Id" />
-                    <button class="btn btn-outline-danger w-100" type="submit"><i class="bi bi-trash"></i> Excluir</button>
-                </form>
+                <partial name="_CalendarDetailAcoes" model="t" />
             }
             else if (t.Status != WorkoutStatus.Planned)
             {
