@@ -65,6 +65,9 @@ Notas:
 Todo push em `master`/`mvp` roda build + testes e publica `ghcr.io/<owner>/cnendurance-web:sha-<commit>`
 (+ `latest` no master).
 
+**Versão:** a versão do sistema fica em `<Version>` do `CnEndurance.Web.csproj` e aparece no rodapé do perfil e na
+tela de login. Para lançar, siga `CHANGELOG.md`; a tag `vX.Y.Z` publica também a imagem `:X.Y.Z`.
+
 **Deploy:** no painel do Dokploy, app → *Deploy* (baixa a imagem `latest` de novo e reinicia). Rollback: troque a tag
 da imagem para um `sha-<commit>` anterior e faça deploy (cuidado se a versão nova aplicou migration incompatível).
 

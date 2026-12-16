@@ -29,7 +29,7 @@
 
 @if (planejados > 0)
 {
-    <form method="post" asp-page-handler="Desfazer" onsubmit="return confirm('Remover os @planejados treino(s) ainda não realizados deste envio?')">
+    <form method="post" asp-page-handler="Desfazer" data-cn-confirm="Remover os @planejados treino(s) ainda não realizados deste envio?" data-cn-confirm-acao="@(copia ? "Desfazer cópia" : "Desfazer envio")">
         <button type="submit" class="btn btn-outline-danger btn-wide"><i class="bi bi-arrow-counterclockwise"></i> @(copia ? "Desfazer cópia" : "Desfazer envio")</button>
     </form>
     <p class="small text-muted mt-2">Desfazer remove só os treinos ainda não realizados. O que o atleta já registrou fica.</p>

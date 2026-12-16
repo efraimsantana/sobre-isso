@@ -146,7 +146,7 @@ public class FluxoCompletoTests
     }
 
     /// <summary>Chromium do Playwright; se a revisão não estiver instalada, tenta Edge e Chrome do sistema.</summary>
-    private static async Task<IBrowser> AbrirNavegadorAsync(IPlaywright playwright)
+    internal static async Task<IBrowser> AbrirNavegadorAsync(IPlaywright playwright)
     {
         var headless = Environment.GetEnvironmentVariable("CN_E2E_HEADED") != "1";
         var canal = Environment.GetEnvironmentVariable("CN_E2E_CHANNEL");

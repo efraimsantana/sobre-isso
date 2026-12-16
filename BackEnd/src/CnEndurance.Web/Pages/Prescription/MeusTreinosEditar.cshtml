@@ -23,7 +23,7 @@
 </form>
 @if (!Model.SomenteLeitura)
 {
-    <form method="post" asp-page-handler="Excluir" class="mt-2" onsubmit="return confirm('Excluir este treino?')">
+    <form method="post" asp-page-handler="Excluir" class="mt-2" data-cn-confirm="Excluir este treino?" data-cn-confirm-acao="Excluir">
         <button type="submit" class="btn btn-outline-danger btn-wide"><i class="bi bi-trash" aria-hidden="true"></i> Excluir treino</button>
     </form>
 }

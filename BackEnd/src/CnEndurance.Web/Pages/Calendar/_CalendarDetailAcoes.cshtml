@@ -7,7 +7,7 @@
     <input id="dup-@Model.Id" type="date" name="data" class="form-control" value="@Datas.Iso(Model.Data.AddDays(7))" required />
     <button class="btn btn-outline-secondary text-nowrap" type="submit"><i class="bi bi-copy"></i> Duplicar</button>
 </form>
-<form method="post" asp-page="/Calendar/Index" asp-page-handler="Excluir" onsubmit="return confirm('Excluir este treino?')">
+<form method="post" asp-page="/Calendar/Index" asp-page-handler="Excluir" data-cn-confirm="Excluir este treino?" data-cn-confirm-acao="Excluir">
     <input type="hidden" name="workoutId" value="@Model.Id" />
     <button class="btn btn-outline-danger w-100" type="submit"><i class="bi bi-trash"></i> Excluir</button>
 </form>

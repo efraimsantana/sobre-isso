@@ -536,3 +536,14 @@ a:not(.btn):focus-visible, summary:focus-visible {
 .cn-notif-lida { --bs-card-bg: var(--cn-bg); }
 .cn-notif-lida button > span > span:first-child { color: var(--cn-text-muted); }
 .cn-notif-ponto { display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: var(--cn-brand); margin-right: .4rem; vertical-align: .1em; }
+
+/* Confirmação de ação destrutiva (site.js): <dialog> na camada superior, acima até do modal do calendário. */
+.cn-confirm {
+  width: min(24rem, calc(100vw - 2rem)); padding: 1.25rem;
+  background: var(--cn-surface); color: var(--cn-text);
+  border: 1px solid var(--cn-border-strong); border-radius: var(--cn-radius);
+}
+.cn-confirm::backdrop { background: rgba(0, 0, 0, .6); }
+.cn-confirm-texto { margin: 0 0 1.25rem; font-size: 1rem; line-height: 1.45; }
+.cn-confirm-acoes { display: flex; gap: .5rem; }
+.cn-confirm-acoes .btn { flex: 1; min-height: var(--cn-touch); }

@@ -91,7 +91,7 @@
                         {
                             <div class="d-flex flex-wrap gap-2 mt-2">
                                 <a class="btn btn-sm btn-outline-primary" href="@MeusTreinosRoutes.Editar(t.Id)"><i class="bi bi-pencil" aria-hidden="true"></i> Editar</a>
-                                <form method="post" asp-page-handler="Excluir" asp-route-de="@Model.De" onsubmit="return confirm('Excluir este treino?')">
+                                <form method="post" asp-page-handler="Excluir" asp-route-de="@Model.De" data-cn-confirm="Excluir este treino?" data-cn-confirm-acao="Excluir">
                                     <input type="hidden" name="workoutId" value="@t.Id" />
                                     <button class="btn btn-sm btn-outline-danger cn-btn-icone" type="submit" title="Excluir"><i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Excluir</span></button>
                                 </form>
