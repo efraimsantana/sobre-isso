@@ -22,6 +22,9 @@ public abstract class TreinoAtletaPageBase(IAthleteZonesService zonas, ICurrentU
     public bool SomenteLeitura { get; protected set; }
     public IReadOnlyList<string> Conflitos { get; protected set; } = [];
 
+    /// <summary>Treino cadastrado pelo próprio atleta (telas "Meus treinos"): sem nota do treinador, textos na 2ª pessoa.</summary>
+    public virtual bool TreinoProprio => false;
+
     protected ICurrentUser Usuario => currentUser;
 
     /// <summary>URL do handler htmx "Passos" desta página.</summary>
@@ -53,7 +56,7 @@ public abstract class TreinoAtletaPageBase(IAthleteZonesService zonas, ICurrentU
         foreach (var e in erros) ModelState.AddModelError(string.Empty, e);
     }
 
-    protected IActionResult VoltarParaLista(DateOnly data, IReadOnlyList<string> avisos)
+    protected virtual IActionResult VoltarParaLista(DateOnly data, IReadOnlyList<string> avisos)
     {
         if (avisos.Count > 0) TempData["Avisos"] = string.Join("\n", avisos);
         return RedirectToPage("/Prescription/Workouts", new { athleteId = AtletaId, de = Datas.Iso(Datas.InicioDaSemana(data)) });
