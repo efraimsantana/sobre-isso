@@ -100,14 +100,16 @@ public sealed class PrivacyService(
                 r.Status, r.Origem, r.Modalidades, r.Foco, r.MensagemSolicitacao, r.SolicitadoEm, r.RespondidoEm, r.EncerradoEm,
             }).ToListAsync(ct);
 
-        // Atleta: treinos recebidos com execução, avaliação, conversa e fotos.
+        // Atleta: treinos recebidos (e os cadastrados por ele) com execução, avaliação, conversa e fotos.
         var treinos = await db.ScheduledWorkouts.AsNoTracking()
             .Where(w => w.AthleteId == userId)
             .OrderBy(w => w.Data).ThenBy(w => w.Ordem)
             .Select(w => new
             {
                 w.Id, w.Data, w.Ordem, w.Modalidade, w.Nome, w.Tipo, w.Descricao, w.Estrutura, w.Customizado, w.NotaDoTreinador, w.Status,
-                Treinador = w.Coach.Nome,
+                // Treino próprio (CoachId == AthleteId): cadastrado pelo atleta, sem treinador.
+                CadastradoPorMim = w.CoachId == w.AthleteId,
+                Treinador = w.CoachId == w.AthleteId ? null : w.Coach.Nome,
                 w.CriadoEm,
                 Execucao = w.Execution == null ? null : new
                 {
