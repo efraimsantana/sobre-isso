@@ -92,7 +92,7 @@ public sealed class WorkoutFeedbackService(
         var workout = await db.ScheduledWorkouts.Include(w => w.Review).SingleOrDefaultAsync(w => w.Id == workoutId, ct);
         if (workout is null || !await access.CanViewWorkoutDetailsAsync(userId, workout, ct)) return FeedbackResult.NaoEncontrado;
         if (!await access.CanReviewAsync(userId, workout, ct))
-            return userId == workout.CoachId
+            return userId == workout.CoachId && !workout.CriadoPeloAtleta
                 ? FeedbackResult.Invalido("", "A avaliação abre depois que o atleta registrar o treino.")
                 : FeedbackResult.NaoEncontrado;
         if (nota is not (>= 1 and <= 5)) return FeedbackResult.Invalido("Nota", "Dê uma nota de 1 a 5.");

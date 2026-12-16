@@ -30,6 +30,8 @@ public static class AthleteOperations
     public static readonly OperationAuthorizationRequirement EditZones = new() { Name = nameof(EditZones) };
     public static readonly OperationAuthorizationRequirement ManageGoals = new() { Name = nameof(ManageGoals) };
     public static readonly OperationAuthorizationRequirement CreateWorkout = new() { Name = nameof(CreateWorkout) };
+    /// <summary>Atleta cadastra treino no próprio calendário (CoachId == AthleteId).</summary>
+    public static readonly OperationAuthorizationRequirement CreateOwnWorkout = new() { Name = nameof(CreateOwnWorkout) };
 }
 
 public static class CoachResourceOperations
@@ -78,6 +80,8 @@ public sealed class AthleteAuthorizationHandler(ICoachingAccess access)
             nameof(AthleteOperations.ManageGoals) => await access.CanManageGoalsAsync(userId, resource.AthleteId),
             nameof(AthleteOperations.CreateWorkout) => context.User.IsInRole(Roles.Coach)
                                                        && await access.CanCreateWorkoutForAsync(userId, resource.AthleteId),
+            nameof(AthleteOperations.CreateOwnWorkout) => context.User.IsInRole(Roles.Athlete)
+                                                          && access.CanCreateOwnWorkout(userId, resource.AthleteId),
             _ => false,
         };
         if (ok) context.Succeed(requirement);

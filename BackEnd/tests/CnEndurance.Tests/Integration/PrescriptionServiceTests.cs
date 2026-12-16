@@ -247,8 +247,11 @@ public class PrescriptionServiceTests(AppFixture app)
         // Treinador sem vínculo (ou só pendente) não cria treino.
         Assert.Equal(ResultadoStatus.NaoEncontrado, (await Com(s => s.CriarAsync(semVinculo.Id, new RascunhoTreino(atleta.Id, Dia, conteudo)))).Status);
         Assert.Equal(ResultadoStatus.NaoEncontrado, (await Com(s => s.CriarAsync(pendente.Id, new RascunhoTreino(atleta.Id, Dia, conteudo)))).Status);
-        // Atleta não cria treino (nem para si mesmo).
-        Assert.Equal(ResultadoStatus.NaoEncontrado, (await Com(s => s.CriarAsync(atleta.Id, new RascunhoTreino(atleta.Id, Dia, conteudo)))).Status);
+        // Atleta não cria treino para OUTRO atleta (para si mesmo pode — treino próprio, ver MeusTreinos).
+        var outroAtleta = await app.CriarUsuarioAsync(Roles.Athlete);
+        Assert.Equal(ResultadoStatus.NaoEncontrado, (await Com(s => s.CriarAsync(atleta.Id, new RascunhoTreino(outroAtleta.Id, Dia, conteudo)))).Status);
+        // Nem treino próprio a partir de modelo do treinador.
+        Assert.Equal(ResultadoStatus.NaoEncontrado, (await Com(s => s.CriarAsync(atleta.Id, new RascunhoTreino(atleta.Id, Dia, conteudo, modeloA.Id)))).Status);
         // Modelo de outro treinador.
         Assert.Equal(ResultadoStatus.NaoEncontrado, (await Com(s => s.CriarDoModeloAsync(coachB.Id, modeloA.Id, atleta.Id, Dia))).Status);
         Assert.Equal(ResultadoStatus.NaoEncontrado, (await Com(s => s.EnviarAsync(coachB.Id, new PedidoEnvio(modeloA.Id, [atleta.Id], [], [Dia])))).Status);

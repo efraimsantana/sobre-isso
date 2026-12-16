@@ -14,8 +14,11 @@ namespace CnEndurance.Web.Features.Prescription;
 /// (copiar semana, aplicar plano, arrastar no calendário) deve reutilizar estes métodos em vez de gravar
 /// ScheduledWorkout direto. Regras aplicadas aqui:
 /// <list type="bullet">
-/// <item>Somente treinador com vínculo <b>Active</b> cria treinos para o atleta; o atleta não cria (§5).</item>
-/// <item>Somente o treinador que prescreveu edita / remarca / duplica / exclui (e com vínculo ativo).</item>
+/// <item>Somente treinador com vínculo <b>Active</b> cria treinos para o atleta (§5).</item>
+/// <item>O atleta cadastra treinos no PRÓPRIO calendário passando o próprio id como <c>coachId</c>
+/// (treino próprio: CoachId == AthleteId, sem lote, sem notificação).</item>
+/// <item>Somente quem criou edita / remarca / duplica / exclui: o treinador que prescreveu (com vínculo ativo) ou o
+/// atleta no treino próprio. O atleta nunca altera treino enviado pelo treinador.</item>
 /// <item>Snapshot: o conteúdo é COPIADO; editar o modelo não altera treinos já prescritos.</item>
 /// <item>Editar a cópia de um atleta marca <c>Customizado = true</c>.</item>
 /// <item>Treino já registrado (Status ≠ Planned) não é alterado nem excluído.</item>
@@ -102,8 +105,18 @@ public sealed class PrescriptionService(
         if (rascunhos.Count > MaxTreinosPorOperacao) return Resultado<IReadOnlyList<ScheduledWorkout>>.Invalido("Treinos demais de uma vez.");
 
         var atletas = rascunhos.Select(r => r.AthleteId).Distinct().ToList();
-        var ativos = await access.ActiveAthleteIds(coachId).Where(id => atletas.Contains(id)).ToListAsync(ct);
-        if (ativos.Count != atletas.Count) return Resultado<IReadOnlyList<ScheduledWorkout>>.NaoEncontrado();
+        var proprio = atletas.Count == 1 && access.CanCreateOwnWorkout(coachId, atletas[0]);
+        if (proprio)
+        {
+            // Treino próprio do atleta: sem lote, modelo ou plano (isso é do treinador).
+            if (lote is not null || rascunhos.Any(r => r.TemplateId is not null || r.PlanAssignmentId is not null))
+                return Resultado<IReadOnlyList<ScheduledWorkout>>.NaoEncontrado();
+        }
+        else
+        {
+            var ativos = await access.ActiveAthleteIds(coachId).Where(id => atletas.Contains(id)).ToListAsync(ct);
+            if (ativos.Count != atletas.Count) return Resultado<IReadOnlyList<ScheduledWorkout>>.NaoEncontrado();
+        }
 
         var erros = rascunhos.Select(r => (r.Conteudo, r.NotaDoTreinador)).Distinct()
             .SelectMany(x => ValidarConteudo(x.Conteudo, x.NotaDoTreinador)).Distinct().ToList();

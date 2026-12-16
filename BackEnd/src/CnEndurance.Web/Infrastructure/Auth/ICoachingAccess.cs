@@ -24,8 +24,11 @@ public interface ICoachingAccess
     Task<bool> CanEditAthleteZonesAsync(Guid userId, Guid athleteId, CancellationToken ct = default);
     Task<bool> CanManageGoalsAsync(Guid userId, Guid athleteId, CancellationToken ct = default);
 
-    /// <summary>Criar treinos: somente treinador com vínculo ativo (o atleta não cria treinos).</summary>
+    /// <summary>Criar treinos PARA um atleta: somente treinador com vínculo ativo.</summary>
     Task<bool> CanCreateWorkoutForAsync(Guid coachId, Guid athleteId, CancellationToken ct = default);
+
+    /// <summary>Cadastrar treino próprio (CoachId == AthleteId): o atleta, só no próprio calendário.</summary>
+    bool CanCreateOwnWorkout(Guid userId, Guid athleteId);
 
     /// <summary>Ver o resumo do treino (tipo, duração/distância, status): atleta dono ou qualquer treinador ativo.</summary>
     Task<bool> CanViewWorkoutSummaryAsync(Guid userId, ScheduledWorkout workout, CancellationToken ct = default);
@@ -33,7 +36,10 @@ public interface ICoachingAccess
     /// <summary>Ver detalhes (execução, fotos, conversa, avaliação): atleta dono e o treinador que prescreveu (com vínculo ativo).</summary>
     Task<bool> CanViewWorkoutDetailsAsync(Guid userId, ScheduledWorkout workout, CancellationToken ct = default);
 
-    /// <summary>Editar / excluir / remarcar: somente o treinador que criou (com vínculo ativo).</summary>
+    /// <summary>
+    /// Editar / excluir / remarcar / duplicar: quem criou. Treino do treinador → só ele (com vínculo ativo);
+    /// o atleta NUNCA mexe em treino enviado pelo treinador. Treino próprio do atleta → só o atleta.
+    /// </summary>
     Task<bool> CanEditWorkoutAsync(Guid userId, ScheduledWorkout workout, CancellationToken ct = default);
 
     /// <summary>Registrar execução e enviar fotos: somente o atleta dono.</summary>
@@ -42,7 +48,7 @@ public interface ICoachingAccess
     /// <summary>Comentar: atleta dono e treinador que prescreveu.</summary>
     Task<bool> CanCommentAsync(Guid userId, ScheduledWorkout workout, CancellationToken ct = default);
 
-    /// <summary>Avaliar (nota): treinador que prescreveu, após execução registrada.</summary>
+    /// <summary>Avaliar (nota): treinador que prescreveu, após execução registrada. Treino próprio do atleta não tem avaliação.</summary>
     Task<bool> CanReviewAsync(Guid userId, ScheduledWorkout workout, CancellationToken ct = default);
 
     /// <summary>Catálogo, planos, grupos: somente o treinador dono.</summary>
@@ -78,8 +84,12 @@ public sealed class CoachingAccess(AppDbContext db) : ICoachingAccess
         userId == workout.AthleteId
         || (userId == workout.CoachId && await IsActiveCoachOfAsync(userId, workout.AthleteId, ct));
 
+    public bool CanCreateOwnWorkout(Guid userId, Guid athleteId) => userId == athleteId;
+
     public async Task<bool> CanEditWorkoutAsync(Guid userId, ScheduledWorkout workout, CancellationToken ct = default) =>
-        userId == workout.CoachId && await IsActiveCoachOfAsync(userId, workout.AthleteId, ct);
+        workout.CriadoPeloAtleta
+            ? userId == workout.AthleteId
+            : userId == workout.CoachId && await IsActiveCoachOfAsync(userId, workout.AthleteId, ct);
 
     public bool CanRegisterExecution(Guid userId, ScheduledWorkout workout) => userId == workout.AthleteId;
 
@@ -88,7 +98,7 @@ public sealed class CoachingAccess(AppDbContext db) : ICoachingAccess
 
     public async Task<bool> CanReviewAsync(Guid userId, ScheduledWorkout workout, CancellationToken ct = default)
     {
-        if (!await CanEditWorkoutAsync(userId, workout, ct)) return false;
+        if (workout.CriadoPeloAtleta || !await CanEditWorkoutAsync(userId, workout, ct)) return false;
         return workout.Execution is not null
             || await db.WorkoutExecutions.AnyAsync(e => e.ScheduledWorkoutId == workout.Id, ct);
     }

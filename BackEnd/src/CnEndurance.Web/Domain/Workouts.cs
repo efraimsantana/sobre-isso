@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace CnEndurance.Web.Domain;
 
 /// <summary>Item do catálogo do treinador (§4.2).</summary>
@@ -73,6 +75,13 @@ public class ScheduledWorkout
     public EstruturaTreino Estrutura { get; set; } = new();
     public bool Customizado { get; set; }
     public string? NotaDoTreinador { get; set; }
+
+    /// <summary>
+    /// Treino cadastrado pelo próprio atleta (CoachId == AthleteId): só ele edita/exclui; treinadores veem só o resumo.
+    /// Em consultas LINQ use <c>w.CoachId == w.AthleteId</c> (esta propriedade não é mapeada).
+    /// </summary>
+    [NotMapped]
+    public bool CriadoPeloAtleta => CoachId == AthleteId;
     public WorkoutStatus Status { get; set; } = WorkoutStatus.Planned;
     public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
     public DateTime AtualizadoEm { get; set; } = DateTime.UtcNow;

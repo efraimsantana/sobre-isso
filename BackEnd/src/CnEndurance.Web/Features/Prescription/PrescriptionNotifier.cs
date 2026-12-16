@@ -12,6 +12,7 @@ namespace CnEndurance.Web.Features.Prescription;
 /// <list type="bullet">
 /// <item>treinos novos → <b>uma</b> notificação <c>NovoTreino</c> por atleta por operação (não por treino);</item>
 /// <item>treino alterado/remarcado ou removido → atleta, só quando o treino é de hoje em diante.</item>
+/// <item>treino próprio do atleta (CoachId == AthleteId) → ninguém é notificado.</item>
 /// </list>
 /// </summary>
 public sealed class PrescriptionNotifier(INotificationService notifications, AppDbContext db, ILogger<PrescriptionNotifier> logger) : IPrescriptionNotifier
@@ -20,6 +21,7 @@ public sealed class PrescriptionNotifier(INotificationService notifications, App
 
     public async Task TreinosPrescritosAsync(Guid coachId, IReadOnlyList<ScheduledWorkout> treinos, CancellationToken ct = default)
     {
+        treinos = treinos.Where(t => !t.CriadoPeloAtleta).ToList();
         if (treinos.Count == 0) return;
         var coach = await NomeAsync(coachId, ct);
         foreach (var doAtleta in treinos.GroupBy(t => t.AthleteId))
@@ -36,7 +38,7 @@ public sealed class PrescriptionNotifier(INotificationService notifications, App
 
     public async Task TreinoAlteradoAsync(Guid coachId, ScheduledWorkout treino, CancellationToken ct = default)
     {
-        if (treino.Data < Datas.Hoje()) return;
+        if (treino.CriadoPeloAtleta || treino.Data < Datas.Hoje()) return;
         var coach = await NomeAsync(coachId, ct);
         await NotificarAsync(treino.AthleteId, NotificationTypes.NovoTreino, "Treino alterado",
             $"{coach} alterou {treino.Nome} ({treino.Data:dd/MM}).", UrlCalendario(treino.Data), ct);
@@ -45,7 +47,7 @@ public sealed class PrescriptionNotifier(INotificationService notifications, App
     public async Task TreinosRemovidosAsync(Guid coachId, IReadOnlyList<ScheduledWorkout> treinos, CancellationToken ct = default)
     {
         var hoje = Datas.Hoje();
-        var futuros = treinos.Where(t => t.Data >= hoje).ToList();
+        var futuros = treinos.Where(t => t.Data >= hoje && !t.CriadoPeloAtleta).ToList();
         if (futuros.Count == 0) return;
         var coach = await NomeAsync(coachId, ct);
         foreach (var doAtleta in futuros.GroupBy(t => t.AthleteId))

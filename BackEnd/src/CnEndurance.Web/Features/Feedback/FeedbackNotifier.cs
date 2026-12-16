@@ -13,6 +13,7 @@ public sealed class FeedbackNotifier(INotificationService notifications, AppDbCo
 {
     public async Task ExecutionRegisteredAsync(ScheduledWorkout workout, CancellationToken ct = default)
     {
+        if (workout.CriadoPeloAtleta) return; // treino próprio: não há treinador a avisar
         var atleta = await NomeAsync(workout.AthleteId, ct);
         var (titulo, msg) = workout.Status == WorkoutStatus.Skipped
             ? ("Treino não realizado", $"{atleta} marcou \"{workout.Nome}\" ({workout.Data:dd/MM}) como não feito.")
