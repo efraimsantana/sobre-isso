@@ -13,6 +13,12 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+## [0.5.0] - 2026-12-16
+
+- Acesso a "Meu progresso" pelo perfil do atleta.
+- Acesso aos alertas de carga e dor pelo perfil do treinador e pelos atalhos de "Meus atletas" (antes só aparecia
+  na tela Hoje quando havia alerta aberto).
+
 ## [0.3.1] - 2026-12-16
 
 - Acesso aos planos de treino pelos atalhos de "Meus atletas" e pelo perfil do treinador.
