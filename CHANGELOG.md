@@ -13,6 +13,15 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+## [0.6.0] - 2026-12-17
+
+- Treinos de fortalecimento/musculação (modalidade Fortalecimento, ligada por `Modalidades:Habilitadas`): tipos Força,
+  Hipertrofia, Resistência muscular, Potência, Core, Mobilidade, Funcional / Circuito e Prevenção.
+- Exercícios com séries, repetições ou tempo, carga em kg (ou % RM, RPE, RIR, peso corporal), descanso, cadência e
+  "cada lado"; circuitos em voltas; duração estimada pelas séries e descansos.
+- Registro de treino de força sem distância nem pace; entra na carga semanal (sRPE), fora do volume em km.
+- Aviso ao prescrever uma modalidade que não está no vínculo com o atleta.
+
 ## [0.5.11] - 2026-12-17
 
 - Hoje: status do treino em etiqueta; nos próximos treinos, data e dia da semana abaixo do título e sem o nome do treinador.
