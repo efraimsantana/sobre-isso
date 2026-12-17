@@ -375,6 +375,64 @@ public class FeedbackTests(AppFixture app)
     }
 
     [Fact]
+    public async Task Desfazer_VoltaParaPlanejado_ApagaExecucaoEAvaliacao_MantemConversa()
+    {
+        var c = await CenarioAsync();
+        var client = await app.LoginAsync(c.Atleta.Email!);
+        await client.PostFormAsync(FeedbackRoutes.RegistrarTreino(c.Treino.Id), FormRegistro());
+        await app.WithScopeAsync(async sp =>
+        {
+            Assert.True((await sp.GetRequiredService<WorkoutFeedbackService>().SaveReviewAsync(c.CoachA.Id, c.Treino.Id, 4, "Boa")).Ok);
+            Assert.True((await sp.GetRequiredService<WorkoutFeedbackService>().AddCommentAsync(c.Atleta.Id, c.Treino.Id, "Oi")).Ok);
+        });
+
+        // Botão aparece na página de registro e no detalhe.
+        Assert.Contains("Desfazer registro", await client.GetStringAsync(FeedbackRoutes.RegistrarTreino(c.Treino.Id)));
+        Assert.Contains("handler=Desfazer", await client.GetStringAsync(FeedbackRoutes.Detalhe(c.Treino.Id)));
+
+        var resp = await client.PostFormAsync(FeedbackRoutes.RegistrarTreino(c.Treino.Id) + "?handler=Desfazer", new Dictionary<string, string>());
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+
+        await app.WithDbAsync(async db =>
+        {
+            var w = await db.ScheduledWorkouts.Include(x => x.Execution).Include(x => x.Review).SingleAsync(x => x.Id == c.Treino.Id);
+            Assert.Equal(WorkoutStatus.Planned, w.Status);
+            Assert.Null(w.Execution);
+            Assert.Null(w.Review);
+            Assert.True(await db.WorkoutComments.AnyAsync(x => x.ScheduledWorkoutId == c.Treino.Id));
+        });
+        Assert.Contains("Registro desfeito", await client.GetStringAsync(FeedbackRoutes.RegistrarTreino(c.Treino.Id)));
+
+        // "Não fiz" também pode ser desfeito.
+        await client.PostFormAsync(FeedbackRoutes.RegistrarTreino(c.Treino.Id), FormRegistro("NaoFiz"));
+        await client.PostFormAsync(FeedbackRoutes.RegistrarTreino(c.Treino.Id) + "?handler=Desfazer", new Dictionary<string, string>());
+        await app.WithDbAsync(async db =>
+            Assert.Equal(WorkoutStatus.Planned, (await db.ScheduledWorkouts.SingleAsync(x => x.Id == c.Treino.Id)).Status));
+    }
+
+    [Fact]
+    public async Task Desfazer_SoOAtletaDono()
+    {
+        var c = await CenarioAsync();
+        await app.ExecutarDiretoAsync(c.Treino.Id, 8000, 2400);
+
+        var outroAtleta = await app.CriarUsuarioAsync(Roles.Athlete);
+        var intruso = await app.LoginAsync(outroAtleta.Email!);
+        var token = await intruso.AntiforgeryTokenAsync("/registrar/" + (await app.CriarTreinoAsync(outroAtleta.Id, c.CoachA.Id, await app.HojeAsync())).Id);
+        var post = await intruso.PostAsync(FeedbackRoutes.RegistrarTreino(c.Treino.Id) + "?handler=Desfazer",
+            new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token }));
+        Assert.Equal(HttpStatusCode.NotFound, post.StatusCode);
+
+        await app.WithScopeAsync(async sp =>
+        {
+            var svc = sp.GetRequiredService<ExecutionService>();
+            Assert.True((await svc.UndoAsync(c.CoachA.Id, c.Treino.Id)).NotFound); // nem o treinador que prescreveu
+            Assert.True((await svc.UndoAsync(c.CoachB.Id, c.Treino.Id)).NotFound);
+        });
+        await app.WithDbAsync(async db => Assert.True(await db.WorkoutExecutions.AnyAsync(e => e.ScheduledWorkoutId == c.Treino.Id)));
+    }
+
+    [Fact]
     public async Task Avaliacao_SoDepoisDaExecucao_PeloTreinadorQuePrescreveu()
     {
         var c = await CenarioAsync();

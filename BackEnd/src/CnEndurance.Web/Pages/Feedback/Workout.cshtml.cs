@@ -115,6 +115,15 @@ public class WorkoutModel(AppDbContext db, ICoachingAccess access, ExecutionServ
         return Page();
     }
 
+    /// <summary>Desfaz o registro (ex.: concluiu o treino errado): volta a "planejado".</summary>
+    public async Task<IActionResult> OnPostDesfazerAsync(Guid id, CancellationToken ct)
+    {
+        var r = await execucoes.UndoAsync(me.Id, id, ct);
+        if (r.NotFound) return NotFound();
+        StatusMessage = "Registro desfeito. O treino voltou para pendente.";
+        return Redirect(FeedbackRoutes.RegistrarTreino(id));
+    }
+
     public async Task<IActionResult> OnPostFotosAsync(Guid id, List<IFormFile> fotosEnviadas, CancellationToken ct)
     {
         var uploads = fotosEnviadas.Select(f => new PhotoUpload(f.FileName, f.Length, f.OpenReadStream)).ToList();

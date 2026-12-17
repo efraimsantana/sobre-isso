@@ -143,6 +143,13 @@
 
     <button type="submit" class="btn btn-primary btn-wide">Salvar registro</button>
 </form>
+@if (w.Status != WorkoutStatus.Planned)
+{
+    <form method="post" asp-page-handler="Desfazer" class="mt-2"
+          data-cn-confirm="Desfazer o registro deste treino? Ele volta para pendente e os dados da execução são apagados (fotos e conversa ficam)." data-cn-confirm-acao="Desfazer">
+        <button type="submit" class="btn btn-outline-secondary btn-wide"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Desfazer registro</button>
+    </form>
+}
 
 <section id="fotos" class="mt-4" aria-labelledby="fotos-titulo">
     <h2 id="fotos-titulo" class="cn-section-title mt-0">Fotos (@Model.Fotos.Count/@WorkoutPhoto.MaxPorTreino)</h2>

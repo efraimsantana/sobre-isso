@@ -44,9 +44,18 @@ else
             @if (d.SouAtleta)
             {
                 @* Laranja só para registrar (ação principal enquanto pendente); editar é ação secundária. *@
-                <a class="btn btn-sm @(w.Status == WorkoutStatus.Planned ? "btn-primary" : "btn-outline-secondary")" href="@FeedbackRoutes.RegistrarTreino(w.Id)">
-                    @(w.Status == WorkoutStatus.Planned ? "Registrar" : "Editar registro")
-                </a>
+                <div class="d-flex gap-2">
+                    @if (w.Status != WorkoutStatus.Planned)
+                    {
+                        <form method="post" asp-page="/Feedback/Workout" asp-page-handler="Desfazer" asp-route-id="@w.Id"
+                              data-cn-confirm="Desfazer o registro deste treino? Ele volta para pendente e os dados da execução são apagados (fotos e conversa ficam)." data-cn-confirm-acao="Desfazer">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Desfazer</button>
+                        </form>
+                    }
+                    <a class="btn btn-sm @(w.Status == WorkoutStatus.Planned ? "btn-primary" : "btn-outline-secondary")" href="@FeedbackRoutes.RegistrarTreino(w.Id)">
+                        @(w.Status == WorkoutStatus.Planned ? "Registrar" : "Editar registro")
+                    </a>
+                </div>
             }
         </div>
         @if (e is null)

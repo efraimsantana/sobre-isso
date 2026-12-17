@@ -100,6 +100,25 @@ public sealed class ExecutionService(
         return FeedbackResult.Sucesso;
     }
 
+    /// <summary>
+    /// Desfaz o registro (concluído/parcial/não fiz): o treino volta a "planejado". Apaga a execução e a avaliação
+    /// do treinador (que depende dela); mantém fotos e conversa. Sem notificação.
+    /// </summary>
+    public async Task<FeedbackResult> UndoAsync(Guid userId, Guid workoutId, CancellationToken ct = default)
+    {
+        var workout = await db.ScheduledWorkouts.Include(w => w.Execution).Include(w => w.Review)
+            .SingleOrDefaultAsync(w => w.Id == workoutId, ct);
+        if (workout is null || !access.CanRegisterExecution(userId, workout)) return FeedbackResult.NaoEncontrado;
+        if (workout.Status == WorkoutStatus.Planned && workout.Execution is null) return FeedbackResult.Sucesso;
+
+        if (workout.Review is not null) db.CoachReviews.Remove(workout.Review);
+        if (workout.Execution is not null) db.WorkoutExecutions.Remove(workout.Execution);
+        workout.Status = WorkoutStatus.Planned;
+        workout.AtualizadoEm = clock.UtcNow;
+        await db.SaveChangesAsync(ct);
+        return FeedbackResult.Sucesso;
+    }
+
     public static Dictionary<string, string> Validar(ExecutionInput i, Modalidade modalidade)
     {
         var erros = new Dictionary<string, string>();
