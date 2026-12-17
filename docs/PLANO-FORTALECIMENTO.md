@@ -1,6 +1,6 @@
 # Plano: treinos de fortalecimento / musculação
 
-> Status: **proposta** (17/12/2026). Amplia o §4.0 do `PLANO.md` (modalidades) e antecipa parte da Fase 8, mas com uma
+> Status: **proposta** (17/12/2026; decisões de treino independente e kg fechadas na mesma data). Amplia o §4.0 do `PLANO.md` (modalidades) e antecipa parte da Fase 8, mas com uma
 > modalidade que não é de endurance. Leia junto com `docs/ARQUITETURA.md`, `Features/Catalog/README.md` e
 > `Features/Prescription/README.md`.
 
@@ -24,7 +24,10 @@ O enum `Modalidade` é gravado como texto e a estrutura é jsonb, então boa par
 
 ## 2. Decisão principal: nova modalidade `Fortalecimento`
 
-Proposta: criar `Modalidade.Fortalecimento` em vez de continuar com um tipo dentro de Corrida.
+**Decidido:** criar `Modalidade.Fortalecimento` em vez de continuar com um tipo dentro de Corrida. A sessão de força é
+um **treino independente** (`ScheduledWorkout` próprio, com registro, dono e avaliação próprios), e não um bloco dentro
+do treino de corrida. Força curta feita na mesma saída da corrida (educativos, core de 10–15 min) continua como passo
+`Exercicio` simples (tempo + observação) dentro do treino de corrida.
 
 Por quê:
 - O sistema já ramifica por modalidade em `TiposTreino.PorModalidade`, `IModalidades.TipoValido`,
@@ -40,10 +43,23 @@ core de 15 min) e some do menu de criação numa fase posterior, sem apagar nada
 
 ### 2.1 Tipos de treino da modalidade
 
-Acrescentar em `TipoTreino` e em `TiposTreino.PorModalidade[Fortalecimento]` (com rótulo e cor):
+**Decidido: lista completa.** Acrescentar em `TipoTreino` e em `TiposTreino.PorModalidade[Fortalecimento]`:
 
-`Forca`, `Hipertrofia`, `ResistenciaMuscular`, `Potencia` (pliometria), `Core`, `Mobilidade`, `Funcional`/`Circuito`,
-`Prevencao` (educativos/preventivo para corredor), `Descanso`.
+| Enum | Rótulo | Cor (proposta) | Uso |
+|---|---|---|---|
+| `Forca` | Força | `#0D9488` | Cargas altas, poucas repetições |
+| `Hipertrofia` | Hipertrofia | `#059669` | Volume, 8–12 repetições |
+| `ResistenciaMuscular` | Resistência muscular | `#10B981` | Muitas repetições, carga leve |
+| `Potencia` | Potência | `#84CC16` | Pliometria, saltos, explosão |
+| `Core` | Core | `#2DD4BF` | Abdômen, lombar, estabilização |
+| `Mobilidade` | Mobilidade | `#06B6D4` | Mobilidade e alongamento |
+| `Funcional` | Funcional / Circuito | `#22C55E` | Circuito, funcional |
+| `Prevencao` | Prevenção | `#5EEAD4` | Educativos e preventivo para corredor |
+| `Descanso` | Descanso | `#525252` (já existe) | Reaproveita o valor atual do enum |
+
+Cores em uma família verde-água/verde/ciano, para a força ser reconhecida de longe sem colidir com as da corrida
+(azul, roxo, âmbar, vermelho, amarelo, marrom, laranja, cinza). O tipo sempre leva o nome junto da cor (Rótulo Sempre
+Rule do `DESIGN.md`). Conferir o contraste no tema claro e no escuro ao implementar e registrar as cores em `DESIGN.md`.
 
 > Validar a lista com o treinador antes de codar: é o que aparece como etiqueta no calendário. Cores novas precisam
 > seguir o `DESIGN.md` (contraste no tema escuro) e não colidir com as da corrida.
@@ -98,9 +114,9 @@ public class CargaPrescrita
 
 ### 3.1 Unidades
 
-`UnitFormatter` concentra **toda** formatação. Acrescentar `FormatarCarga(CargaPrescrita, UnidadeDistancia)` e
-`TryParseCarga`. Decisão a tomar: quem usa milhas vê libras? Proposta: sim (`Milha` → lb, `Km` → kg), banco sempre em
-kg. Texto padrão do exercício, também centralizado: `Agachamento livre · 4 × 8–10 · 60 kg · desc. 1:30`.
+`UnitFormatter` concentra **toda** formatação. Acrescentar `FormatarCarga(CargaPrescrita)` e
+`TryParseCarga`. **Decidido:** carga sempre em **kg para todos**, independente da unidade de distância do perfil (banco
+também em kg). Libras ficam fora do escopo e podem entrar depois sem migration. Texto padrão do exercício, também centralizado: `Agachamento livre · 4 × 8–10 · 60 kg · desc. 1:30`.
 
 ### 3.2 Estimativa de duração
 
@@ -191,7 +207,7 @@ Cada fase entra em produção sozinha, com a flag `Modalidades:Habilitadas` desl
 
 **F1: prescrever e registrar (sem migration)**
 1. `Domain`: `Modalidade.Fortalecimento`, tipos novos em `TipoTreino` + `TiposTreino` (rótulo, cor), `ExercicioPrescrito`/`CargaPrescrita` em `Json.cs`.
-2. `UnitFormatter`: carga (kg/lb) e texto padrão do exercício. Testes unitários.
+2. `UnitFormatter`: carga (kg) e texto padrão do exercício. Testes unitários.
 3. `EstruturaValidator` + `PassoFormMapper` (form ⇄ domínio do exercício) + `WorkoutEstimator`. Testes unitários.
 4. Editor (`_EditorPassos`, `EditorPassosView`, `TreinoForm`) com seletor de modalidade e linha de exercício; catálogo, prescrição, treino próprio e plano.
 5. Visualização (`WorkoutStructureView`) em Hoje, Calendário e detalhe.
@@ -208,7 +224,7 @@ Cada fase entra em produção sozinha, com a flag `Modalidades:Habilitadas` desl
 
 ## 11. Testes
 
-- **Unitários:** validador do exercício (limites, reps × tempo, carga por tipo), mapper form ⇄ domínio (kg/lb,
+- **Unitários:** validador do exercício (limites, reps × tempo, carga por tipo), mapper form ⇄ domínio (kg,
   "8-12", circuito), estimador de duração, `TiposTreino.EhValido` da modalidade nova, `LoadCalculator` sem volume
   para força, texto formatado.
 - **Integração** (`[Collection(AppCollection.Name)]`, dados únicos com `TestData.Email()`): criar modelo, prescrever,
@@ -223,8 +239,8 @@ Cada fase entra em produção sozinha, com a flag `Modalidades:Habilitadas` desl
 
 ## 12. Decisões em aberto
 
-1. Lista final de tipos de treino e cores (seção 2.1).
-2. Libras para quem usa milhas, ou kg para todos?
+1. ~~Lista final de tipos de treino e cores (seção 2.1).~~ **Decidido:** lista completa; cores propostas na seção 2.1.
+2. ~~Libras para quem usa milhas, ou kg para todos?~~ **Decidido:** kg para todos.
 3. Exigir a modalidade no vínculo para prescrever (aviso na F1 e bloqueio na F4?).
 4. A F2 (carga por série) é necessária para o primeiro uso real ou dá para começar só com RPE + tempo + comentário?
 5. Seed da biblioteca: quem cura a lista inicial de exercícios e os vídeos?
