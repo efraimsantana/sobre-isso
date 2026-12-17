@@ -362,9 +362,12 @@ public static class PassoFormMapper
         TipoPasso.Desaquecimento => new() { Tipo = tipo, DuracaoValor = "5:00", AlvoTipo = TipoAlvo.Livre },
         TipoPasso.Descanso => new() { Tipo = tipo, DuracaoValor = "2:00", AlvoTipo = TipoAlvo.Livre },
         TipoPasso.Exercicio => new() { Tipo = tipo, ExSeries = "3", ExVolume = "10", ExDescanso = "1:00" },
-        TipoPasso.Repeticao => new() { Tipo = tipo, Vezes = 3, Passos = [NovoFortalecimento(TipoPasso.Exercicio), NovoFortalecimento(TipoPasso.Exercicio)] },
+        TipoPasso.Repeticao => new() { Tipo = tipo, Vezes = 3, Passos = [NovoExercicioCircuito(), NovoExercicioCircuito()] },
         _ => new() { Tipo = tipo, DuracaoTipo = TipoDuracao.Livre, AlvoTipo = TipoAlvo.Livre },
     };
+
+    /// <summary>Exercício dentro de circuito: 1 série por volta, sem descanso entre séries (as voltas fazem a série).</summary>
+    private static PassoForm NovoExercicioCircuito() => new() { Tipo = TipoPasso.Exercicio, ExSeries = "1", ExVolume = "10" };
 
     /// <summary>Passo novo com valores típicos do tipo (corrida).</summary>
     public static PassoForm Novo(TipoPasso tipo) => tipo switch
@@ -396,6 +399,7 @@ public static class PassoFormMapper
                 if (Localizar(raiz, caminho) is { } alvo && alvo.Lista[alvo.Indice].Tipo == TipoPasso.Repeticao)
                 {
                     if (novo.Tipo == TipoPasso.Repeticao && Nivel(caminho) >= EstruturaValidator.MaxNivelRepeticao) return;
+                    if (modalidade == Modalidade.Fortalecimento && novo.Tipo == TipoPasso.Exercicio) novo = NovoExercicioCircuito();
                     alvo.Lista[alvo.Indice].Passos.Add(novo);
                 }
                 return;

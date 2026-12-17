@@ -95,14 +95,14 @@
                             <div class="input-group input-group-sm">
                                 <input class="form-control cn-num" id="@Id(n + ".ExVolume")" name="@(n).ExVolume" value="@p.ExVolume"
                                        placeholder="@(porTempo ? "45" : "8-12")" aria-label="@(porTempo ? "Tempo por série (segundos ou min:seg)" : "Repetições (ex.: 10 ou 8-12)")" inputmode="@(porTempo ? "numeric" : "text")" autocomplete="off" />
-                                <select class="form-select" style="max-width:6.5rem" id="@Id(n + ".ExMedida")" name="@(n).ExMedida" aria-label="Medida"
+                                <select class="form-select" style="max-width:5.5rem" id="@Id(n + ".ExMedida")" name="@(n).ExMedida" aria-label="Medida"
                                         hx-post="@url" hx-trigger="change" hx-vals='{"acao":"atualizar"}'>
                                     <option value="@MedidaExercicio.Repeticoes" selected="@(!porTempo)">reps</option>
-                                    <option value="@MedidaExercicio.Tempo" selected="@porTempo">segundos</option>
+                                    <option value="@MedidaExercicio.Tempo" selected="@porTempo">seg</option>
                                 </select>
                             </div>
                         </div>
-                        <div class="col-5 col-sm-3">
+                        <div class="col-6 col-sm-3">
                             <select class="form-select form-select-sm" id="@Id(n + ".CargaTipo")" name="@(n).CargaTipo" aria-label="Tipo de carga"
                                     hx-post="@url" hx-trigger="change" hx-vals='{"acao":"atualizar"}'>
                                 @foreach (var tc in Enum.GetValues<TipoCarga>())
@@ -111,13 +111,13 @@
                                 }
                             </select>
                         </div>
-                        <div class="col-7 col-sm-4">
+                        <div class="col-6 col-sm-4">
                             @if (!semValor)
                             {
                                 <div class="input-group input-group-sm">
                                     <input class="form-control cn-num" id="@Id(n + ".CargaMin")" name="@(n).CargaMin" value="@p.CargaMin" placeholder="@(p.CargaTipo == TipoCarga.Kg ? "60" : "8")" aria-label="Carga (mínimo)" inputmode="decimal" autocomplete="off" />
                                     <span class="input-group-text">–</span>
-                                    <input class="form-control cn-num" id="@Id(n + ".CargaMax")" name="@(n).CargaMax" value="@p.CargaMax" placeholder="opcional" aria-label="Carga (máximo, opcional)" inputmode="decimal" autocomplete="off" />
+                                    <input class="form-control cn-num" id="@Id(n + ".CargaMax")" name="@(n).CargaMax" value="@p.CargaMax" placeholder="máx." aria-label="Carga (máximo, opcional)" inputmode="decimal" autocomplete="off" />
                                     <span class="input-group-text">@RotulosPasso.Carga(p.CargaTipo)</span>
                                 </div>
                             }
