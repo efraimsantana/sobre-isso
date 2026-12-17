@@ -8,6 +8,10 @@ public class UnitFormatterTests
     [Theory]
     [InlineData(8000, UnidadeDistancia.Km, "8,0 km")]
     [InlineData(21097, UnidadeDistancia.Km, "21,1 km")]
+    [InlineData(7250, UnidadeDistancia.Km, "7,25 km")]
+    [InlineData(10500, UnidadeDistancia.Km, "10,5 km")]
+    [InlineData(5030, UnidadeDistancia.Km, "5,03 km")]
+    [InlineData(42195, UnidadeDistancia.Km, "42,2 km")]
     [InlineData(1609, UnidadeDistancia.Milha, "1,00 mi")]
     [InlineData(10000, UnidadeDistancia.Milha, "6,21 mi")]
     public void FormatarDistancia(int metros, UnidadeDistancia u, string esperado) =>

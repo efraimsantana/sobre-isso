@@ -26,10 +26,14 @@ public static class UnitFormatter
     public static int UnidadeParaMetros(double valor, UnidadeDistancia unidade) =>
         (int)Math.Round(unidade == UnidadeDistancia.Milha ? valor * MetrosPorMilha : valor * 1000.0, MidpointRounding.AwayFromZero);
 
-    /// <summary>"8,0 km" / "4,97 mi".</summary>
+    /// <summary>
+    /// "8,0 km" / "4,97 mi". Em km usa uma casa, ou duas quando a dezena de metros importa
+    /// ("7,25 km", não "7,2 km"; "21,1 km" continua com uma).
+    /// </summary>
     public static string FormatarDistancia(int metros, UnidadeDistancia unidade, int? casas = null)
     {
-        var casasDecimais = casas ?? (unidade == UnidadeDistancia.Milha ? 2 : 1);
+        var casasDecimais = casas ?? (unidade == UnidadeDistancia.Milha ? 2
+            : Math.Round(metros / 10.0, MidpointRounding.AwayFromZero) % 10 == 0 ? 1 : 2);
         var valor = MetrosParaUnidade(metros, unidade);
         return valor.ToString("N" + casasDecimais, Cultura) + " " + Sufixo(unidade);
     }
