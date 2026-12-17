@@ -62,8 +62,9 @@ Notas:
 
 ## 2. Atualizar (deploy)
 
-Todo push em `master`/`mvp` roda build + testes e publica `ghcr.io/<owner>/cnendurance-web:sha-<commit>`
-(+ `latest` no master).
+O CI (`.github/workflows/ci.yml`) não roda mais sozinho: dispare-o manualmente em *Actions → ci → Run workflow*
+(na branch desejada). Ele roda build + testes e publica `ghcr.io/<owner>/cnendurance-web:sha-<commit>` (+ `latest`
+quando disparado no master).
 
 **Versão:** a versão do sistema fica em `<Version>` do `CnEndurance.Web.csproj` e aparece no rodapé do perfil e na
 tela de login. Para lançar, siga `CHANGELOG.md`; a tag `vX.Y.Z` publica também a imagem `:X.Y.Z`.

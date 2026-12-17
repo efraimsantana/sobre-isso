@@ -1,11 +1,8 @@
 # CI do CN Endurance: build + testes → imagem no GHCR. O deploy é feito no painel do Dokploy (ver docs/DEPLOY.md).
+# Gatilhos automáticos (push/PR/tag) desativados: rode manualmente em Actions → ci → "Run workflow".
 name: ci
 
 on:
-  push:
-    branches: [master, mvp]
-    tags: ["v*"]
-  pull_request:
   workflow_dispatch:
 
 concurrency:
