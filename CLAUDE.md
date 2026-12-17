@@ -62,3 +62,17 @@ Um único projeto web (`BackEnd/src/CnEndurance.Web`, back e front juntos: Razor
 ## Commits
 
 Pequenos, em pt-BR, no formato `feat(<feature>): ...`, `fix(...)`, `test(...)`, `docs: ...`.
+
+## Versão (obrigatório a cada mudança no sistema)
+
+Toda entrega que muda o sistema (código, telas, configuração) termina com uma subida de versão, seguindo o
+`CHANGELOG.md` ("Como lançar uma versão"):
+
+1. **SemVer em `0.x`:** funcionalidade nova → **MINOR** (`0.5.11` → `0.6.0`); correção ou ajuste → **PATCH**
+   (`0.5.11` → `0.5.12`). Mudança só de docs ou testes não sobe versão.
+2. Atualize `<Version>` em `BackEnd/src/CnEndurance.Web/CnEndurance.Web.csproj` (fonte única, exibida no perfil e no login).
+3. No `CHANGELOG.md`, mova o que estiver em `## [Não lançado]` (e acrescente o que faltar) para uma seção nova
+   `## [x.y.z] - AAAA-MM-DD`, em linguagem de usuário, uma linha por mudança.
+4. Commit separado, depois dos commits da mudança: `chore: versão x.y.z`.
+5. Várias mudanças na mesma entrega (ex.: uma branch mesclada) viram **uma** versão só, com a maior subida entre elas.
+6. Tag e push ficam com o usuário.
