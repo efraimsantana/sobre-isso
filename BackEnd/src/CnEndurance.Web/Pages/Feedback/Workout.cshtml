@@ -7,6 +7,7 @@
     var w = Model.Workout;
     var sufixo = UnitFormatter.Sufixo(Model.Unidade);
     var restantes = WorkoutPhoto.MaxPorTreino - Model.Fotos.Count;
+    var comDistancia = ModalidadeInfo.TemDistancia(w.Modalidade);
 }
 <partial name="_StatusMessage" model="Model.StatusMessage" />
 
@@ -46,20 +47,26 @@
 
     <div id="cn-fb-detalhes">
         <div class="row g-2 mb-3">
+            @if (comDistancia)
+            {
             <div class="col-6">
                 <label asp-for="Input.Distancia" class="form-label">Distância (@sufixo)</label>
                 <input asp-for="Input.Distancia" class="form-control cn-num" inputmode="decimal" placeholder="8,0" autocomplete="off" />
                 <span asp-validation-for="Input.Distancia" class="text-danger small"></span>
             </div>
+            }
             <div class="col-6">
                 <label asp-for="Input.Tempo" class="form-label">Tempo</label>
                 <input asp-for="Input.Tempo" class="form-control cn-num cn-duracao" inputmode="numeric" placeholder="45:00" autocomplete="off" />
                 <span asp-validation-for="Input.Tempo" class="text-danger small"></span>
             </div>
+            @if (comDistancia)
+            {
             <div class="col-6">
                 <span id="cn-fb-pace-rotulo" class="form-label d-block">Pace médio</span>
                 <output id="cn-fb-pace" class="cn-big-num d-block" aria-labelledby="cn-fb-pace-rotulo" aria-live="polite">@(Model.PaceCalculado ?? "–")</output>
             </div>
+            }
             <div class="col-6">
                 <label asp-for="Input.FcMedia" class="form-label">FC média (bpm)</label>
                 <input asp-for="Input.FcMedia" class="form-control cn-num" inputmode="numeric" min="30" max="250" placeholder="150" />

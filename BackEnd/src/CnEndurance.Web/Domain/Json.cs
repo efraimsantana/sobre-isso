@@ -25,6 +25,54 @@ public class PassoTreino
     public DuracaoPasso? Duracao { get; set; }
     public AlvoPasso? Alvo { get; set; }
     public string? Observacao { get; set; }
+    /// <summary>Séries, repetições, carga e descanso. Só em <see cref="TipoPasso.Exercicio"/> (modalidade Fortalecimento).</summary>
+    public ExercicioPrescrito? Exercicio { get; set; }
+}
+
+/// <summary>Exercício de força prescrito (docs/PLANO-FORTALECIMENTO.md §3). Carga sempre em kg.</summary>
+public class ExercicioPrescrito
+{
+    /// <summary>Item da biblioteca de exercícios (fase F3). Nulo = nome livre.</summary>
+    public Guid? ExercicioId { get; set; }
+    public string Nome { get; set; } = "";
+    public int Series { get; set; }
+    /// <summary>"8-12" → 8 e 12; "10" → 10 e 10. Nulo quando o exercício é por tempo.</summary>
+    public int? RepeticoesMin { get; set; }
+    public int? RepeticoesMax { get; set; }
+    /// <summary>Isometria ou exercício por tempo (prancha 45 s), em vez de repetições.</summary>
+    public int? TempoSeg { get; set; }
+    /// <summary>Unilateral: repetições/tempo valem para cada lado.</summary>
+    public bool PorLado { get; set; }
+    public CargaPrescrita? Carga { get; set; }
+    /// <summary>Descanso entre séries, em segundos.</summary>
+    public int? DescansoSeg { get; set; }
+    /// <summary>"3-1-1-0" (excêntrica-pausa-concêntrica-pausa).</summary>
+    public string? Cadencia { get; set; }
+
+    /// <summary>Tempo médio de uma repetição, usado na estimativa de duração.</summary>
+    public const int SegundosPorRepeticao = 3;
+
+    /// <summary>séries × (reps × 3 s ou tempo) × (2 se por lado) + (séries − 1) × descanso.</summary>
+    public int DuracaoEstimadaSeg()
+    {
+        var series = Math.Max(Series, 1);
+        double porSerie = TempoSeg is int t and > 0
+            ? t
+            : ((RepeticoesMin ?? RepeticoesMax ?? 0) + (RepeticoesMax ?? RepeticoesMin ?? 0)) / 2.0 * SegundosPorRepeticao;
+        if (PorLado) porSerie *= 2;
+        var descanso = Math.Max(DescansoSeg ?? 0, 0);
+        return (int)Math.Round(series * porSerie + (series - 1) * descanso, MidpointRounding.AwayFromZero);
+    }
+}
+
+public enum TipoCarga { Livre, Kg, PercentualRm, PesoCorporal, Rpe, Rir }
+
+public class CargaPrescrita
+{
+    public TipoCarga Tipo { get; set; }
+    /// <summary>Kg (sempre quilos), % do RM, RPE ou RIR. Faixa quando Min &lt; Max.</summary>
+    public decimal? Min { get; set; }
+    public decimal? Max { get; set; }
 }
 
 public enum TipoDuracao { Tempo, Distancia, Livre }

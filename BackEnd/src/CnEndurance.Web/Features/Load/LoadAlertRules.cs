@@ -117,6 +117,7 @@ public static class LoadAlertRules
     {
         Modalidade.Natacao => "natação",
         Modalidade.Ciclismo => "ciclismo",
+        Modalidade.Fortalecimento => "fortalecimento",
         _ => "corrida",
     };
 

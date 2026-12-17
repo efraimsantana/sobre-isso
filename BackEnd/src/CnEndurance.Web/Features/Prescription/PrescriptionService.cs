@@ -165,8 +165,30 @@ public sealed class PrescriptionService(
         await db.SaveChangesAsync(ct);
 
         var conflitos = await ConflitosAsync(coachId, atletas, datas, ct);
+        var avisos = Mensagens(conflitos);
+        if (!proprio) avisos.AddRange(await AvisosModalidadeAsync(coachId, rascunhos, ct));
         await notifier.TreinosPrescritosAsync(coachId, criados, ct);
-        return Resultado<IReadOnlyList<ScheduledWorkout>>.Sucesso(criados, Mensagens(conflitos));
+        return Resultado<IReadOnlyList<ScheduledWorkout>>.Sucesso(criados, avisos);
+    }
+
+    /// <summary>
+    /// Modalidade do treino fora do vínculo (ex.: Fortalecimento num vínculo só de Corrida): por enquanto só avisa,
+    /// não bloqueia (docs/PLANO-FORTALECIMENTO.md §7).
+    /// </summary>
+    private async Task<List<string>> AvisosModalidadeAsync(Guid coachId, IReadOnlyList<RascunhoTreino> rascunhos, CancellationToken ct)
+    {
+        var atletas = rascunhos.Select(r => r.AthleteId).Distinct().ToList();
+        var vinculos = await db.CoachingRelationships.AsNoTracking()
+            .Where(r => r.CoachId == coachId && r.Status == CoachingStatus.Active && atletas.Contains(r.AthleteId))
+            .Select(r => new { r.AthleteId, r.Modalidades, r.Athlete.Nome })
+            .ToListAsync(ct);
+        return rascunhos
+            .Select(r => (r.AthleteId, r.Conteudo.Modalidade))
+            .Distinct()
+            .SelectMany(x => vinculos.Where(v => v.AthleteId == x.AthleteId && !v.Modalidades.Contains(x.Modalidade))
+                .Select(v => $"{TiposTreino.RotuloModalidade(x.Modalidade)} não está no seu vínculo com {v.Nome}. O treino foi enviado; combine com o atleta e ajuste o vínculo."))
+            .Distinct()
+            .ToList();
     }
 
     public async Task<Resultado<ScheduledWorkout>> CriarAsync(Guid coachId, RascunhoTreino rascunho, CancellationToken ct = default)
@@ -200,7 +222,7 @@ public sealed class PrescriptionService(
             .Select(id => new PreviaAtleta(
                 id,
                 nomes.GetValueOrDefault(id, ""),
-                WorkoutStructureRenderer.Montar(modelo.Estrutura, refs.GetValueOrDefault(id), modeloZonas, unidade),
+                WorkoutStructureRenderer.Montar(modelo.Estrutura, refs.GetValueOrDefault(id), modeloZonas, unidade, modalidade: modelo.Modalidade),
                 conflitos.Where(c => c.AthleteId == id).ToList()))
             .OrderBy(p => p.Nome)
             .ToList();
@@ -428,7 +450,7 @@ public sealed class PrescriptionService(
         if (c.Descricao?.Length > 4000) erros.Add("Descrição muito longa.");
         if (nota?.Length > 2000) erros.Add("Nota muito longa (máximo 2000 caracteres).");
         if (!modalidades.TipoValido(c.Modalidade, c.Tipo)) erros.Add("Tipo de treino não disponível para esta modalidade.");
-        erros.AddRange(EstruturaValidator.Validar(c.Estrutura));
+        erros.AddRange(EstruturaValidator.Validar(c.Estrutura, c.Modalidade));
         return erros;
     }
 

@@ -18,7 +18,7 @@ public class MeusTreinosNovoModel(
     {
         if (!await PrepararAsync()) return NotFound();
         Input.Data = Datas.TryLer(data, out var d) ? Datas.Iso(d) : Datas.Iso(Datas.Hoje());
-        Input.Passos = TreinoForm.PassosIniciais();
+        Input.Passos = TreinoForm.PassosIniciais(Input.Modalidade);
         await MontarAsync();
         return Page();
     }

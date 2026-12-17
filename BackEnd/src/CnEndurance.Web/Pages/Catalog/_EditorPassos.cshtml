@@ -7,6 +7,8 @@
 @{
     var url = Model.UrlHandler;
     var sufixo = UnitFormatter.Sufixo(Model.Unidade);
+    var mod = Model.Modalidade;
+    var forca = Model.Fortalecimento;
     string Id(string nome) => nome.Replace('[', '_').Replace(']', '_').Replace('.', '_');
 
     async Task MenuAdicionar(string? caminho, int nivel, string rotulo)
@@ -16,13 +18,13 @@
                 <i class="bi bi-plus-lg" aria-hidden="true"></i> @rotulo
             </button>
             <ul class="dropdown-menu">
-                @foreach (var t in RotulosPasso.TiposEditor)
+                @foreach (var t in RotulosPasso.TiposEditorPara(mod))
                 {
                     if (t == TipoPasso.Repeticao && nivel > EstruturaValidator.MaxNivelRepeticao) { continue; }
                     <li>
                         <button type="button" class="dropdown-item" hx-post="@url"
                                 hx-vals='{"acao":"adicionar","caminho":"@caminho","tipo":"@t"}'>
-                            <i class="bi @RotulosPasso.Icone(t)" aria-hidden="true"></i> @RotulosPasso.Tipo(t)
+                            <i class="bi @RotulosPasso.Icone(t)" aria-hidden="true"></i> @RotulosPasso.Tipo(t, mod)
                         </button>
                     </li>
                 }
@@ -43,11 +45,11 @@
                     <span class="badge text-bg-secondary cn-num">@numero</span>
                     <select class="form-select form-select-sm cn-step-tipo" id="@Id(n + ".Tipo")" name="@(n).Tipo" aria-label="Tipo do passo @numero"
                             hx-post="@url" hx-trigger="change" hx-vals='{"acao":"atualizar"}'>
-                        @foreach (var t in RotulosPasso.TiposEditor)
+                        @foreach (var t in RotulosPasso.TiposEditorPara(mod).Union([p.Tipo]))
                         {
                             if (t == TipoPasso.Repeticao && p.Tipo != TipoPasso.Repeticao) { continue; }
                             if (t != TipoPasso.Repeticao && p.Tipo == TipoPasso.Repeticao) { continue; }
-                            <option value="@t" selected="@(t == p.Tipo)">@RotulosPasso.Tipo(t)</option>
+                            <option value="@t" selected="@(t == p.Tipo)">@RotulosPasso.Tipo(t, mod)</option>
                         }
                     </select>
                     <div class="btn-group btn-group-sm ms-auto" role="group" aria-label="Ações do passo @numero">
@@ -66,11 +68,77 @@
                         <label class="form-label mb-0 small" for="@Id(n + ".Vezes")">Repetir</label>
                         <input class="form-control form-control-sm cn-num" style="max-width:5.5rem" type="number" min="1" max="@EstruturaValidator.MaxVezes"
                                id="@Id(n + ".Vezes")" name="@(n).Vezes" value="@p.Vezes" inputmode="numeric" />
-                        <span class="small text-muted">vezes</span>
+                        <span class="small text-muted">@(forca ? "voltas" : "vezes")</span>
                     </div>
                     <div class="cn-step-children">
                         @{ await Passos(p.Passos, n + ".Passos", c, nivel + 1); }
-                        @{ await MenuAdicionar(c, nivel + 1, "Passo na repetição"); }
+                        @{ await MenuAdicionar(c, nivel + 1, forca ? "Exercício no circuito" : "Passo na repetição"); }
+                    </div>
+                }
+                else if (forca && p.Tipo == TipoPasso.Exercicio)
+                {
+                    var porTempo = p.ExMedida == MedidaExercicio.Tempo;
+                    var semValor = p.CargaTipo is TipoCarga.Livre or TipoCarga.PesoCorporal;
+                    <div class="row g-2 cn-ex">
+                        <div class="col-12 col-sm-6">
+                            <input class="form-control form-control-sm" id="@Id(n + ".ExNome")" name="@(n).ExNome" value="@p.ExNome" maxlength="@EstruturaValidator.MaxNomeExercicio"
+                                   placeholder="Exercício (ex.: Agachamento livre)" aria-label="Nome do exercício @numero" autocomplete="off" required />
+                        </div>
+                        <div class="col-4 col-sm-2">
+                            <div class="input-group input-group-sm">
+                                <input class="form-control cn-num" type="number" min="1" max="@EstruturaValidator.MaxSeries" id="@Id(n + ".ExSeries")" name="@(n).ExSeries" value="@p.ExSeries"
+                                       placeholder="3" aria-label="Séries" inputmode="numeric" />
+                                <span class="input-group-text">×</span>
+                            </div>
+                        </div>
+                        <div class="col-8 col-sm-4">
+                            <div class="input-group input-group-sm">
+                                <input class="form-control cn-num" id="@Id(n + ".ExVolume")" name="@(n).ExVolume" value="@p.ExVolume"
+                                       placeholder="@(porTempo ? "45" : "8-12")" aria-label="@(porTempo ? "Tempo por série (segundos ou min:seg)" : "Repetições (ex.: 10 ou 8-12)")" inputmode="@(porTempo ? "numeric" : "text")" autocomplete="off" />
+                                <select class="form-select" style="max-width:6.5rem" id="@Id(n + ".ExMedida")" name="@(n).ExMedida" aria-label="Medida"
+                                        hx-post="@url" hx-trigger="change" hx-vals='{"acao":"atualizar"}'>
+                                    <option value="@MedidaExercicio.Repeticoes" selected="@(!porTempo)">reps</option>
+                                    <option value="@MedidaExercicio.Tempo" selected="@porTempo">segundos</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-5 col-sm-3">
+                            <select class="form-select form-select-sm" id="@Id(n + ".CargaTipo")" name="@(n).CargaTipo" aria-label="Tipo de carga"
+                                    hx-post="@url" hx-trigger="change" hx-vals='{"acao":"atualizar"}'>
+                                @foreach (var tc in Enum.GetValues<TipoCarga>())
+                                {
+                                    <option value="@tc" selected="@(tc == p.CargaTipo)">@RotulosPasso.Carga(tc)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-7 col-sm-4">
+                            @if (!semValor)
+                            {
+                                <div class="input-group input-group-sm">
+                                    <input class="form-control cn-num" id="@Id(n + ".CargaMin")" name="@(n).CargaMin" value="@p.CargaMin" placeholder="@(p.CargaTipo == TipoCarga.Kg ? "60" : "8")" aria-label="Carga (mínimo)" inputmode="decimal" autocomplete="off" />
+                                    <span class="input-group-text">–</span>
+                                    <input class="form-control cn-num" id="@Id(n + ".CargaMax")" name="@(n).CargaMax" value="@p.CargaMax" placeholder="opcional" aria-label="Carga (máximo, opcional)" inputmode="decimal" autocomplete="off" />
+                                    <span class="input-group-text">@RotulosPasso.Carga(p.CargaTipo)</span>
+                                </div>
+                            }
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">desc.</span>
+                                <input class="form-control cn-num" id="@Id(n + ".ExDescanso")" name="@(n).ExDescanso" value="@p.ExDescanso" placeholder="1:30" aria-label="Descanso entre séries (segundos ou min:seg)" inputmode="numeric" autocomplete="off" />
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-2 d-flex align-items-center">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" id="@Id(n + ".ExPorLado")" name="@(n).ExPorLado" value="true" checked="@p.ExPorLado" />
+                                <input type="hidden" name="@(n).ExPorLado" value="false" />
+                                <label class="form-check-label small" for="@Id(n + ".ExPorLado")">Cada lado</label>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-4">
+                            <input class="form-control form-control-sm cn-num" id="@Id(n + ".ExCadencia")" name="@(n).ExCadencia" value="@p.ExCadencia" maxlength="20"
+                                   placeholder="Cadência (ex.: 3-1-1-0)" aria-label="Cadência (opcional)" autocomplete="off" />
+                        </div>
                     </div>
                 }
                 else
@@ -79,7 +147,7 @@
                         <div class="col-5 col-sm-3">
                             <select class="form-select form-select-sm" id="@Id(n + ".DuracaoTipo")" name="@(n).DuracaoTipo" aria-label="Duração por"
                                     hx-post="@url" hx-trigger="change" hx-vals='{"acao":"atualizar"}'>
-                                @foreach (var d in Enum.GetValues<TipoDuracao>())
+                                @foreach (var d in RotulosPasso.DuracoesPara(mod).Union([p.DuracaoTipo]))
                                 {
                                     <option value="@d" selected="@(d == p.DuracaoTipo)">@RotulosPasso.Duracao(d)</option>
                                 }
@@ -96,7 +164,7 @@
                         <div class="col-5 col-sm-2">
                             <select class="form-select form-select-sm" id="@Id(n + ".AlvoTipo")" name="@(n).AlvoTipo" aria-label="Alvo"
                                     hx-post="@url" hx-trigger="change" hx-vals='{"acao":"atualizar"}'>
-                                @foreach (var a in RotulosPasso.AlvosMvp)
+                                @foreach (var a in RotulosPasso.AlvosPara(mod).Union([p.AlvoTipo]))
                                 {
                                     <option value="@a" selected="@(a == p.AlvoTipo)">@RotulosPasso.Alvo(a)</option>
                                 }
@@ -151,7 +219,7 @@
     }
     @if (Model.Passos.Count == 0)
     {
-        <p class="text-muted small">Nenhum passo ainda. Comece pelo aquecimento.</p>
+        <p class="text-muted small">@(forca ? "Nenhum exercício ainda. Comece pelo aquecimento." : "Nenhum passo ainda. Comece pelo aquecimento.")</p>
     }
     @{ await Passos(Model.Passos, Model.Prefixo, "", 1); }
     <div class="d-flex flex-wrap gap-2 mt-2">
@@ -159,6 +227,8 @@
         <button type="button" class="btn btn-sm btn-outline-secondary" hx-post="@url" hx-vals='{"acao":"atualizar"}'>
             <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Atualizar prévia
         </button>
+        @* Acionado pelo seletor de tipo do treino (_TreinoCampos) quando a modalidade pode ter mudado. *@
+        <button type="button" id="cn-editor-modalidade" hidden hx-post="@url" hx-vals='{"acao":"modalidade"}'></button>
     </div>
 
     @if (Model.Previa is { } previa && !previa.Vazia)

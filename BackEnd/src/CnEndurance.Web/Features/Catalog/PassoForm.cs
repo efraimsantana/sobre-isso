@@ -21,11 +21,31 @@ public class PassoForm
     public string? AlvoMax { get; set; }
     public string? Observacao { get; set; }
     public List<PassoForm> Passos { get; set; } = [];
+
+    // ----- Exercício de força (passo Exercicio na modalidade Fortalecimento). Carga sempre em kg. -----
+    public string? ExNome { get; set; }
+    public string? ExSeries { get; set; }
+    public MedidaExercicio ExMedida { get; set; } = MedidaExercicio.Repeticoes;
+    /// <summary>Repetições ("10", "8-12") ou tempo ("45", "1:00"), conforme <see cref="ExMedida"/>.</summary>
+    public string? ExVolume { get; set; }
+    public bool ExPorLado { get; set; }
+    public TipoCarga CargaTipo { get; set; } = TipoCarga.Livre;
+    public string? CargaMin { get; set; }
+    public string? CargaMax { get; set; }
+    /// <summary>Descanso entre séries: "90", "1:30".</summary>
+    public string? ExDescanso { get; set; }
+    public string? ExCadencia { get; set; }
 }
+
+public enum MedidaExercicio { Repeticoes, Tempo }
 
 /// <summary>Rótulos e ícones de passos, durações e alvos.</summary>
 public static class RotulosPasso
 {
+    /// <summary>Em fortalecimento, repetição se chama "Circuito" (voltas).</summary>
+    public static string Tipo(TipoPasso t, Modalidade modalidade) =>
+        modalidade == Modalidade.Fortalecimento && t == TipoPasso.Repeticao ? "Circuito" : Tipo(t);
+
     public static string Tipo(TipoPasso t) => t switch
     {
         TipoPasso.Aquecimento => "Aquecimento",
@@ -77,6 +97,30 @@ public static class RotulosPasso
 
     /// <summary>Alvos do MVP (corrida).</summary>
     public static readonly TipoAlvo[] AlvosMvp = [TipoAlvo.Zona, TipoAlvo.Pace, TipoAlvo.Fc, TipoAlvo.Rpe, TipoAlvo.Livre];
+
+    /// <summary>Tipos de passo do editor de fortalecimento (sem passos de corrida).</summary>
+    public static readonly TipoPasso[] TiposEditorFortalecimento =
+    [
+        TipoPasso.Aquecimento, TipoPasso.Exercicio, TipoPasso.Repeticao, TipoPasso.Descanso, TipoPasso.Desaquecimento, TipoPasso.Outro,
+    ];
+
+    /// <summary>Em fortalecimento não há zona, pace nem FC.</summary>
+    public static readonly TipoAlvo[] AlvosFortalecimento = [TipoAlvo.Rpe, TipoAlvo.Livre];
+
+    public static TipoPasso[] TiposEditorPara(Modalidade m) => m == Modalidade.Fortalecimento ? TiposEditorFortalecimento : TiposEditor;
+    public static TipoAlvo[] AlvosPara(Modalidade m) => m == Modalidade.Fortalecimento ? AlvosFortalecimento : AlvosMvp;
+    public static TipoDuracao[] DuracoesPara(Modalidade m) =>
+        m == Modalidade.Fortalecimento ? [TipoDuracao.Tempo, TipoDuracao.Livre] : Enum.GetValues<TipoDuracao>();
+
+    public static string Carga(TipoCarga c) => c switch
+    {
+        TipoCarga.Kg => "kg",
+        TipoCarga.PercentualRm => "% RM",
+        TipoCarga.PesoCorporal => "Peso corporal",
+        TipoCarga.Rpe => "RPE",
+        TipoCarga.Rir => "RIR",
+        _ => "Sem carga",
+    };
 }
 
 /// <summary>Conversão editor ⇄ domínio e operações do editor (adicionar, remover, mover). Puro.</summary>
@@ -91,6 +135,11 @@ public static class PassoFormMapper
         if (p.Tipo == TipoPasso.Repeticao)
         {
             f.Passos = (p.Passos ?? []).Select(x => ParaForm(x, unidade)).ToList();
+            return f;
+        }
+        if (p.Exercicio is { } e)
+        {
+            PreencherExercicio(f, e);
             return f;
         }
         f.DuracaoTipo = p.Duracao?.Tipo ?? TipoDuracao.Livre;
@@ -119,15 +168,39 @@ public static class PassoFormMapper
         return f;
     }
 
+    private static void PreencherExercicio(PassoForm f, ExercicioPrescrito e)
+    {
+        f.ExNome = e.Nome;
+        f.ExSeries = e.Series.ToString(CultureInfo.InvariantCulture);
+        if (e.TempoSeg is int t)
+        {
+            f.ExMedida = MedidaExercicio.Tempo;
+            f.ExVolume = UnitFormatter.FormatarMinSeg(t);
+        }
+        else if ((e.RepeticoesMin ?? e.RepeticoesMax) is int r)
+        {
+            f.ExMedida = MedidaExercicio.Repeticoes;
+            f.ExVolume = UnitFormatter.FormatarRepeticoes(r, e.RepeticoesMax ?? r).Replace('–', '-');
+        }
+        f.ExPorLado = e.PorLado;
+        f.CargaTipo = e.Carga?.Tipo ?? TipoCarga.Livre;
+        f.CargaMin = e.Carga?.Min is decimal a ? UnitFormatter.FormatarNumero(a) : null;
+        f.CargaMax = e.Carga?.Max is decimal b && b != e.Carga.Min ? UnitFormatter.FormatarNumero(b) : null;
+        f.ExDescanso = e.DescansoSeg is int d ? UnitFormatter.FormatarMinSeg(d) : null;
+        f.ExCadencia = e.Cadencia;
+    }
+
     /// <summary>Converte o editor para o domínio. Erros de leitura vão em <paramref name="erros"/> com a posição do passo.</summary>
-    public static EstruturaTreino ParaDominio(IEnumerable<PassoForm>? passos, string? observacoes, UnidadeDistancia unidade, List<string> erros) =>
+    /// <param name="modalidade">Em Fortalecimento, passos Exercício viram <see cref="ExercicioPrescrito"/> (sem duração/alvo).</param>
+    public static EstruturaTreino ParaDominio(IEnumerable<PassoForm>? passos, string? observacoes, UnidadeDistancia unidade, List<string> erros,
+        Modalidade modalidade = Modalidade.Corrida) =>
         new()
         {
-            Passos = Converter(passos ?? [], "", unidade, erros),
+            Passos = Converter(passos ?? [], "", unidade, modalidade, erros),
             Observacoes = string.IsNullOrWhiteSpace(observacoes) ? null : observacoes.Trim(),
         };
 
-    private static List<PassoTreino> Converter(IEnumerable<PassoForm> passos, string prefixo, UnidadeDistancia unidade, List<string> erros)
+    private static List<PassoTreino> Converter(IEnumerable<PassoForm> passos, string prefixo, UnidadeDistancia unidade, Modalidade modalidade, List<string> erros)
     {
         var lista = new List<PassoTreino>();
         var i = 0;
@@ -143,8 +216,13 @@ public static class PassoFormMapper
                     Tipo = TipoPasso.Repeticao,
                     Vezes = f.Vezes,
                     Observacao = obs,
-                    Passos = Converter(f.Passos, $"{prefixo}{i}.", unidade, erros),
+                    Passos = Converter(f.Passos, $"{prefixo}{i}.", unidade, modalidade, erros),
                 });
+                continue;
+            }
+            if (modalidade == Modalidade.Fortalecimento && f.Tipo == TipoPasso.Exercicio)
+            {
+                lista.Add(new PassoTreino { Tipo = TipoPasso.Exercicio, Exercicio = LerExercicio(f, pos, erros), Observacao = obs });
                 continue;
             }
             lista.Add(new PassoTreino
@@ -156,6 +234,63 @@ public static class PassoFormMapper
             });
         }
         return lista;
+    }
+
+    private static ExercicioPrescrito LerExercicio(PassoForm f, string pos, List<string> erros)
+    {
+        var e = new ExercicioPrescrito
+        {
+            Nome = f.ExNome?.Trim() ?? "",
+            PorLado = f.ExPorLado,
+            Cadencia = string.IsNullOrWhiteSpace(f.ExCadencia) ? null : f.ExCadencia.Trim(),
+        };
+        if (int.TryParse(f.ExSeries?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var series)) e.Series = series;
+        else erros.Add($"{pos}: informe as séries (ex.: 3).");
+
+        if (f.ExMedida == MedidaExercicio.Tempo)
+        {
+            if (UnitFormatter.TryParseTempoCurto(f.ExVolume, out var t) && t > 0) e.TempoSeg = t;
+            else erros.Add($"{pos}: tempo do exercício inválido. Use 45 (segundos) ou 1:00.");
+        }
+        else if (UnitFormatter.TryParseRepeticoes(f.ExVolume, out var rmin, out var rmax))
+        {
+            e.RepeticoesMin = rmin;
+            e.RepeticoesMax = rmax;
+        }
+        else erros.Add($"{pos}: repetições inválidas. Use 10 ou 8-12.");
+
+        if (!string.IsNullOrWhiteSpace(f.ExDescanso))
+        {
+            if (UnitFormatter.TryParseTempoCurto(f.ExDescanso, out var d)) e.DescansoSeg = d;
+            else erros.Add($"{pos}: descanso inválido. Use 90 (segundos) ou 1:30.");
+        }
+
+        switch (f.CargaTipo)
+        {
+            case TipoCarga.Livre:
+                break;
+            case TipoCarga.PesoCorporal:
+                e.Carga = new() { Tipo = TipoCarga.PesoCorporal };
+                break;
+            default:
+            {
+                decimal? a = null, b = null;
+                if (!string.IsNullOrWhiteSpace(f.CargaMin))
+                {
+                    if (UnitFormatter.TryParseValorCarga(f.CargaMin, out var x)) a = x;
+                    else erros.Add($"{pos}: carga inválida. Use 60 ou 62,5.");
+                }
+                if (!string.IsNullOrWhiteSpace(f.CargaMax))
+                {
+                    if (UnitFormatter.TryParseValorCarga(f.CargaMax, out var y)) b = y;
+                    else erros.Add($"{pos}: carga inválida. Use 70 ou 72,5.");
+                }
+                if (a is decimal p1 && b is decimal p2 && p1 > p2) (a, b) = (b, a);
+                e.Carga = new() { Tipo = f.CargaTipo, Min = a, Max = b ?? a };
+                break;
+            }
+        }
+        return e;
     }
 
     private static DuracaoPasso LerDuracao(PassoForm f, string pos, UnidadeDistancia unidade, List<string> erros)
@@ -217,7 +352,21 @@ public static class PassoFormMapper
 
     // ---------- Operações do editor ----------
 
-    /// <summary>Passo novo com valores típicos do tipo.</summary>
+    /// <summary>Passo novo com valores típicos do tipo e da modalidade.</summary>
+    public static PassoForm Novo(TipoPasso tipo, Modalidade modalidade) =>
+        modalidade == Modalidade.Fortalecimento ? NovoFortalecimento(tipo) : Novo(tipo);
+
+    private static PassoForm NovoFortalecimento(TipoPasso tipo) => tipo switch
+    {
+        TipoPasso.Aquecimento => new() { Tipo = tipo, DuracaoValor = "10:00", AlvoTipo = TipoAlvo.Livre },
+        TipoPasso.Desaquecimento => new() { Tipo = tipo, DuracaoValor = "5:00", AlvoTipo = TipoAlvo.Livre },
+        TipoPasso.Descanso => new() { Tipo = tipo, DuracaoValor = "2:00", AlvoTipo = TipoAlvo.Livre },
+        TipoPasso.Exercicio => new() { Tipo = tipo, ExSeries = "3", ExVolume = "10", ExDescanso = "1:00" },
+        TipoPasso.Repeticao => new() { Tipo = tipo, Vezes = 3, Passos = [NovoFortalecimento(TipoPasso.Exercicio), NovoFortalecimento(TipoPasso.Exercicio)] },
+        _ => new() { Tipo = tipo, DuracaoTipo = TipoDuracao.Livre, AlvoTipo = TipoAlvo.Livre },
+    };
+
+    /// <summary>Passo novo com valores típicos do tipo (corrida).</summary>
     public static PassoForm Novo(TipoPasso tipo) => tipo switch
     {
         TipoPasso.Aquecimento => new() { Tipo = tipo, DuracaoValor = "10:00", AlvoTipo = TipoAlvo.Zona, Zona = "Z1-Z2" },
@@ -235,13 +384,14 @@ public static class PassoFormMapper
     /// Ações: "adicionar" (na raiz, ou dentro da repetição em <paramref name="caminho"/>), "remover", "subir", "descer",
     /// "atualizar" (só re-renderiza). Caminho inválido é ignorado.
     /// </summary>
-    public static void Aplicar(List<PassoForm> raiz, string? acao, string? caminho, TipoPasso? tipo)
+    public static void Aplicar(List<PassoForm> raiz, string? acao, string? caminho, TipoPasso? tipo, Modalidade modalidade = Modalidade.Corrida)
     {
         switch (acao)
         {
             case "adicionar":
             {
-                var novo = Novo(tipo ?? TipoPasso.Corrida);
+                var padrao = modalidade == Modalidade.Fortalecimento ? TipoPasso.Exercicio : TipoPasso.Corrida;
+                var novo = Novo(tipo ?? padrao, modalidade);
                 if (string.IsNullOrEmpty(caminho)) { raiz.Add(novo); return; }
                 if (Localizar(raiz, caminho) is { } alvo && alvo.Lista[alvo.Indice].Tipo == TipoPasso.Repeticao)
                 {

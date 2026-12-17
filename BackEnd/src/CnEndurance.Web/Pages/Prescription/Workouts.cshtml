@@ -73,7 +73,7 @@
                             {
                                 <div class="text-end small">
                                     <span class="badge text-bg-secondary">Somente leitura</span>
-                                    @if (CnEndurance.Web.Features.Catalog.WorkoutEstimator.Estimar(t.Estrutura).Texto(u) is string resumo) { <div class="text-muted cn-num mt-1">@resumo</div> }
+                                    @if (CnEndurance.Web.Features.Catalog.WorkoutEstimator.Estimar(t.Estrutura, modalidade: t.Modalidade).Texto(u) is string resumo) { <div class="text-muted cn-num mt-1">@resumo</div> }
                                 </div>
                             }
                         </div>
