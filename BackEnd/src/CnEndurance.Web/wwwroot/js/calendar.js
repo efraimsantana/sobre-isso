@@ -63,16 +63,21 @@
     wrap.className = 'cn-fc-ev';
     if (p.kind === 'treino') {
       var lista = arg.view.type.indexOf('list') === 0;
-      // No grid o fundo do evento já é a cor do tipo e o ponto marca o treinador; na lista o ponto vai junto do nome dele.
-      if (!lista) wrap.appendChild(pontoTreinador(p));
-      wrap.appendChild(span('cn-fc-status', p.statusIcone, p.status));
+      // No grid o fundo do evento já é a cor do tipo e o ponto marca o treinador; na lista o status vira etiqueta
+      // escrita (o ícone sozinho confundia) e o treinador não aparece.
+      if (!lista) {
+        wrap.appendChild(pontoTreinador(p));
+        wrap.appendChild(span('cn-fc-status', p.statusIcone, p.status));
+      }
       if (p.conflito) wrap.appendChild(span('bi bi-exclamation-triangle-fill cn-fc-conflito-ico', '', 'Outro treinador tem treino neste dia'));
       if (p.resumo) wrap.appendChild(span('bi bi-lock cn-fc-lock', '', 'Somente leitura'));
       if (p.doAtleta) wrap.appendChild(span('bi bi-person cn-fc-do-atleta-ico', '', p.proprio ? 'Treino que você criou' : 'Treino cadastrado pelo atleta'));
       wrap.appendChild(span('cn-fc-titulo', arg.event.title));
-      // Na lista, tipo, estimativa e treinador vão numa linha própria abaixo do título: o "·" nunca abre linha.
+      // Na lista, status, tipo e estimativa vão numa linha própria abaixo do título: o "·" nunca abre linha.
       if (lista) {
         var sub = span('cn-fc-sub text-muted cn-num');
+        sub.appendChild(span('cn-fc-tag-status cn-fc-tag-status-' + (p.statusChave || 'planned'),
+          p.statusIcone + ' ' + p.status, 'Status: ' + p.status));
         // Etiqueta do tipo com o nome escrito (cor nunca sozinha); no resumo o título já é o tipo.
         if (!p.resumo && p.tipo) {
           var tipo = span('cn-fc-tipo', p.tipo, 'Tipo: ' + p.tipo);
@@ -81,12 +86,6 @@
           sub.appendChild(tipo);
         }
         if (p.estimativa) sub.appendChild(span('', p.estimativa));
-        if (p.treinador) {
-          var quem = span('cn-fc-quem');
-          quem.appendChild(pontoTreinador(p));
-          quem.appendChild(document.createTextNode(p.treinador));
-          sub.appendChild(quem);
-        }
         wrap.appendChild(sub);
       }
     } else {
