@@ -13,6 +13,10 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+## [0.5.11] - 2026-12-17
+
+- Hoje: status do treino em etiqueta; nos próximos treinos, data e dia da semana abaixo do título e sem o nome do treinador.
+
 ## [0.5.10] - 2026-12-17
 
 - Calendário em lista: status do treino em etiqueta com texto (antes só o ícone) e sem o nome do treinador.
