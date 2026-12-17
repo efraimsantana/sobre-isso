@@ -13,6 +13,15 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+## [0.5.10] - 2026-12-17
+
+- Calendário em lista: status do treino em etiqueta com texto (antes só o ícone) e sem o nome do treinador.
+- Destaque nos cabeçalhos de dia da lista do calendário.
+- Desfazer o registro de execução do treino.
+- Pace e tempo digitáveis no teclado numérico do celular.
+- Fontes de títulos e números sem itálico.
+- Distância em km com duas casas quando a dezena de metros importa.
+
 ## [0.5.0] - 2026-12-16
 
 - Acesso a "Meu progresso" pelo perfil do atleta.
