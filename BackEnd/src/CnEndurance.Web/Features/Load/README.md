@@ -3,7 +3,7 @@
 Carga de treino (sRPE), volume planejado × realizado e alertas (PLANO §4.7 c, Fase 4).
 
 ## Regras
-- `LoadCalculator` (puro): sRPE = RPE × minutos (`WorkoutExecution.CalcularCargaSrpe`); semana = segunda a domingo; carga semanal = soma do sRPE de todas as modalidades; volume = metros realizados **por modalidade**; planejado estimado pela estrutura (passos por distância/tempo, repetições multiplicadas). Considera **todos** os treinos do atleta (todos os treinadores); treinos "Descanso" não contam.
+- `LoadCalculator` (puro): sRPE = RPE × minutos (`WorkoutExecution.CalcularCargaSrpe`); semana = segunda a domingo; carga semanal = soma do sRPE de todas as modalidades; volume = metros realizados **por modalidade** (só modalidades com distância: Fortalecimento entra em sessões, tempo e sRPE, não em volume); planejado estimado pela estrutura (passos por distância/tempo, repetições multiplicadas). Considera **todos** os treinos do atleta (todos os treinadores); treinos "Descanso" não contam.
 - `LoadAlertRules` (puro), limiares em `Load:Alertas` (`LoadAlertOptions`):
   - aumento > `PercentualAumento` (15%) sobre a média das `SemanasBase` (3) anteriores — carga total e volume por modalidade; exige `MinimoSemanasComDados` (2) semanas-base com treino;
   - dor relatada → imediato, por treino;
