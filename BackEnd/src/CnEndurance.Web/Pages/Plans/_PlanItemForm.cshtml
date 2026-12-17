@@ -37,11 +37,13 @@
                 @foreach (var t in TiposTreino.PorModalidade[Modalidade.Corrida]) { <option value="@t" selected="@(Model.Avulso.Tipo == t)">@TiposTreino.Rotulo(t)</option> }
             </select>
             <div class="input-group input-group-sm">
-                <select class="form-select" name="Avulso.DuracaoTipo" aria-label="Medida" style="max-width:6.5rem">
+                <select class="form-select" name="Avulso.DuracaoTipo" aria-label="Medida" style="max-width:6.5rem" data-cn-medida>
                     <option value="Tempo" selected="@(Model.Avulso.DuracaoTipo == TipoDuracao.Tempo)">Tempo</option>
                     <option value="Distancia" selected="@(Model.Avulso.DuracaoTipo == TipoDuracao.Distancia)">@sufixo</option>
                 </select>
-                <input class="form-control cn-num" name="Avulso.Duracao" value="@Model.Avulso.Duracao" placeholder="45:00 ou 8" aria-label="Duração ou distância" />
+                @{ var porTempo = Model.Avulso.DuracaoTipo != TipoDuracao.Distancia; }
+                <input class="form-control cn-num@(porTempo ? " cn-duracao" : "")" name="Avulso.Duracao" value="@Model.Avulso.Duracao"
+                       placeholder="@(porTempo ? "45:00" : "8")" inputmode="@(porTempo ? "numeric" : "text")" autocomplete="off" aria-label="Duração ou distância" />
             </div>
             <input class="form-control form-control-sm" name="Avulso.Zona" value="@Model.Avulso.Zona" placeholder="Zona (ex.: Z2)" aria-label="Zona" />
             <input class="form-control form-control-sm" name="Avulso.Observacoes" value="@Model.Avulso.Observacoes" placeholder="Observações" maxlength="2000" aria-label="Observações" />

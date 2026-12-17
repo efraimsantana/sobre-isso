@@ -168,7 +168,7 @@ public class CatalogEstruturaTests
     {
         var form = new List<PassoForm>
         {
-            new() { Tipo = TipoPasso.Repeticao, Vezes = 2, Passos = [new() { Tipo = TipoPasso.Tiro, DuracaoTipo = TipoDuracao.Tempo, DuracaoValor = "abc", AlvoTipo = TipoAlvo.Pace, AlvoMin = "4.30" }] },
+            new() { Tipo = TipoPasso.Repeticao, Vezes = 2, Passos = [new() { Tipo = TipoPasso.Tiro, DuracaoTipo = TipoDuracao.Tempo, DuracaoValor = "abc", AlvoTipo = TipoAlvo.Pace, AlvoMin = "4,5" }] },
         };
         var erros = new List<string>();
         PassoFormMapper.ParaDominio(form, null, UnidadeDistancia.Km, erros);

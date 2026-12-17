@@ -88,9 +88,9 @@
                         <div class="col-7 col-sm-3">
                             @if (p.DuracaoTipo != TipoDuracao.Livre)
                             {
-                                <input class="form-control form-control-sm cn-num" id="@Id(n + ".DuracaoValor")" name="@(n).DuracaoValor" value="@p.DuracaoValor"
+                                <input class="form-control form-control-sm cn-num@(p.DuracaoTipo == TipoDuracao.Tempo ? " cn-duracao" : "")" id="@Id(n + ".DuracaoValor")" name="@(n).DuracaoValor" value="@p.DuracaoValor"
                                        placeholder="@(p.DuracaoTipo == TipoDuracao.Tempo ? "10:00" : "800 m ou 1,5")"
-                                       aria-label="@(p.DuracaoTipo == TipoDuracao.Tempo ? "Tempo (min:seg)" : $"Distância (m ou {sufixo})")" autocomplete="off" />
+                                       aria-label="@(p.DuracaoTipo == TipoDuracao.Tempo ? "Tempo (min:seg)" : $"Distância (m ou {sufixo})")" inputmode="@(p.DuracaoTipo == TipoDuracao.Tempo ? "numeric" : "text")" autocomplete="off" />
                             }
                         </div>
                         <div class="col-5 col-sm-2">
@@ -115,9 +115,9 @@
                                     break;
                                 case TipoAlvo.Pace:
                                     <div class="input-group input-group-sm">
-                                        <input class="form-control cn-pace" id="@Id(n + ".AlvoMin")" name="@(n).AlvoMin" value="@p.AlvoMin" placeholder="4:30" aria-label="Pace mais rápido" autocomplete="off" />
+                                        <input class="form-control cn-pace" id="@Id(n + ".AlvoMin")" name="@(n).AlvoMin" value="@p.AlvoMin" placeholder="4:30" aria-label="Pace mais rápido" inputmode="numeric" autocomplete="off" />
                                         <span class="input-group-text">–</span>
-                                        <input class="form-control cn-pace" id="@Id(n + ".AlvoMax")" name="@(n).AlvoMax" value="@p.AlvoMax" placeholder="4:45" aria-label="Pace mais lento" autocomplete="off" />
+                                        <input class="form-control cn-pace" id="@Id(n + ".AlvoMax")" name="@(n).AlvoMax" value="@p.AlvoMax" placeholder="4:45" aria-label="Pace mais lento" inputmode="numeric" autocomplete="off" />
                                         <span class="input-group-text">/@sufixo</span>
                                     </div>
                                     break;

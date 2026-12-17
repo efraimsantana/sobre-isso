@@ -38,6 +38,10 @@ public class UnitFormatterTests
     [InlineData("6:26", UnidadeDistancia.Milha, 240)]
     [InlineData("6:26/mi", UnidadeDistancia.Km, 240)] // sufixo explícito vence a preferência
     [InlineData(" 5:30/km ", UnidadeDistancia.Milha, 330)]
+    [InlineData("430", UnidadeDistancia.Km, 270)] // teclado numérico do celular: sem ":"
+    [InlineData("1005", UnidadeDistancia.Km, 605)]
+    [InlineData("4.30", UnidadeDistancia.Km, 270)]
+    [InlineData("4,30", UnidadeDistancia.Km, 270)]
     public void TryParsePace_Valido(string texto, UnidadeDistancia u, int esperado)
     {
         Assert.True(UnitFormatter.TryParsePace(texto, u, out var segKm));
@@ -49,6 +53,9 @@ public class UnitFormatterTests
     [InlineData("4")]
     [InlineData("4:60")]
     [InlineData("4:5")]
+    [InlineData("4,5")]
+    [InlineData("43")]
+    [InlineData("12345")]
     [InlineData("abc")]
     [InlineData("0:00")]
     public void TryParsePace_Invalido(string texto) =>

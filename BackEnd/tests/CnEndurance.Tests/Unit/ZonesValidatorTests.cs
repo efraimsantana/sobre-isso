@@ -43,7 +43,7 @@ public class ZonesValidatorTests
         Assert.Empty(erros);
         Assert.Equal(270, input.PaceLimiarSegKm); // 7:15/mi ≈ 4:30/km
 
-        new ZonasForm { PaceLimiar = "4.30" }.ParaInput(UnidadeDistancia.Km, erros);
+        new ZonasForm { PaceLimiar = "4,5" }.ParaInput(UnidadeDistancia.Km, erros);
         Assert.Single(erros);
     }
 }

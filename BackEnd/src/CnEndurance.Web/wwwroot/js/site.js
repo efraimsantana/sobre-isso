@@ -23,6 +23,35 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
+// Campos de pace e de tempo: o teclado numérico do celular não tem ":", então os dígitos ganham os ":" enquanto
+// o usuário digita, da direita para a esquerda.
+// - <input class="cn-pace">    m:ss    ("430" → "4:30"). O servidor também aceita "430", "4.30" e "4,30".
+// - <input class="cn-duracao"> h:mm:ss ("45" = 45 min; "4500" → "45:00"; "15500" → "1:55:00").
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  if (!(el instanceof HTMLInputElement)) return;
+  const pace = el.classList.contains('cn-pace');
+  if (!pace && !el.classList.contains('cn-duracao')) return;
+  const d = el.value.replace(/\D/g, '').slice(0, pace ? 4 : 6);
+  let novo = d;
+  if (d.length > 4) novo = d.slice(0, -4) + ':' + d.slice(-4, -2) + ':' + d.slice(-2);
+  else if (d.length > 2) novo = d.slice(0, -2) + ':' + d.slice(-2);
+  if (novo !== el.value) el.value = novo;
+});
+
+// Campo que vale tempo ou distância conforme um seletor ao lado (<select data-cn-medida> com "Tempo"/"Distancia"
+// e o <input> no mesmo .input-group): liga/desliga a máscara de tempo e o teclado numérico ao trocar a medida.
+document.addEventListener('change', (e) => {
+  const sel = e.target;
+  if (!(sel instanceof HTMLSelectElement) || !sel.hasAttribute('data-cn-medida')) return;
+  const campo = sel.closest('.input-group')?.querySelector('input');
+  if (!campo) return;
+  const porTempo = sel.value === 'Tempo';
+  campo.classList.toggle('cn-duracao', porTempo);
+  campo.inputMode = porTempo ? 'numeric' : 'text';
+  campo.placeholder = porTempo ? '45:00' : '8';
+});
+
 // Confirmação de ações destrutivas: <form data-cn-confirm="Pergunta?" data-cn-confirm-acao="Excluir">.
 // Usa um <dialog> na própria página em vez de window.confirm(), que navegadores embutidos (link aberto a partir
 // do Strava, Instagram, WhatsApp…) costumam ignorar devolvendo false — o formulário nunca era enviado.

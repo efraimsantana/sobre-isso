@@ -116,7 +116,7 @@ public static class UnitFormatter
         return $"{FormatarPace(rapido, unidade, false)}–{FormatarPace(lento, unidade)}";
     }
 
-    /// <summary>Lê "4:35" ou "4:35/km" / "6:26/mi" na unidade do usuário e devolve s/km.</summary>
+    /// <summary>Lê "4:35" (ou "4.35", "4,35", "435") ou "4:35/km" / "6:26/mi" na unidade do usuário e devolve s/km.</summary>
     public static bool TryParsePace(string? texto, UnidadeDistancia unidade, out int segPorKm)
     {
         segPorKm = 0;
@@ -124,6 +124,10 @@ public static class UnitFormatter
         var t = texto.Trim().ToLowerInvariant().Replace(" ", "");
         if (t.EndsWith("/km")) { t = t[..^3]; unidade = UnidadeDistancia.Km; }
         else if (t.EndsWith("/mi")) { t = t[..^3]; unidade = UnidadeDistancia.Milha; }
+
+        // Teclado numérico do celular não tem ":": aceita "4.30", "4,30" e só dígitos ("430" → 4:30).
+        t = t.Replace('.', ':').Replace(',', ':');
+        if (t.Length is 3 or 4 && t.All(char.IsAsciiDigit)) t = t[..^2] + ":" + t[^2..];
 
         var partes = t.Split(':');
         if (partes.Length != 2

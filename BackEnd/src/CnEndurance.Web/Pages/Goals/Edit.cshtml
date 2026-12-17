@@ -51,7 +51,7 @@
         </div>
         <div class="col-6">
             <label class="form-label" asp-for="Input.TempoAlvo">Tempo alvo</label>
-            <input class="form-control cn-num" asp-for="Input.TempoAlvo" placeholder="1:55:00" />
+            <input class="form-control cn-num cn-duracao" asp-for="Input.TempoAlvo" placeholder="1:55:00" inputmode="numeric" autocomplete="off" />
         </div>
     </div>
     <div>
@@ -63,7 +63,7 @@
             <legend class="h6 mb-0"><i class="bi bi-trophy" aria-hidden="true"></i> Resultado</legend>
             <div>
                 <label class="form-label" asp-for="Input.ResultadoTempo">Tempo final</label>
-                <input class="form-control cn-num" asp-for="Input.ResultadoTempo" placeholder="1:52:40" />
+                <input class="form-control cn-num cn-duracao" asp-for="Input.ResultadoTempo" placeholder="1:52:40" inputmode="numeric" autocomplete="off" />
             </div>
             <div>
                 <label class="form-label" asp-for="Input.ResultadoComentario">Como foi?</label>
