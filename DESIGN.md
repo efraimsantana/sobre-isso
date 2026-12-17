@@ -165,14 +165,14 @@ components:
 
 O CN Endurance é o quadro que o treinador leva para a pista, não um painel corporativo. Cada tela responde a uma pergunta prática ("o que eu corro hoje?", "quem precisa de atenção?") com números grandes, zonas rotuladas e o laranja reservado ao que importa agora: o botão principal, o treino do dia, a aba ativa, a barra do gráfico. Tudo o mais fica em preto, grafite e cinza, para que o laranja tenha peso.
 
-A precisão vem dos números. Paces, distâncias e tempos usam Saira itálico, com algarismos tabulares, que conversa com o letreiro inclinado do logo; o texto corrido usa Inter, sóbrio. O tema escuro é o padrão porque o app é aberto na rua, cedo ou à noite, e porque é a cor da marca; o claro existe como opção no perfil, com os mesmos papéis.
+A precisão vem dos números. Paces, distâncias e tempos usam Saira em pé, com algarismos tabulares, quadrada como o letreiro do logo; o texto corrido usa Inter, sóbrio. O tema escuro é o padrão porque o app é aberto na rua, cedo ou à noite, e porque é a cor da marca; o claro existe como opção no perfil, com os mesmos papéis.
 
 O sistema rejeita duas direções: o **SaaS genérico** (Bootstrap cru, cartões brancos idênticos, painel corporativo sem assunto) e o **clone de TrainingPeaks** (densidade de ferramenta profissional, gráficos demais, jargão sem tradução). Bootstrap é a base técnica, não a aparência: todo componente passa pelos tokens `--cn-*`.
 
 **Key Characteristics:**
 - Escuro por padrão, plano, com profundidade feita por tons de superfície e não por sombras.
 - Laranja CN como sinal escasso; texto sobre laranja sempre preto.
-- Números em Saira itálico tabular; interface em Inter.
+- Números em Saira tabular; interface em Inter.
 - Zonas e status sempre com rótulo ou ícone, nunca só cor.
 - Mobile-first: alvos de 44px, navegação inferior, uma coluna até 960px.
 
@@ -210,7 +210,7 @@ Uma paleta quase monocromática de pretos e grafites, com um único acento quent
 
 ## Typography
 
-**Display Font:** Saira itálico (700 e 800), com fallback Inter e system-ui. Quadrada e inclinada, conversa com o letreiro do logo e dá movimento a títulos e números.
+**Display Font:** Saira (700 e 800, sem itálico), com fallback Inter e system-ui. Quadrada, conversa com o letreiro do logo e dá presença a títulos e números. Em pé de propósito: o itálico deixava números e emojis inclinados e menos legíveis no celular.
 **Body Font:** Inter (400 a 700), com fallback system-ui. Neutra e legível em tela pequena.
 
 Ambas são servidas localmente em `wwwroot/fonts` (woff2, latin e latin-ext) para funcionar offline no PWA.
@@ -218,17 +218,17 @@ Ambas são servidas localmente em `wwwroot/fonts` (woff2, latin e latin-ext) par
 ### Hierarchy
 Os tamanhos são tokens em `site.css` (`--cn-fs-page`, `--cn-fs-entity`, `--cn-fs-headline`, `--cn-fs-meta`, `--cn-fs-label`, `--cn-fs-micro`); CSS novo usa o token, não um rem solto.
 
-- **Display** (Saira itálico 800, até 2,5rem, responsivo pelo Bootstrap, tracking -0,01em): o `h1` sem classe da página inicial e `.cn-display`. Marcos.
-- **Título de página** (Saira itálico 800, 1,875rem fixo, entrelinha 1,15): `h1.h3`. Um passo nítido acima do headline; no celular o `.h3` responsivo do Bootstrap (≈23px) quase empatava com os títulos de seção (20px).
-- **Título de entidade** (Saira itálico 800, 1,625rem, entrelinha 1,15): `h1.h4`, o nome ao lado do avatar (perfil, atleta, treinador).
-- **Nome do treino** (Saira itálico 700, 1,25rem, entrelinha 1,2): `.cn-nome-treino`, no detalhe, no registro e no cartão de hoje. É texto livre e costuma ser longo ("Semana 1 - 3. Quarta - Fortalecimento Inferiores"); no tamanho e peso de entidade virava um bloco de quatro linhas.
-- **Headline** (Saira itálico 700, 1,25rem): títulos de cartão e de seção (`h2.h5`, `h3.h5`). O 800 fica só no `h1`; em `h2`/`h3` o Saira largo pesava demais no celular.
-- **Número grande** (Saira itálico 700, 2rem, tabular): `.cn-big-num`, o número herói de um cartão ("8,0 km", "4:35/km").
-- **Métrica** (Saira itálico 700, 1,25rem, tabular): valores de execução (`.cn-fb-metric .val`), sob um rótulo em caixa-alta de 0,75rem. Complemento em palavra ("Difícil" ao lado do RPE) vai em `.cn-fb-metric-txt`, Inter meta, não Saira.
+- **Display** (Saira 800, até 2,5rem, responsivo pelo Bootstrap, tracking -0,01em): o `h1` sem classe da página inicial e `.cn-display`. Marcos.
+- **Título de página** (Saira 800, 1,875rem fixo, entrelinha 1,15): `h1.h3`. Um passo nítido acima do headline; no celular o `.h3` responsivo do Bootstrap (≈23px) quase empatava com os títulos de seção (20px).
+- **Título de entidade** (Saira 800, 1,625rem, entrelinha 1,15): `h1.h4`, o nome ao lado do avatar (perfil, atleta, treinador).
+- **Nome do treino** (Saira 700, 1,25rem, entrelinha 1,2): `.cn-nome-treino`, no detalhe, no registro e no cartão de hoje. É texto livre e costuma ser longo ("Semana 1 - 3. Quarta - Fortalecimento Inferiores"); no tamanho e peso de entidade virava um bloco de quatro linhas.
+- **Headline** (Saira 700, 1,25rem): títulos de cartão e de seção (`h2.h5`, `h3.h5`). O 800 fica só no `h1`; em `h2`/`h3` o Saira largo pesava demais no celular.
+- **Número grande** (Saira 700, 2rem, tabular): `.cn-big-num`, o número herói de um cartão ("8,0 km", "4:35/km").
+- **Métrica** (Saira 700, 1,25rem, tabular): valores de execução (`.cn-fb-metric .val`), sob um rótulo em caixa-alta de 0,75rem. Complemento em palavra ("Difícil" ao lado do RPE) vai em `.cn-fb-metric-txt`, Inter meta, não Saira.
 - **Title** (Inter 600, 1rem): nome de item em listas, rótulo de passo do treino, botões, `<legend>` de grupo de campos (o 1,5rem do Reboot é anulado no `site.css`).
 - **Body** (Inter 400, 1rem, altura de linha 1,5): texto de interface e comentários.
 - **Meta** (Inter 400, 0,875rem): `small`/`.small`, texto secundário e de ajuda.
-- **Label** (Inter 600, 0,8rem, caixa-alta, tracking 0,06em, texto suave): `.cn-section-title` e `.cn-fb-metric .lbl`, cabeçalhos de seção (inclusive "Dados"/"Grupos" dentro de cartão), mesmo quando o elemento é um `h2` (não herda o Saira itálico dos títulos).
+- **Label** (Inter 600, 0,8rem, caixa-alta, tracking 0,06em, texto suave): `.cn-section-title` e `.cn-fb-metric .lbl`, cabeçalhos de seção (inclusive "Dados"/"Grupos" dentro de cartão), mesmo quando o elemento é um `h2` (não herda o Saira dos títulos).
 - **Micro** (Inter 500, 0,75rem, piso da escala): rótulos da navegação inferior, contador de notificações, prioridade de prova, eixo dos gráficos, grade do editor de planos. Nada abaixo disso.
 - **Quebra de linha:** títulos e `legend` com `text-wrap: balance`; parágrafos, itens de lista e `small` com `text-wrap: pretty`.
 - **Datas por extenso** ("Terça-feira, 15 de dezembro"): só a primeira letra em maiúscula, com `.cn-cap`; nunca `text-capitalize`, que gera "15 De Dezembro".
@@ -236,7 +236,7 @@ Os tamanhos são tokens em `site.css` (`--cn-fs-page`, `--cn-fs-entity`, `--cn-f
 ### Named Rules
 **The Número Tabular Rule.** Todo pace, tempo, distância ou contagem usa `font-variant-numeric: tabular-nums` (`.cn-num`, `.cn-pace`), para os valores alinharem em coluna.
 
-**The Itálico com Propósito Rule.** Saira itálico é para títulos e números; nunca para parágrafos, rótulos de campo ou texto de botão comum.
+**The Saira com Propósito Rule.** Saira é para títulos e números, sempre em pé (nunca `font-style: italic`); nunca para parágrafos, rótulos de campo ou texto de botão comum.
 
 ## Layout
 
@@ -298,7 +298,7 @@ Campos em superfície 2, borda de 1px, cantos de 12px, altura mínima de 44px. N
 A lista de passos (`_WorkoutStructure`) é o coração do app: cada passo tem rótulo em peso 600, duração alinhada à direita, e abaixo o alvo resolvido (chip de zona + pace/FC do atleta) em texto suave de 0,9rem. Repetições aninham com recuo e linha laranja de 2px. O editor equivalente (`.cn-step-edit`) usa caixas em superfície 2 com cantos de 12px, e as repetições ganham a barra laranja de 4px.
 
 ### Signature: calendário
-FullCalendar tematizado pelos tokens: fundo de superfície com cantos de 12px, título do mês em Saira itálico 800 (só a primeira letra em maiúscula: "Dezembro de 2026"), hoje em tinta laranja, botões de 44px e a vista ativa (Mês/Semana/Lista) como escolha segmentada, em tinta laranja. Provas e metas são repintadas pelos tokens do tema (`.cn-fc-prova-alvo`, `.cn-fc-meta`). Eventos com a cor do tipo, cantos de 6px, ícone de status (✓ ◐ ✕) e ponto da cor do treinador. Treinos de outro treinador aparecem esmaecidos e hachurados (somente leitura). No celular usa a lista semanal, sem coluna de horário e com o texto quebrando em vez de vazar; na lista não há o ponto do FullCalendar: abaixo do título vem uma etiqueta-pílula com o nome do tipo na cor dele (`.cn-fc-tipo`), depois a estimativa e o treinador com o ponto da cor dele ao lado do nome. O cabeçalho de cada dia na lista é um marco: dia da semana e data em Saira itálico 700 (1,125rem, data em texto suave), faixa em superfície 2 com borda inferior forte e respiro na cor do fundo entre os dias; hoje ganha tinta laranja, borda laranja e a etiqueta "Hoje".
+FullCalendar tematizado pelos tokens: fundo de superfície com cantos de 12px, título do mês em Saira 800 (só a primeira letra em maiúscula: "Dezembro de 2026"), hoje em tinta laranja, botões de 44px e a vista ativa (Mês/Semana/Lista) como escolha segmentada, em tinta laranja. Provas e metas são repintadas pelos tokens do tema (`.cn-fc-prova-alvo`, `.cn-fc-meta`). Eventos com a cor do tipo, cantos de 6px, ícone de status (✓ ◐ ✕) e ponto da cor do treinador. Treinos de outro treinador aparecem esmaecidos e hachurados (somente leitura). No celular usa a lista semanal, sem coluna de horário e com o texto quebrando em vez de vazar; na lista não há o ponto do FullCalendar: abaixo do título vem uma etiqueta-pílula com o nome do tipo na cor dele (`.cn-fc-tipo`), depois a estimativa e o treinador com o ponto da cor dele ao lado do nome. O cabeçalho de cada dia na lista é um marco: dia da semana e data em Saira 700 (1,125rem, data em texto suave), faixa em superfície 2 com borda inferior forte e respiro na cor do fundo entre os dias; hoje ganha tinta laranja, borda laranja e a etiqueta "Hoje".
 
 ### Outros recorrentes
 - **Métricas** (`.cn-fb-metrics`): grade automática de blocos com rótulo em caixa-alta e valor em Saira.
@@ -318,7 +318,7 @@ FullCalendar tematizado pelos tokens: fundo de superfície com cantos de 12px, t
 - **Do** usar os tokens `--cn-*` (ou as variáveis do Bootstrap já mapeadas neles) em todo CSS novo; nunca hex solto fora de `site.css`.
 - **Do** manter texto preto (#0A0A0A) sobre o laranja CN e #C2410C para laranja como texto no tema claro.
 - **Do** garantir altura mínima de 44px em botões, campos e itens tocáveis (`--cn-touch`).
-- **Do** escrever números de treino em `.cn-num`/`.cn-pace` (tabular) e destacá-los com Saira itálico quando forem o dado principal.
+- **Do** escrever números de treino em `.cn-num`/`.cn-pace` (tabular) e destacá-los com Saira quando forem o dado principal.
 - **Do** acompanhar toda cor de zona, tipo ou status com rótulo ou ícone.
 - **Do** criar profundidade com os tons de superfície e a borda de 1px; destacar com a barra lateral de 4px.
 - **Do** testar cada tela nos dois temas (escuro padrão, claro opcional).
@@ -329,5 +329,5 @@ FullCalendar tematizado pelos tokens: fundo de superfície com cantos de 12px, t
 - **Don't** deixar componentes com a aparência padrão do Bootstrap (azul, cartões brancos genéricos): é o "SaaS genérico" que o sistema rejeita.
 - **Don't** empilhar gráficos, tabelas densas e jargão sem tradução: o app não é um clone de TrainingPeaks; cada tela responde a uma pergunta.
 - **Don't** adicionar sombras de elevação, gradientes decorativos ou glassmorphism além da barra superior.
-- **Don't** usar Saira itálico em parágrafos, rótulos de campo ou texto corrido.
+- **Don't** usar Saira em parágrafos, rótulos de campo ou texto corrido.
 - **Don't** usar o âmbar de Z4 e o laranja CN como se fossem a mesma cor, nem mostrar ícones de natação e ciclismo como funcionalidade enquanto só corrida estiver ativa.

@@ -522,7 +522,7 @@
       "refersTo": "card",
       "description": "Cartão destaque com barra laranja de 4px e número herói em Saira.",
       "html": "<div class=\"ds-card\"><div class=\"ds-card-label\">Treino de hoje</div><div class=\"ds-card-title\">Rodagem leve</div><div class=\"ds-big\">8,0 km</div><div class=\"ds-muted\">Z2 · 5:40–6:05/km</div></div>",
-      "css": ".ds-card{--cn-brand:#FD5602;--cn-on-brand:#0A0A0A;--cn-bg:#0A0A0A;--cn-surface:#161616;--cn-surface-2:#1F1F1F;--cn-border:#2A2A2A;--cn-text:#F5F5F5;--cn-text-muted:#A3A3A3;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--cn-surface);color:var(--cn-text);border:1px solid var(--cn-border);border-left:4px solid var(--cn-brand);border-radius:12px;padding:1rem;max-width:340px}.ds-card-label{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--cn-text-muted)}.ds-card-title{font-family:Saira,Inter,system-ui,sans-serif;font-style:italic;font-weight:800;font-size:1.25rem;margin:.25rem 0}.ds-big{font-family:Saira,Inter,system-ui,sans-serif;font-style:italic;font-weight:700;font-size:2rem;font-variant-numeric:tabular-nums}.ds-muted{color:var(--cn-text-muted);font-variant-numeric:tabular-nums}"
+      "css": ".ds-card{--cn-brand:#FD5602;--cn-on-brand:#0A0A0A;--cn-bg:#0A0A0A;--cn-surface:#161616;--cn-surface-2:#1F1F1F;--cn-border:#2A2A2A;--cn-text:#F5F5F5;--cn-text-muted:#A3A3A3;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--cn-surface);color:var(--cn-text);border:1px solid var(--cn-border);border-left:4px solid var(--cn-brand);border-radius:12px;padding:1rem;max-width:340px}.ds-card-label{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--cn-text-muted)}.ds-card-title{font-family:Saira,Inter,system-ui,sans-serif;font-weight:800;font-size:1.25rem;margin:.25rem 0}.ds-big{font-family:Saira,Inter,system-ui,sans-serif;font-weight:700;font-size:2rem;font-variant-numeric:tabular-nums}.ds-muted{color:var(--cn-text-muted);font-variant-numeric:tabular-nums}"
     },
     {
       "name": "Campo",
@@ -566,11 +566,11 @@
   ],
   "narrative": {
     "northStar": "A Planilha de Pista",
-    "overview": "O CN Endurance é o quadro que o treinador leva para a pista, não um painel corporativo. Cada tela responde a uma pergunta prática (\"o que eu corro hoje?\", \"quem precisa de atenção?\") com números grandes, zonas rotuladas e o laranja reservado ao que importa agora: o botão principal, o treino do dia, a aba ativa, a barra do gráfico. Tudo o mais fica em preto, grafite e cinza, para que o laranja tenha peso.\n\nA precisão vem dos números. Paces, distâncias e tempos usam Saira itálico, com algarismos tabulares, que conversa com o letreiro inclinado do logo; o texto corrido usa Inter, sóbrio. O tema escuro é o padrão porque o app é aberto na rua, cedo ou à noite, e porque é a cor da marca; o claro existe como opção no perfil, com os mesmos papéis.\n\nO sistema rejeita duas direções: o **SaaS genérico** (Bootstrap cru, cartões brancos idênticos, painel corporativo sem assunto) e o **clone de TrainingPeaks** (densidade de ferramenta profissional, gráficos demais, jargão sem tradução). Bootstrap é a base técnica, não a aparência: todo componente passa pelos tokens `--cn-*`.",
+    "overview": "O CN Endurance é o quadro que o treinador leva para a pista, não um painel corporativo. Cada tela responde a uma pergunta prática (\"o que eu corro hoje?\", \"quem precisa de atenção?\") com números grandes, zonas rotuladas e o laranja reservado ao que importa agora: o botão principal, o treino do dia, a aba ativa, a barra do gráfico. Tudo o mais fica em preto, grafite e cinza, para que o laranja tenha peso.\n\nA precisão vem dos números. Paces, distâncias e tempos usam Saira em pé, com algarismos tabulares, quadrada como o letreiro do logo; o texto corrido usa Inter, sóbrio. O tema escuro é o padrão porque o app é aberto na rua, cedo ou à noite, e porque é a cor da marca; o claro existe como opção no perfil, com os mesmos papéis.\n\nO sistema rejeita duas direções: o **SaaS genérico** (Bootstrap cru, cartões brancos idênticos, painel corporativo sem assunto) e o **clone de TrainingPeaks** (densidade de ferramenta profissional, gráficos demais, jargão sem tradução). Bootstrap é a base técnica, não a aparência: todo componente passa pelos tokens `--cn-*`.",
     "keyCharacteristics": [
       "Escuro por padrão, plano, com profundidade feita por tons de superfície e não por sombras.",
       "Laranja CN como sinal escasso; texto sobre laranja sempre preto.",
-      "Números em Saira itálico tabular; interface em Inter.",
+      "Números em Saira tabular; interface em Inter.",
       "Zonas e status sempre com rótulo ou ícone, nunca só cor.",
       "Mobile-first: alvos de 44px, navegação inferior, uma coluna até 960px."
     ],
@@ -596,8 +596,8 @@
         "section": "typography"
       },
       {
-        "name": "The Itálico com Propósito Rule",
-        "body": "Saira itálico é para títulos e números; nunca para parágrafos, rótulos de campo ou texto de botão comum.",
+        "name": "The Saira com Propósito Rule",
+        "body": "Saira é para títulos e números, sempre em pé (nunca `font-style: italic`); nunca para parágrafos, rótulos de campo ou texto de botão comum.",
         "section": "typography"
       },
       {
@@ -610,7 +610,7 @@
       "**Do** usar os tokens `--cn-*` (ou as variáveis do Bootstrap já mapeadas neles) em todo CSS novo; nunca hex solto fora de `site.css`.",
       "**Do** manter texto preto (#0A0A0A) sobre o laranja CN e #C2410C para laranja como texto no tema claro.",
       "**Do** garantir altura mínima de 44px em botões, campos e itens tocáveis (`--cn-touch`).",
-      "**Do** escrever números de treino em `.cn-num`/`.cn-pace` (tabular) e destacá-los com Saira itálico quando forem o dado principal.",
+      "**Do** escrever números de treino em `.cn-num`/`.cn-pace` (tabular) e destacá-los com Saira quando forem o dado principal.",
       "**Do** acompanhar toda cor de zona, tipo ou status com rótulo ou ícone.",
       "**Do** criar profundidade com os tons de superfície e a borda de 1px; destacar com a barra lateral de 4px.",
       "**Do** testar cada tela nos dois temas (escuro padrão, claro opcional)."
@@ -621,7 +621,7 @@
       "**Don't** deixar componentes com a aparência padrão do Bootstrap (azul, cartões brancos genéricos): é o \"SaaS genérico\" que o sistema rejeita.",
       "**Don't** empilhar gráficos, tabelas densas e jargão sem tradução: o app não é um clone de TrainingPeaks; cada tela responde a uma pergunta.",
       "**Don't** adicionar sombras de elevação, gradientes decorativos ou glassmorphism além da barra superior.",
-      "**Don't** usar Saira itálico em parágrafos, rótulos de campo ou texto corrido.",
+      "**Don't** usar Saira em parágrafos, rótulos de campo ou texto corrido.",
       "**Don't** usar o âmbar de Z4 e o laranja CN como se fossem a mesma cor, nem mostrar ícones de natação e ciclismo como funcionalidade enquanto só corrida estiver ativa."
     ]
   }

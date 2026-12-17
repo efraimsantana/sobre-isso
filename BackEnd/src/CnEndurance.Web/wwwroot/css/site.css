@@ -166,7 +166,6 @@ body {
 
 h1, h2, h3, .cn-display {
   font-family: var(--cn-font-display);
-  font-style: italic;
   font-weight: 800;
   letter-spacing: -.01em;
 }
@@ -175,7 +174,7 @@ h1, h2, h3, .cn-display {
 h2, h3 { font-weight: 700; }
 /* Nome do treino como título (detalhe, registro, cartão de hoje): tamanho de headline, peso 700. */
 .cn-nome-treino { font-size: var(--cn-fs-headline); font-weight: 700; line-height: 1.2; letter-spacing: 0; }
-/* Saira itálico 800 é compacto na vertical: entrelinha mais curta que a do Bootstrap (1,2) nos títulos grandes. */
+/* Saira 800 é compacto na vertical: entrelinha mais curta que a do Bootstrap (1,2) nos títulos grandes. */
 h1.h3, h1.h4 { line-height: 1.15; }
 h1.h3 { font-size: var(--cn-fs-page); }
 h1.h4 { font-size: var(--cn-fs-entity); }
@@ -185,7 +184,7 @@ p, li, dd, .small, small, .form-text { text-wrap: pretty; }
 /* O Reboot do Bootstrap dá 1,5rem a todo <legend>: aqui ele é rótulo de grupo de campos (papel Title/Body). */
 legend { font-size: 1rem; }
 .cn-num, .cn-pace { font-variant-numeric: tabular-nums; }
-.cn-big-num { font-family: var(--cn-font-display); font-style: italic; font-weight: 700; font-size: 2rem; font-variant-numeric: tabular-nums; }
+.cn-big-num { font-family: var(--cn-font-display); font-weight: 700; font-size: 2rem; font-variant-numeric: tabular-nums; }
 .text-muted, .text-body-secondary { color: var(--cn-text-muted) !important; }
 .text-brand { color: var(--cn-brand-text) !important; }
 /* Filho de flex que precisa encolher (truncar/quebrar texto longo) em vez de vazar do card. */
@@ -315,7 +314,7 @@ a:not(.btn):focus-visible, summary:focus-visible {
   .cn-tabela-zonas > :not(caption) > * > :last-child { padding-right: .5rem !important; }
 }
 
-/* Rótulo de seção (Label do DESIGN.md): Inter em caixa-alta, nunca Saira itálico, mesmo num h2. */
+/* Rótulo de seção (Label do DESIGN.md): Inter em caixa-alta, nunca Saira, mesmo num h2. */
 .cn-section-title {
   font-family: var(--cn-font-body); font-style: normal; font-weight: 600;
   font-size: var(--cn-fs-label); text-transform: uppercase; letter-spacing: .06em;

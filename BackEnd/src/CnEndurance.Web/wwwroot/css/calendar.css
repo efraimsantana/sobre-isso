@@ -20,7 +20,7 @@
   border-radius: var(--cn-radius);
   padding: .5rem;
 }
-#cn-calendar .fc-toolbar-title { font-family: var(--cn-font-display); font-style: italic; font-weight: 700; font-size: 1.25rem; }
+#cn-calendar .fc-toolbar-title { font-family: var(--cn-font-display); font-weight: 700; font-size: 1.25rem; }
 #cn-calendar .fc-toolbar-title::first-letter { text-transform: uppercase; }
 #cn-calendar .fc-button { min-height: var(--cn-touch); min-width: var(--cn-touch); border-radius: 8px; font-weight: 600; text-transform: capitalize; }
 #cn-calendar .fc-button-primary:not(:disabled).fc-button-active,
@@ -84,7 +84,7 @@
 .cn-fc-do-atleta-ico { flex: 0 0 auto; }
 .fc-list .cn-fc-do-atleta-ico { color: var(--cn-text-muted); }
 
-/* Lista: cabeçalho do dia como marco da semana — Saira itálico, faixa própria e respiro entre os dias. */
+/* Lista: cabeçalho do dia como marco da semana — Saira, faixa própria e respiro entre os dias. */
 #cn-calendar .fc-list-day > th { border-top: .6rem solid var(--cn-bg); }
 #cn-calendar .fc-list-day:first-child > th { border-top: 0; }
 #cn-calendar .fc-list-day-cushion {
@@ -96,7 +96,7 @@
 #cn-calendar .fc-list-day-cushion::after { display: none; }
 #cn-calendar .fc-list-day-text,
 #cn-calendar .fc-list-day-side-text {
-  font-family: var(--cn-font-display); font-style: italic; font-weight: 700;
+  font-family: var(--cn-font-display); font-weight: 700;
   font-size: 1.125rem; line-height: 1.2; font-variant-numeric: tabular-nums;
 }
 #cn-calendar .fc-list-day-side-text { color: var(--cn-text-muted); }

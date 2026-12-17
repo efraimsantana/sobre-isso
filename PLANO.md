@@ -624,7 +624,7 @@ Com vários treinadores, cada treinador tem uma `CorNoCalendario` própria, exib
 
 ### 11.4 Tipografia
 
-- **Saira** (itálico, 700–800): títulos, botões de destaque e números grandes ("8,0 km", "4:35/km") — conversa com o letreiro itálico e quadrado do logo.
+- **Saira** (normal, 700–800; era itálico até a v0.5): títulos, botões de destaque e números grandes ("8,0 km", "4:35/km") — conversa com o letreiro itálico e quadrado do logo.
 - **Inter** (400–600): textos e interface; números com `font-variant-numeric: tabular-nums` para paces e tempos alinhados.
 - Ambas com licença SIL OFL, **hospedadas localmente** (`wwwroot/fonts`, woff2) para funcionar offline no PWA.
 
