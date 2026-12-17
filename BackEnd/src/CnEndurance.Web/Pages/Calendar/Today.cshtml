@@ -59,7 +59,7 @@
                             <span class="fw-semibold">@t.NomeAtleta</span>
                             <span class="small text-muted">@Datas.Curta(t.Data)</span>
                         </div>
-                        <div class="small text-muted">@t.NomeTreino · @CalendarService.StatusIcone(t.Status) @CalendarService.StatusRotulo(t.Status)</div>
+                        <div class="small text-muted">@t.NomeTreino · <i class="bi @CalendarService.StatusIcone(t.Status)" aria-hidden="true"></i> @CalendarService.StatusRotulo(t.Status)</div>
                     </a>
                 }
             </div>
@@ -169,7 +169,7 @@
                     </div>
                     @if (t.Status != WorkoutStatus.Planned)
                     {
-                        <span class="cn-fc-tag-status cn-fc-tag-status-@(t.Status switch { WorkoutStatus.Completed => "completed", WorkoutStatus.Partial => "partial", _ => "skipped" }) flex-shrink-0 mt-1">@CalendarService.StatusIcone(t.Status) @CalendarService.StatusRotulo(t.Status)</span>
+                        <span class="cn-fc-tag-status cn-fc-tag-status-@(t.Status switch { WorkoutStatus.Completed => "completed", WorkoutStatus.Partial => "partial", _ => "skipped" }) flex-shrink-0 mt-1"><i class="bi @CalendarService.StatusIcone(t.Status)" aria-hidden="true"></i> @CalendarService.StatusRotulo(t.Status)</span>
                     }
                 </div>
                 @if (!string.IsNullOrWhiteSpace(t.NotaDoTreinador))

@@ -217,13 +217,14 @@ public sealed class CalendarService(
         _ => "Planejado",
     };
 
-    /// <summary>Ícone + cor por acessibilidade (§11.3): ✓ verde, ◐ âmbar, ✕ vermelho; planejado = contorno.</summary>
+    /// <summary>Classe do Bootstrap Icon + cor por acessibilidade (§11.3): check verde, meio círculo âmbar, x vermelho;
+    /// planejado = contorno. Ícone de fonte (não glifo Unicode) para manter o tamanho igual em todo aparelho.</summary>
     public static string StatusIcone(WorkoutStatus s) => s switch
     {
-        WorkoutStatus.Completed => "✓",
-        WorkoutStatus.Partial => "◐",
-        WorkoutStatus.Skipped => "✕",
-        _ => "○",
+        WorkoutStatus.Completed => "bi-check-lg",
+        WorkoutStatus.Partial => "bi-circle-half",
+        WorkoutStatus.Skipped => "bi-x-lg",
+        _ => "bi-circle",
     };
 
     /// <summary>Texto preto ou branco conforme a luminância da cor de fundo (#RRGGBB).</summary>

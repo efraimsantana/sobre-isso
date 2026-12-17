@@ -63,9 +63,9 @@
                                     @if (t.Customizado) { <span>· customizado</span> }
                                     @switch (t.Status)
                                     {
-                                        case WorkoutStatus.Completed: <span class="cn-status-completed">· ✓ concluído</span> break;
-                                        case WorkoutStatus.Partial: <span class="cn-status-partial">· ◐ parcial</span> break;
-                                        case WorkoutStatus.Skipped: <span class="cn-status-skipped">· ✕ não realizado</span> break;
+                                        case WorkoutStatus.Completed: <span class="cn-status-completed">· <i class="bi bi-check-lg" aria-hidden="true"></i> concluído</span> break;
+                                        case WorkoutStatus.Partial: <span class="cn-status-partial">· <i class="bi bi-circle-half" aria-hidden="true"></i> parcial</span> break;
+                                        case WorkoutStatus.Skipped: <span class="cn-status-skipped">· <i class="bi bi-x-lg" aria-hidden="true"></i> não realizado</span> break;
                                     }
                                 </div>
                             </div>

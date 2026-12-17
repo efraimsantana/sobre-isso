@@ -67,7 +67,7 @@
       // escrita (o ícone sozinho confundia) e o treinador não aparece.
       if (!lista) {
         wrap.appendChild(pontoTreinador(p));
-        wrap.appendChild(span('cn-fc-status', p.statusIcone, p.status));
+        wrap.appendChild(span('cn-fc-status bi ' + p.statusIcone, '', p.status));
       }
       if (p.conflito) wrap.appendChild(span('bi bi-exclamation-triangle-fill cn-fc-conflito-ico', '', 'Outro treinador tem treino neste dia'));
       if (p.resumo) wrap.appendChild(span('bi bi-lock cn-fc-lock', '', 'Somente leitura'));
@@ -76,8 +76,12 @@
       // Na lista, status, tipo e estimativa vão numa linha própria abaixo do título: o "·" nunca abre linha.
       if (lista) {
         var sub = span('cn-fc-sub text-muted cn-num');
-        sub.appendChild(span('cn-fc-tag-status cn-fc-tag-status-' + (p.statusChave || 'planned'),
-          p.statusIcone + ' ' + p.status, 'Status: ' + p.status));
+        var tag = span('cn-fc-tag-status cn-fc-tag-status-' + (p.statusChave || 'planned'), '', 'Status: ' + p.status);
+        var ico = span('bi ' + p.statusIcone);
+        ico.setAttribute('aria-hidden', 'true');
+        tag.appendChild(ico);
+        tag.appendChild(document.createTextNode(' ' + p.status));
+        sub.appendChild(tag);
         // Etiqueta do tipo com o nome escrito (cor nunca sozinha); no resumo o título já é o tipo.
         if (!p.resumo && p.tipo) {
           var tipo = span('cn-fc-tipo', p.tipo, 'Tipo: ' + p.tipo);

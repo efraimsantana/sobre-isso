@@ -33,7 +33,7 @@
 <div class="modal-body">
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3 small">
         <span><span class="cn-cal-dot" style="background:@Model.CorTreinador" aria-hidden="true"></span>@Model.Autor</span>
-        <span class="@classeStatus">@CalendarService.StatusIcone(t.Status) @CalendarService.StatusRotulo(t.Status)</span>
+        <span class="@classeStatus"><i class="bi @CalendarService.StatusIcone(t.Status)" aria-hidden="true"></i> @CalendarService.StatusRotulo(t.Status)</span>
         @if (Model.Estimativa is string e) { <span class="cn-num text-muted">@e</span> }
         @if (!Model.Detalhes) { <span class="badge text-bg-secondary"><i class="bi bi-lock"></i> Somente leitura</span> }
     </div>
