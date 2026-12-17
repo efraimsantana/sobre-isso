@@ -8,7 +8,8 @@ namespace CnEndurance.Web.Features.Account;
 /// <summary>
 /// Usuários de teste para desenvolvimento local (README, "Usuários de teste"): um treinador e um atleta, com e-mail
 /// confirmado e vínculo ativo entre os dois; um admin (Admin + Athlete) e um atleta candidato com uma solicitação de
-/// treinador pendente. Idempotente: cria só o que falta e nunca altera senha nem dados de quem já existe.
+/// treinador pendente; e um treinador de fortalecimento (modalidade Fortalecimento) também vinculado ao atleta, para o
+/// cenário "treinador de corrida + treinador de força". Idempotente: cria só o que falta e nunca altera senha nem dados de quem já existe.
 /// </summary>
 public sealed class DevSeeder(
     AppDbContext db,
@@ -20,6 +21,7 @@ public sealed class DevSeeder(
     public const string AtletaEmail = "atleta@teste.local";
     public const string AdminEmail = "admin@teste.local";
     public const string CandidatoEmail = "candidato@teste.local";
+    public const string TreinadorForcaEmail = "forca@teste.local";
     public const string Senha = "Teste@12345";
 
     public async Task SemearAsync(CancellationToken ct = default)
@@ -29,6 +31,9 @@ public sealed class DevSeeder(
         // Admin direto no seed: o AdminBootstrapper roda antes, quando a conta ainda não existe.
         await GarantirUsuarioAsync(AdminEmail, "Admin Teste", [Roles.Admin, Roles.Athlete], ct);
         var candidato = await GarantirUsuarioAsync(CandidatoEmail, "Candidato Teste", [Roles.Athlete], ct);
+        var treinadorForca = await GarantirUsuarioAsync(TreinadorForcaEmail, "Treinadora Força Teste", [Roles.Coach], ct,
+            [Modalidade.Fortalecimento]);
+        await GarantirVinculoAsync(treinadorForca, atleta, [Modalidade.Fortalecimento], "Fortalecimento", ct);
 
         var vinculado = await db.CoachingRelationships.AnyAsync(r =>
             r.CoachId == treinador.Id && r.AthleteId == atleta.Id
@@ -70,7 +75,31 @@ public sealed class DevSeeder(
         }
     }
 
-    private async Task<ApplicationUser> GarantirUsuarioAsync(string email, string nome, string[] papeis, CancellationToken ct)
+    private async Task GarantirVinculoAsync(ApplicationUser treinador, ApplicationUser atleta, List<Modalidade> modalidades, string foco, CancellationToken ct)
+    {
+        var vinculado = await db.CoachingRelationships.AnyAsync(r =>
+            r.CoachId == treinador.Id && r.AthleteId == atleta.Id
+            && (r.Status == CoachingStatus.Active || r.Status == CoachingStatus.Pending), ct);
+        if (vinculado) return;
+        var agora = clock.GetUtcNow().UtcDateTime;
+        db.CoachingRelationships.Add(new CoachingRelationship
+        {
+            CoachId = treinador.Id,
+            AthleteId = atleta.Id,
+            Status = CoachingStatus.Active,
+            Origem = CoachingOrigem.Convite,
+            Modalidades = modalidades,
+            Foco = foco,
+            MensagemSolicitacao = "Vínculo de teste",
+            SolicitadoEm = agora,
+            RespondidoEm = agora,
+        });
+        await db.SaveChangesAsync(ct);
+        logger.LogInformation("Seed de desenvolvimento: vínculo {Treinador} → {Atleta} criado", treinador.Email, atleta.Email);
+    }
+
+    private async Task<ApplicationUser> GarantirUsuarioAsync(string email, string nome, string[] papeis, CancellationToken ct,
+        List<Modalidade>? modalidadesTreinador = null)
     {
         var existente = await userManager.FindByEmailAsync(email);
         if (existente is not null) return existente;
@@ -96,7 +125,12 @@ public sealed class DevSeeder(
                 + string.Join("; ", result.Errors.Select(e => e.Description)));
         await userManager.AddToRolesAsync(user, papeis);
         if (atleta) db.AthleteProfiles.Add(new AthleteProfile { UserId = user.Id });
-        if (treinador) db.CoachProfiles.Add(new CoachProfile { UserId = user.Id, CodigoConvite = CodigoConvite.Gerar() });
+        if (treinador)
+        {
+            var perfil = new CoachProfile { UserId = user.Id, CodigoConvite = CodigoConvite.Gerar() };
+            if (modalidadesTreinador is not null) perfil.Modalidades = modalidadesTreinador;
+            db.CoachProfiles.Add(perfil);
+        }
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
 

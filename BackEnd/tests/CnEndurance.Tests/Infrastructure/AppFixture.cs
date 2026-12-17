@@ -89,6 +89,9 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Storage:AccessKey", "minioadmin");
         builder.UseSetting("Storage:SecretKey", "minioadmin");
         builder.UseSetting("Serilog:MinimumLevel:Default", "Warning");
+        // Fortalecimento ligado nos testes (em produção a flag começa desligada: só Corrida).
+        builder.UseSetting("Modalidades:Habilitadas:0", "Corrida");
+        builder.UseSetting("Modalidades:Habilitadas:1", "Fortalecimento");
         builder.UseSetting("Admin:Emails:0", AdminConfigEmail);
         builder.UseSetting("Admin:Emails:1", AdminConfigNaoConfirmadoEmail);
         builder.UseSetting("Admin:Emails:2", AdminConfigLoginEmail);
