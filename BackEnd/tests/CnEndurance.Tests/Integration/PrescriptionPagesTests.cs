@@ -260,7 +260,7 @@ public partial class PrescriptionPagesTests(AppFixture app)
         Assert.Contains("160–168 bpm", tabela);
 
         var url = $"/atletas/{atleta.Id}/zonas";
-        var invalido = await PostAsync(coachClient, url + "?editar=true", url, [new("Form.PaceLimiar", "4.30"), new("Form.MetodoFc", "Limiar")]);
+        var invalido = await PostAsync(coachClient, url + "?editar=true", url, [new("Form.PaceLimiar", "4:75"), new("Form.MetodoFc", "Limiar")]);
         Assert.Equal(HttpStatusCode.OK, invalido.StatusCode);
         Assert.Contains("Pace de limiar inválido", WebUtility.HtmlDecode(await invalido.Content.ReadAsStringAsync()));
 

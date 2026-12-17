@@ -1,5 +1,6 @@
 @model CnEndurance.Web.Features.Catalog.TreinoForm
 @inject IModalidades Modalidades
+@{ var grupos = TiposTreino.GruposFormulario(Modalidades.Habilitadas); }
 @* Nome, tipo e descrição do treino (catálogo e treino do atleta). Nomes de campo com prefixo "Input.". *@
 <div class="mb-3">
     <label class="form-label" for="Input_Nome">Nome</label>
@@ -7,12 +8,20 @@
 </div>
 <div class="mb-3">
     <label class="form-label" for="Input_Tipo">Tipo</label>
-    <select class="form-select" id="Input_Tipo" name="Input.Tipo">
-        @foreach (var m in Modalidades.Habilitadas)
+    @* Trocar de modalidade (ex.: Rodagem → Força) re-renderiza o editor de passos (exercícios em vez de zona/pace). *@
+    <select class="form-select" id="Input_Tipo" name="Input.Tipo"
+            hx-on:change="document.getElementById('cn-editor-modalidade')?.click()">
+        @foreach (var g in grupos)
         {
-            foreach (var t in TiposTreino.PorModalidade[m])
+            if (grupos.Count > 1)
             {
-                <option value="@t" selected="@(t == Model.Tipo)">@TiposTreino.Rotulo(t)</option>
+                <optgroup label="@TiposTreino.RotuloModalidade(g.Modalidade)">
+                    @foreach (var t in g.Tipos) { <option value="@t" selected="@(t == Model.Tipo)">@TiposTreino.Rotulo(t)</option> }
+                </optgroup>
+            }
+            else
+            {
+                foreach (var t in g.Tipos) { <option value="@t" selected="@(t == Model.Tipo)">@TiposTreino.Rotulo(t)</option> }
             }
         }
     </select>

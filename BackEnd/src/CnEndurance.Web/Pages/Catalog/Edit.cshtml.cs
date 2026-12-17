@@ -35,7 +35,7 @@ public class EditModel(ICatalogService catalog, IAthleteZonesService zonas, ICur
         }
         else
         {
-            Input.Passos = TreinoForm.PassosIniciais();
+            Input.Passos = TreinoForm.PassosIniciais(Input.Modalidade);
         }
         await MontarAsync();
         return Page();
@@ -52,7 +52,7 @@ public class EditModel(ICatalogService catalog, IAthleteZonesService zonas, ICur
         var estrutura = Input.Estrutura(currentUser.Unidade, erros);
         if (erros.Count == 0)
         {
-            var input = new TemplateInput(Input.Nome ?? "", Input.Tipo, Input.Descricao, estrutura, CatalogService.LerTags(Input.Tags));
+            var input = new TemplateInput(Input.Nome ?? "", Input.Tipo, Input.Descricao, estrutura, CatalogService.LerTags(Input.Tags), Input.Modalidade);
             var r = Id is Guid id
                 ? await catalog.AtualizarAsync(currentUser.Id, id, input)
                 : await catalog.CriarAsync(currentUser.Id, input);
@@ -103,7 +103,7 @@ public class EditModel(ICatalogService catalog, IAthleteZonesService zonas, ICur
     }
 
     private EstruturaView Previa(EstruturaTreino e) =>
-        WorkoutStructureRenderer.Montar(e, null, _modelo, currentUser.Unidade, paraAtleta: false);
+        WorkoutStructureRenderer.Montar(e, null, _modelo, currentUser.Unidade, paraAtleta: false, modalidade: Input.Modalidade);
 
     private string UrlPassos() => $"{Request.PathBase}{Request.Path}?handler=Passos";
 }

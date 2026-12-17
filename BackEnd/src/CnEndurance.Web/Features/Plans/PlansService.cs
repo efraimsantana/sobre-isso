@@ -355,14 +355,22 @@ public sealed class PlansService(
         {
             Observacoes = string.IsNullOrWhiteSpace(f.Observacoes) ? null : f.Observacoes.Trim(),
         };
-        if (f.Tipo != TipoTreino.Descanso)
+        var modalidade = TiposTreino.ModalidadeDe(f.Tipo);
+        if (modalidade == Modalidade.Fortalecimento)
+        {
+            // Força não tem distância nem zona: um bloco por tempo (ou livre); os exercícios ficam no editor completo.
+            if (duracao.Tipo == TipoDuracao.Distancia) erros.Add("Treino de força não tem distância: informe o tempo.");
+            if (alvo.Tipo == TipoAlvo.Zona) erros.Add("Zona não se aplica a treino de força.");
+            estrutura.Passos.Add(new PassoTreino { Tipo = TipoPasso.Outro, Duracao = duracao, Alvo = new() { Tipo = TipoAlvo.Livre } });
+        }
+        else if (f.Tipo != TipoTreino.Descanso)
             estrutura.Passos.Add(new PassoTreino
             {
                 Tipo = f.Tipo == TipoTreino.Fortalecimento ? TipoPasso.Exercicio : TipoPasso.Corrida,
                 Duracao = duracao,
                 Alvo = alvo,
             });
-        return new ConteudoTreino(nome, f.Tipo, null, estrutura);
+        return new ConteudoTreino(nome, f.Tipo, null, estrutura, modalidade);
     }
 
     private List<string> ValidarConteudo(ConteudoTreino c)
@@ -371,7 +379,7 @@ public sealed class PlansService(
         if (string.IsNullOrWhiteSpace(c.Nome)) erros.Add("Dê um nome ao treino.");
         else if (c.Nome.Trim().Length > 120) erros.Add("Nome muito longo (máximo 120 caracteres).");
         if (!modalidades.TipoValido(c.Modalidade, c.Tipo)) erros.Add("Tipo de treino não disponível para esta modalidade.");
-        erros.AddRange(EstruturaValidator.Validar(c.Estrutura));
+        erros.AddRange(EstruturaValidator.Validar(c.Estrutura, c.Modalidade));
         return erros;
     }
 

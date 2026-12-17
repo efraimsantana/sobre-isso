@@ -31,5 +31,6 @@ Contas para entrar no app sem passar pelo cadastro, com e-mail confirmado e o at
 | Atleta | `atleta@teste.local` | `Teste@12345` |
 | Admin (e atleta) | `admin@teste.local` | `Teste@12345` |
 | Atleta com solicitação de treinador pendente | `candidato@teste.local` | `Teste@12345` |
+| Treinadora de fortalecimento (vinculada ao atleta) | `forca@teste.local` | `Teste@12345` |
 
 O seed de desenvolvimento (`Features/Account/DevSeeder.cs`) cria essas contas quando o app sobe no ambiente `Development`, inclusive num banco recém-criado depois de `docker compose down -v` e `dotnet ef database update`. Ele só cria o que falta: não muda a senha nem os dados de contas que já existem. Em qualquer outro ambiente (`Production`, `Testing`) ele não roda. Para desligar em dev, use `DevSeed__Enabled=false`. O `admin@teste.local` também está em `Admin:Emails` no `appsettings.Development.json`.

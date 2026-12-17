@@ -11,7 +11,7 @@ calendário). Retornam `Resultado<T>` (Features/Catalog): `NaoEncontrado` = não
 
 | Método | Regra |
 |---|---|
-| `PrescreverAsync(coachId, IReadOnlyList<RascunhoTreino>, OrigemLote?)` | **Núcleo.** Vínculo Active com TODOS os atletas (senão nada é gravado), modalidade/tipo (`IModalidades`), estrutura válida. Copia o conteúdo (snapshot). Com `OrigemLote` cria o `AssignmentBatch` (ex.: `AssignmentBatchOrigem.CopiaSemana`). `RascunhoTreino.PlanAssignmentId` liga a um plano |
+| `PrescreverAsync(coachId, IReadOnlyList<RascunhoTreino>, OrigemLote?)` | **Núcleo.** Vínculo Active com TODOS os atletas (senão nada é gravado), modalidade/tipo (`IModalidades`), estrutura válida. Copia o conteúdo (snapshot). Com `OrigemLote` cria o `AssignmentBatch` (ex.: `AssignmentBatchOrigem.CopiaSemana`). `RascunhoTreino.PlanAssignmentId` liga a um plano. Modalidade do treino fora do vínculo (ex.: Fortalecimento num vínculo só de Corrida) gera **aviso**, não bloqueia |
 | `CriarAsync(coachId, RascunhoTreino)` | Treino avulso |
 | `CriarDoModeloAsync(coachId, templateId, athleteId, data, nota?)` | Modelo do próprio catálogo |
 | `PreVisualizarEnvioAsync(coachId, PedidoEnvio, unidade)` | Por atleta: `EstruturaView` com zonas convertidas + conflitos |

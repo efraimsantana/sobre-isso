@@ -13,17 +13,25 @@ public static partial class EstruturaValidator
     public const int MaxDuracaoSeg = 24 * 3600;
     public const int MaxDistanciaM = 300_000;
 
-    public static IReadOnlyList<string> Validar(EstruturaTreino estrutura)
+    // Fortalecimento (docs/PLANO-FORTALECIMENTO.md §3).
+    public const int MaxNomeExercicio = 120;
+    public const int MaxSeries = 20;
+    public const int MaxRepeticoes = 100;
+    public const int MaxTempoExercicioSeg = 3600;
+    public const int MaxDescansoSeg = 15 * 60;
+    public const int MaxCargaKg = 500;
+
+    public static IReadOnlyList<string> Validar(EstruturaTreino estrutura, Modalidade modalidade = Modalidade.Corrida)
     {
         var erros = new List<string>();
         var total = 0;
-        Validar(estrutura.Passos, "", 1, erros, ref total);
+        Validar(estrutura.Passos, "", 1, modalidade, erros, ref total);
         if (total > MaxPassos) erros.Add($"Treino com passos demais (máximo {MaxPassos}).");
         if (estrutura.Observacoes?.Length > 2000) erros.Add("Observações muito longas (máximo 2000 caracteres).");
         return erros;
     }
 
-    private static void Validar(List<PassoTreino> passos, string prefixo, int nivel, List<string> erros, ref int total)
+    private static void Validar(List<PassoTreino> passos, string prefixo, int nivel, Modalidade modalidade, List<string> erros, ref int total)
     {
         for (var i = 0; i < passos.Count; i++)
         {
@@ -37,14 +45,71 @@ public static partial class EstruturaValidator
                 if (nivel > MaxNivelRepeticao) erros.Add($"{pos}: no máximo {MaxNivelRepeticao} níveis de repetição.");
                 if (p.Vezes is not (>= 1 and <= MaxVezes)) erros.Add($"{pos}: informe quantas vezes repetir (1 a {MaxVezes}).");
                 if (p.Passos is not { Count: > 0 }) erros.Add($"{pos}: a repetição precisa de pelo menos um passo.");
-                else Validar(p.Passos, $"{prefixo}{i + 1}.", nivel + 1, erros, ref total);
+                else Validar(p.Passos, $"{prefixo}{i + 1}.", nivel + 1, modalidade, erros, ref total);
                 continue;
             }
 
             if (p.Passos is { Count: > 0 }) erros.Add($"{pos}: só repetições têm sub-passos.");
             ValidarDuracao(p.Duracao, pos, erros);
             ValidarAlvo(p.Alvo, pos, erros);
+            if (modalidade == Modalidade.Fortalecimento) ValidarFortalecimento(p, pos, erros);
+            else if (p.Exercicio is not null) erros.Add($"{pos}: séries e carga só valem em treinos de fortalecimento.");
         }
+    }
+
+    /// <summary>Em fortalecimento não há distância nem zona/pace/FC; o passo Exercício precisa do detalhe.</summary>
+    private static void ValidarFortalecimento(PassoTreino p, string pos, List<string> erros)
+    {
+        if (p.Duracao is { Tipo: TipoDuracao.Distancia }) erros.Add($"{pos}: distância não se aplica a fortalecimento.");
+        if (p.Alvo is { Tipo: TipoAlvo.Zona or TipoAlvo.Pace or TipoAlvo.Fc })
+            erros.Add($"{pos}: zona, pace e FC não se aplicam a fortalecimento.");
+        if (p.Tipo != TipoPasso.Exercicio)
+        {
+            if (p.Exercicio is not null) erros.Add($"{pos}: séries e carga só valem em passos de exercício.");
+            return;
+        }
+        if (p.Exercicio is not { } e) { erros.Add($"{pos}: informe o exercício."); return; }
+        ValidarExercicio(e, pos, erros);
+    }
+
+    public static void ValidarExercicio(ExercicioPrescrito e, string pos, List<string> erros)
+    {
+        if (string.IsNullOrWhiteSpace(e.Nome)) erros.Add($"{pos}: informe o nome do exercício.");
+        else if (e.Nome.Length > MaxNomeExercicio) erros.Add($"{pos}: nome do exercício muito longo (máximo {MaxNomeExercicio} caracteres).");
+        if (e.Series is < 1 or > MaxSeries) erros.Add($"{pos}: séries de 1 a {MaxSeries}.");
+
+        var porReps = e.RepeticoesMin is not null || e.RepeticoesMax is not null;
+        var porTempo = e.TempoSeg is not null;
+        if (porReps == porTempo) erros.Add($"{pos}: informe repetições ou tempo (um dos dois).");
+        if (porReps)
+        {
+            int a = e.RepeticoesMin ?? e.RepeticoesMax!.Value, b = e.RepeticoesMax ?? a;
+            if (a is < 1 or > MaxRepeticoes || b is < 1 or > MaxRepeticoes) erros.Add($"{pos}: repetições de 1 a {MaxRepeticoes}.");
+            else if (a > b) erros.Add($"{pos}: nas repetições o mínimo não pode passar do máximo.");
+        }
+        if (e.TempoSeg is int t && t is < 1 or > MaxTempoExercicioSeg) erros.Add($"{pos}: tempo do exercício inválido (até 60:00).");
+        if (e.DescansoSeg is int d && d is < 0 or > MaxDescansoSeg) erros.Add($"{pos}: descanso entre séries de até 15:00.");
+        if (e.Cadencia?.Length > 20) erros.Add($"{pos}: cadência muito longa (ex.: 3-1-1-0).");
+        if (e.Carga is { } c) ValidarCarga(c, pos, erros);
+    }
+
+    private static void ValidarCarga(CargaPrescrita c, string pos, List<string> erros)
+    {
+        (decimal Piso, decimal Teto, string Nome)? faixa = c.Tipo switch
+        {
+            TipoCarga.Kg => (0, MaxCargaKg, "carga em kg"),
+            TipoCarga.PercentualRm => (1, 110, "% do RM"),
+            TipoCarga.Rpe => (1, 10, "RPE"),
+            TipoCarga.Rir => (0, 10, "RIR"),
+            _ => null,
+        };
+        if (faixa is not { } f) return;
+        var (piso, teto, nome) = f;
+        if (c.Min is null && c.Max is null) { erros.Add($"{pos}: informe o valor de {nome}."); return; }
+        if (c.Min is decimal x && (x < piso || x > teto) || c.Max is decimal y && (y < piso || y > teto))
+            erros.Add($"{pos}: {nome} fora do esperado ({piso} a {teto}).");
+        else if (c.Min is decimal mn && c.Max is decimal mx && mn > mx)
+            erros.Add($"{pos}: na {nome} o mínimo não pode passar do máximo.");
     }
 
     private static void ValidarDuracao(DuracaoPasso? d, string pos, List<string> erros)

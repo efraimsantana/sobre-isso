@@ -178,6 +178,96 @@ public static class UnitFormatter
         _ => FormatarPace(segPorKm, unidade),
     };
 
+    // ---------- Fortalecimento (carga sempre em kg, para todos) ----------
+
+    /// <summary>Valor de carga: "60", "62,5", "62.5 kg" (kg) ou "75%" (% do RM) → decimal.</summary>
+    public static bool TryParseValorCarga(string? texto, out decimal kg)
+    {
+        kg = 0;
+        if (string.IsNullOrWhiteSpace(texto)) return false;
+        var t = texto.Trim().ToLowerInvariant().Replace(" ", "");
+        if (t.EndsWith("kg")) t = t[..^2];
+        t = t.TrimEnd('%');
+        if (!decimal.TryParse(t.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var v) || v < 0) return false;
+        kg = Math.Round(v, 2, MidpointRounding.AwayFromZero);
+        return true;
+    }
+
+    /// <summary>"60", "62,5" (sem zeros à direita).</summary>
+    public static string FormatarNumero(decimal valor) => valor.ToString("0.##", Cultura);
+
+    /// <summary>"60 kg", "60–70 kg", "75% RM", "RPE 8", "RIR 2", "peso corporal"; null quando livre/sem carga.</summary>
+    public static string? FormatarCarga(CargaPrescrita? carga)
+    {
+        if (carga is null) return null;
+        string? Faixa() => (carga.Min ?? carga.Max, carga.Max ?? carga.Min) switch
+        {
+            (decimal a, decimal b) when a == b => FormatarNumero(a),
+            (decimal a, decimal b) => $"{FormatarNumero(Math.Min(a, b))}–{FormatarNumero(Math.Max(a, b))}",
+            _ => null,
+        };
+        return carga.Tipo switch
+        {
+            TipoCarga.Kg => Faixa() is { } f ? $"{f} kg" : null,
+            TipoCarga.PercentualRm => Faixa() is { } f ? $"{f}% RM" : null,
+            TipoCarga.Rpe => Faixa() is { } f ? $"RPE {f}" : null,
+            TipoCarga.Rir => Faixa() is { } f ? $"RIR {f}" : null,
+            TipoCarga.PesoCorporal => "peso corporal",
+            _ => null,
+        };
+    }
+
+    /// <summary>"10" ou "8–12".</summary>
+    public static string FormatarRepeticoes(int min, int max) => min == max ? $"{min}" : $"{Math.Min(min, max)}–{Math.Max(min, max)}";
+
+    /// <summary>Lê "10", "8-12", "8–12", "8 a 12".</summary>
+    public static bool TryParseRepeticoes(string? texto, out int min, out int max)
+    {
+        min = max = 0;
+        if (string.IsNullOrWhiteSpace(texto)) return false;
+        var partes = texto.Trim().ToLowerInvariant().Replace('–', '-').Replace(" a ", "-").Replace(" ", "").Split('-');
+        if (partes.Length is < 1 or > 2) return false;
+        if (!int.TryParse(partes[0], NumberStyles.None, CultureInfo.InvariantCulture, out min)) return false;
+        if (partes.Length == 1) { max = min; return true; }
+        if (!int.TryParse(partes[1], NumberStyles.None, CultureInfo.InvariantCulture, out max)) return false;
+        if (min > max) (min, max) = (max, min);
+        return true;
+    }
+
+    /// <summary>Tempo curto de exercício ou descanso: "45 s", "1:30".</summary>
+    public static string FormatarTempoCurto(int segundos) => segundos < 60 ? $"{segundos} s" : FormatarDuracao(segundos);
+
+    /// <summary>Lê "45" ou "45s" (segundos), "1:30" (min:seg) ou "2min".</summary>
+    public static bool TryParseTempoCurto(string? texto, out int segundos)
+    {
+        segundos = 0;
+        if (string.IsNullOrWhiteSpace(texto)) return false;
+        var t = texto.Trim().ToLowerInvariant().Replace(" ", "");
+        if (t.EndsWith("min")) return TryParseDuracao(t[..^3], out segundos);
+        if (t.Contains(':')) return TryParseDuracao(t, out segundos);
+        if (t.EndsWith('s')) t = t[..^1];
+        return int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out segundos);
+    }
+
+    /// <summary>Linha de planilha do exercício (sem o nome): "4 × 8–10 · 60 kg · desc. 1:30", "3 × 45 s cada lado".</summary>
+    public static string FormatarExercicio(ExercicioPrescrito e)
+    {
+        var volume = (e.RepeticoesMin ?? e.RepeticoesMax, e.TempoSeg) switch
+        {
+            (int r, _) => FormatarRepeticoes(r, e.RepeticoesMax ?? r),
+            (null, int t) => FormatarTempoCurto(t),
+            _ => null,
+        };
+        var partes = new List<string>();
+        var principal = volume is null ? $"{e.Series} {(e.Series == 1 ? "série" : "séries")}" : $"{e.Series} × {volume}";
+        if (e.PorLado) principal += " cada lado";
+        partes.Add(principal);
+        if (FormatarCarga(e.Carga) is { } carga) partes.Add(carga);
+        if (e.DescansoSeg is int d and > 0) partes.Add($"desc. {FormatarTempoCurto(d)}");
+        if (!string.IsNullOrWhiteSpace(e.Cadencia)) partes.Add($"cadência {e.Cadencia}");
+        return string.Join(" · ", partes);
+    }
+
     private static bool TryParseNumero(string texto, out double valor) =>
         double.TryParse(texto.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out valor);
 }

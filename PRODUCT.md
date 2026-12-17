@@ -40,6 +40,7 @@ Substitui três coisas: **planilha + WhatsApp** (treino solto em mensagem/PDF, f
 - Stack existente: .NET 10, Razor Pages + htmx, Bootstrap 5 customizado por variáveis CSS, FullCalendar, Bootstrap Icons, PostgreSQL, MinIO (S3), Docker. Sem pipeline Node.
 - Terminologia do domínio: catálogo (modelos de treino), prescrever/enviar, plano de N semanas, copiar semana, grupos, zonas Z1–Z5, limiar, RPE, sRPE, carga e volume semanais, provas/objetivos, vínculo atleta ↔ treinador, convite.
 - Tipos de treino de corrida: Regenerativo, Rodagem, Longão, Tempo Run, Intervalado, Fartlek, Subida, Prova, Fortalecimento, Descanso.
+- Tipos de treino de fortalecimento (modalidade própria, ligada por `Modalidades:Habilitadas`): Força, Hipertrofia, Resistência muscular, Potência, Core, Mobilidade, Funcional / Circuito, Prevenção. Cada exercício tem séries, repetições ou tempo, carga em kg (ou % RM, RPE, RIR, peso corporal) e descanso; circuitos em voltas.
 - Status de treino: Planejado, Concluído, Parcial, Não realizado.
 - Regras: só treinador prescreve; detalhes do treino visíveis só para o atleta e o treinador que prescreveu; fotos sempre privadas (URL pré-assinada); encerrar vínculo tira todo o acesso do treinador.
 - Alertas de carga são apoio à decisão, **não diagnóstico**.

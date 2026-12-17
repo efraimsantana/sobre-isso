@@ -29,7 +29,7 @@
                 <span class="small text-muted cn-cap">@Datas.Curta(t.Data)</span>
             </div>
             <div class="small text-muted">@TiposTreino.Rotulo(t.Tipo)
-                @if (CnEndurance.Web.Features.Catalog.WorkoutEstimator.Estimar(t.Estrutura).Texto(u) is string e) { <span class="cn-num">· @e</span> }
+                @if (CnEndurance.Web.Features.Catalog.WorkoutEstimator.Estimar(t.Estrutura, modalidade: t.Modalidade).Texto(u) is string e) { <span class="cn-num">· @e</span> }
             </div>
         </div>
     }

@@ -4,7 +4,9 @@
     var c = Model.Celula;
     var id = c.ElementId;
     var sufixo = UnitFormatter.Sufixo(c.Unidade);
+    var grupos = TiposTreino.GruposFormulario(Modalidades.Habilitadas);
 }
+@inject IModalidades Modalidades
 <div class="cn-plan-cell cn-plan-cell-form" id="@id">
     <div class="cn-plan-day">@PlanDates.RotuloDia(c.Dia) · semana @c.Semana</div>
     @if (Model.Erros.Count > 0)
@@ -34,7 +36,19 @@
         <div class="cn-plan-origem-avulso vstack gap-1">
             <input class="form-control form-control-sm" name="Avulso.Nome" value="@Model.Avulso.Nome" placeholder="Nome (ex.: Rodagem leve)" maxlength="120" aria-label="Nome" />
             <select class="form-select form-select-sm" name="Avulso.Tipo" aria-label="Tipo">
-                @foreach (var t in TiposTreino.PorModalidade[Modalidade.Corrida]) { <option value="@t" selected="@(Model.Avulso.Tipo == t)">@TiposTreino.Rotulo(t)</option> }
+                @foreach (var g in grupos)
+        {
+            if (grupos.Count > 1)
+            {
+                <optgroup label="@TiposTreino.RotuloModalidade(g.Modalidade)">
+                    @foreach (var t in g.Tipos) { <option value="@t" selected="@(t == Model.Avulso.Tipo)">@TiposTreino.Rotulo(t)</option> }
+                </optgroup>
+            }
+            else
+            {
+                foreach (var t in g.Tipos) { <option value="@t" selected="@(t == Model.Avulso.Tipo)">@TiposTreino.Rotulo(t)</option> }
+            }
+        }
             </select>
             <div class="input-group input-group-sm">
                 <select class="form-select" name="Avulso.DuracaoTipo" aria-label="Medida" style="max-width:6.5rem" data-cn-medida>
@@ -45,7 +59,7 @@
                 <input class="form-control cn-num@(porTempo ? " cn-duracao" : "")" name="Avulso.Duracao" value="@Model.Avulso.Duracao"
                        placeholder="@(porTempo ? "45:00" : "8")" inputmode="@(porTempo ? "numeric" : "text")" autocomplete="off" aria-label="Duração ou distância" />
             </div>
-            <input class="form-control form-control-sm" name="Avulso.Zona" value="@Model.Avulso.Zona" placeholder="Zona (ex.: Z2)" aria-label="Zona" />
+            <input class="form-control form-control-sm" name="Avulso.Zona" value="@Model.Avulso.Zona" placeholder="Zona (ex.: Z2; não vale para força)" aria-label="Zona" />
             <input class="form-control form-control-sm" name="Avulso.Observacoes" value="@Model.Avulso.Observacoes" placeholder="Observações" maxlength="2000" aria-label="Observações" />
         </div>
         <div class="d-flex gap-1 cn-plan-acoes">

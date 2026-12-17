@@ -45,28 +45,38 @@ public static partial class WorkoutStructureRenderer
     /// <param name="modeloTreinador">Modelo do treinador que prescreveu (null = padrão).</param>
     /// <param name="unidade">Unidade de quem está vendo.</param>
     /// <param name="paraAtleta">false = catálogo/visualização genérica (sem aviso de zonas).</param>
-    public static EstruturaView Montar(EstruturaTreino estrutura, AthleteZones? zonas, ModeloZonas? modeloTreinador, UnidadeDistancia unidade, bool paraAtleta = true)
+    /// <param name="modalidade">Em Fortalecimento, exercício vira linha de planilha e repetição vira "N voltas".</param>
+    public static EstruturaView Montar(EstruturaTreino estrutura, AthleteZones? zonas, ModeloZonas? modeloTreinador, UnidadeDistancia unidade,
+        bool paraAtleta = true, Modalidade modalidade = Modalidade.Corrida)
     {
         var temZona = false;
-        var passos = estrutura.Passos.Select(p => Passo(p, zonas, modeloTreinador, unidade, ref temZona)).ToList();
+        var passos = estrutura.Passos.Select(p => Passo(p, zonas, modeloTreinador, unidade, modalidade, ref temZona)).ToList();
         var semReferencias = zonas is null
             || (zonas.PaceLimiarSegKm is null && zonas.FcLimiar is null && zonas.FcMax is null);
         return new EstruturaView(
             passos,
             estrutura.Observacoes,
-            WorkoutEstimator.Estimar(estrutura, paraAtleta ? zonas : null, modeloTreinador),
+            WorkoutEstimator.Estimar(estrutura, paraAtleta ? zonas : null, modeloTreinador, modalidade),
             unidade,
             AvisoSemZonas: paraAtleta && temZona && semReferencias,
             ParaAtleta: paraAtleta);
     }
 
-    private static PassoView Passo(PassoTreino p, AthleteZones? zonas, ModeloZonas? modelo, UnidadeDistancia unidade, ref bool temZona)
+    private static PassoView Passo(PassoTreino p, AthleteZones? zonas, ModeloZonas? modelo, UnidadeDistancia unidade, Modalidade modalidade, ref bool temZona)
     {
         if (p.Tipo == TipoPasso.Repeticao)
         {
             var filhos = new List<PassoView>();
-            foreach (var f in p.Passos ?? []) filhos.Add(Passo(f, zonas, modelo, unidade, ref temZona));
-            return new PassoView(p.Tipo, $"{p.Vezes ?? 1}×", RotulosPasso.Icone(p.Tipo), null, null, null, null, p.Observacao, p.Vezes ?? 1, filhos);
+            foreach (var f in p.Passos ?? []) filhos.Add(Passo(f, zonas, modelo, unidade, modalidade, ref temZona));
+            var vezes = p.Vezes ?? 1;
+            var rotulo = modalidade == Modalidade.Fortalecimento ? $"{vezes} {(vezes == 1 ? "volta" : "voltas")}" : $"{vezes}×";
+            return new PassoView(p.Tipo, rotulo, RotulosPasso.Icone(p.Tipo), null, null, null, null, p.Observacao, vezes, filhos);
+        }
+        if (p.Exercicio is { } ex)
+        {
+            var nome = string.IsNullOrWhiteSpace(ex.Nome) ? RotulosPasso.Tipo(p.Tipo) : ex.Nome;
+            return new PassoView(p.Tipo, nome, RotulosPasso.Icone(p.Tipo), null, UnitFormatter.FormatarExercicio(ex),
+                null, null, p.Observacao, null, []);
         }
 
         string? zonaCss = null, zonaCodigo = null;

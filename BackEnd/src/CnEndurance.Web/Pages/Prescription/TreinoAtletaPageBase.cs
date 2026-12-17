@@ -34,7 +34,7 @@ public abstract class TreinoAtletaPageBase(IAthleteZonesService zonas, ICurrentU
     {
         var refs = await zonas.ObterAsync(AtletaId);
         var modelo = await zonas.ModeloDoTreinadorAsync(currentUser.Id);
-        EstruturaView Previa(EstruturaTreino e) => WorkoutStructureRenderer.Montar(e, refs, modelo, currentUser.Unidade);
+        EstruturaView Previa(EstruturaTreino e) => WorkoutStructureRenderer.Montar(e, refs, modelo, currentUser.Unidade, modalidade: Input.Modalidade);
         return processar
             ? EditorPassos.Processar(Input, Prefixo, currentUser.Unidade, UrlPassos(), acao, caminho, tipo, Previa)
             : EditorPassos.Montar(Input, Prefixo, currentUser.Unidade, UrlPassos(), Previa);
@@ -48,7 +48,7 @@ public abstract class TreinoAtletaPageBase(IAthleteZonesService zonas, ICurrentU
         var estrutura = Input.Estrutura(currentUser.Unidade, erros);
         foreach (var e in erros) ModelState.AddModelError(string.Empty, e);
         if (erros.Count > 0) return null;
-        return (data, new ConteudoTreino(Input.Nome ?? "", Input.Tipo, Input.Descricao, estrutura));
+        return (data, new ConteudoTreino(Input.Nome ?? "", Input.Tipo, Input.Descricao, estrutura, Input.Modalidade));
     }
 
     protected void AdicionarErros(IEnumerable<string> erros)

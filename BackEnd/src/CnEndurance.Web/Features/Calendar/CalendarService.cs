@@ -150,7 +150,7 @@ public sealed class CalendarService(
                     CorTreinador: doAtleta ? CorDoAtleta : item.CorTreinador,
                     Proprio: item.Proprio,
                     Resumo: !completo,
-                    Estimativa: WorkoutEstimator.Estimar(t.Estrutura).Texto(unidade),
+                    Estimativa: WorkoutEstimator.Estimar(t.Estrutura, modalidade: t.Modalidade).Texto(unidade),
                     Conflito: conflito,
                     DoAtleta: doAtleta)));
         }
@@ -200,7 +200,7 @@ public sealed class CalendarService(
         var doAtleta = w.CriadoPeloAtleta;
         return new DetalheTreino(w, treinador.Nome, doAtleta ? CorDoAtleta : treinador.Cor ?? "#FD5602", detalhes, podeEditar,
             viewerId == w.AthleteId, temExecucao, estrutura,
-            (estrutura?.Estimativa ?? WorkoutEstimator.Estimar(w.Estrutura)).Texto(unidade),
+            (estrutura?.Estimativa ?? WorkoutEstimator.Estimar(w.Estrutura, modalidade: w.Modalidade)).Texto(unidade),
             Proprio: viewerId == w.CoachId, DoAtleta: doAtleta);
     }
 

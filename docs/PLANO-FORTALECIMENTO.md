@@ -1,6 +1,7 @@
 # Plano: treinos de fortalecimento / musculação
 
-> Status: **proposta** (17/12/2026; decisões de treino independente e kg fechadas na mesma data). Amplia o §4.0 do `PLANO.md` (modalidades) e antecipa parte da Fase 8, mas com uma
+> Status: **F1 implementada** na branch `feat/fortalecimento-f1` (17/12/2026); F2–F4 pendentes. Decisões de treino
+> independente, kg para todos e lista completa de tipos fechadas na mesma data. Amplia o §4.0 do `PLANO.md` (modalidades) e antecipa parte da Fase 8, mas com uma
 > modalidade que não é de endurance. Leia junto com `docs/ARQUITETURA.md`, `Features/Catalog/README.md` e
 > `Features/Prescription/README.md`.
 
@@ -205,7 +206,15 @@ Entidade nova `Exercicio : ICoachOwned` (`CoachId` nulo = exercício do sistema)
 
 Cada fase entra em produção sozinha, com a flag `Modalidades:Habilitadas` desligada até a F1 terminar.
 
-**F1: prescrever e registrar (sem migration)**
+**F1: prescrever e registrar (sem migration)** — implementada. Desvios do plano:
+- Não há seletor de modalidade separado: a modalidade é **derivada do tipo** (`TiposTreino.ModalidadeDe`), já que os
+  tipos de força só existem em Fortalecimento. O seletor de tipo agrupa as opções por modalidade (`<optgroup>`) e, ao
+  trocar de modalidade, o editor re-renderiza (ação htmx `modalidade`) e troca os passos iniciais se ainda não foram editados.
+- Descanso continua um tipo só (fica no grupo de Corrida; também é válido em Fortalecimento).
+- Execução: só a distância (e o pace) somem; FC média continua opcional.
+- `DevSeeder` cria `forca@teste.local` (treinadora de fortalecimento) vinculada ao atleta de teste; a flag fica ligada
+  em `appsettings.Development.json` e nos testes, desligada em produção.
+
 1. `Domain`: `Modalidade.Fortalecimento`, tipos novos em `TipoTreino` + `TiposTreino` (rótulo, cor), `ExercicioPrescrito`/`CargaPrescrita` em `Json.cs`.
 2. `UnitFormatter`: carga (kg) e texto padrão do exercício. Testes unitários.
 3. `EstruturaValidator` + `PassoFormMapper` (form ⇄ domínio do exercício) + `WorkoutEstimator`. Testes unitários.

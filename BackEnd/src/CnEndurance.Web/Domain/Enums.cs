@@ -3,8 +3,11 @@ namespace CnEndurance.Web.Domain;
 // Todos os enums são gravados como texto no banco (ver AppDbContext.ConfigureConventions),
 // então acrescentar valores novos não exige migration.
 
-/// <summary>Modalidade esportiva de um treino, zona, plano ou vínculo (§4.0). No MVP só Corrida é habilitada.</summary>
-public enum Modalidade { Corrida, Natacao, Ciclismo }
+/// <summary>
+/// Modalidade esportiva de um treino, zona, plano ou vínculo (§4.0). No MVP só Corrida é habilitada.
+/// Fortalecimento (musculação/força) não é de endurance: sem zonas, pace nem distância (docs/PLANO-FORTALECIMENTO.md).
+/// </summary>
+public enum Modalidade { Corrida, Natacao, Ciclismo, Fortalecimento }
 
 /// <summary>Modalidade de uma prova/objetivo — inclui provas combinadas (§4.4).</summary>
 public enum ModalidadeProva { Corrida, Natacao, Ciclismo, Triathlon, Duathlon }
@@ -40,6 +43,8 @@ public enum TipoTreino
 {
     // Corrida (MVP)
     Rodagem, Regenerativo, Longao, Intervalado, TempoRun, Fartlek, Subida, Prova, Fortalecimento, Descanso,
+    // Modalidade Fortalecimento (docs/PLANO-FORTALECIMENTO.md §2.1). Descanso é compartilhado.
+    Forca, Hipertrofia, ResistenciaMuscular, Potencia, Core, Mobilidade, Funcional, Prevencao,
     // Ciclismo e natação entram nas Fases 8–9 (acrescentar aqui e em TiposTreino.PorModalidade).
 }
 

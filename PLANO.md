@@ -217,6 +217,8 @@ Regras para o MVP de corrida não travar a chegada de natação e ciclismo:
 - **Carga (sRPE)** já é comum aos três esportes; volume semanal é mostrado separado por modalidade.
 - **Formatação por modalidade** no `UnitFormatter`: pace min/km ou min/mi (corrida), velocidade km/h ou mph (ciclismo), pace por 100 m ou 100 jd (natação).
 - Treinadores declaram as **modalidades que atendem** no perfil; a busca de treinador filtra por modalidade.
+- **Fortalecimento** (musculação/força) é uma quarta modalidade, fora do endurance: sem zonas, pace nem distância; passos
+  de exercício com séries, repetições/tempo, carga (sempre em kg) e descanso. Ver `docs/PLANO-FORTALECIMENTO.md`.
 
 ### 4.1 Usuários, perfis e vínculo
 

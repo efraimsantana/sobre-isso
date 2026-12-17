@@ -37,7 +37,7 @@ public class NewModel(
         }
         else
         {
-            Input.Passos = TreinoForm.PassosIniciais();
+            Input.Passos = TreinoForm.PassosIniciais(Input.Modalidade);
         }
         await MontarAsync();
         return Page();

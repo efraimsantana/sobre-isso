@@ -30,7 +30,7 @@ public sealed class WorkoutStructureViewService(IAthleteZonesService zonas) : IW
     {
         var refs = await zonas.ObterAsync(athleteId, modalidade, ct);
         var modelo = await zonas.ModeloDoTreinadorAsync(coachId, ct);
-        return WorkoutStructureRenderer.Montar(estrutura, refs, modelo, unidade);
+        return WorkoutStructureRenderer.Montar(estrutura, refs, modelo, unidade, modalidade: modalidade);
     }
 
     public async Task<IReadOnlyDictionary<Guid, EstruturaView>> ParaTreinosAsync(IReadOnlyCollection<ScheduledWorkout> treinos, UnidadeDistancia unidade, CancellationToken ct = default)
@@ -43,7 +43,7 @@ public sealed class WorkoutStructureViewService(IAthleteZonesService zonas) : IW
             var refs = await zonas.ObterVariosAsync(grupo.Select(t => t.AthleteId), grupo.Key, ct);
             foreach (var t in grupo)
                 resultado[t.Id] = WorkoutStructureRenderer.Montar(t.Estrutura, refs.GetValueOrDefault(t.AthleteId),
-                    modelos.GetValueOrDefault(t.CoachId), unidade);
+                    modelos.GetValueOrDefault(t.CoachId), unidade, modalidade: t.Modalidade);
         }
         return resultado;
     }

@@ -63,8 +63,11 @@ public static class LoadCalculator
             CargaSrpe: realizados.Sum(t => t.CargaSrpe),
             DuracaoPlanejadaSeg: treinos.Sum(t => t.DuracaoPlanejadaSeg ?? 0),
             DuracaoRealSeg: realizados.Sum(t => t.DuracaoRealSeg ?? 0),
-            VolumePlanejadoM: treinos.GroupBy(t => t.Modalidade).ToDictionary(g => g.Key, g => g.Sum(t => t.DistanciaPlanejadaM ?? 0)),
-            VolumeRealM: realizados.GroupBy(t => t.Modalidade).ToDictionary(g => g.Key, g => g.Sum(t => t.DistanciaRealM ?? 0)));
+            // Volume só das modalidades medidas em distância (fortalecimento entra só em sessões, tempo e sRPE).
+            VolumePlanejadoM: treinos.Where(t => ModalidadeInfo.TemDistancia(t.Modalidade))
+                .GroupBy(t => t.Modalidade).ToDictionary(g => g.Key, g => g.Sum(t => t.DistanciaPlanejadaM ?? 0)),
+            VolumeRealM: realizados.Where(t => ModalidadeInfo.TemDistancia(t.Modalidade))
+                .GroupBy(t => t.Modalidade).ToDictionary(g => g.Key, g => g.Sum(t => t.DistanciaRealM ?? 0)));
     }
 
     /// <summary>
@@ -89,6 +92,11 @@ public static class LoadCalculator
                 var vezes = Math.Max(1, p.Vezes ?? 1);
                 dist += d * vezes;
                 dur += t * vezes;
+                continue;
+            }
+            if (p.Exercicio is { } ex)
+            {
+                dur += ex.DuracaoEstimadaSeg();
                 continue;
             }
             switch (p.Duracao)

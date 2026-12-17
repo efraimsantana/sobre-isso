@@ -105,7 +105,7 @@ public sealed class CatalogService(AppDbContext db, IModalidades modalidades) : 
         if (input.Descricao?.Length > 4000) erros.Add("Descrição muito longa.");
         if (!modalidades.TipoValido(input.Modalidade, input.Tipo)) erros.Add("Tipo de treino não disponível para esta modalidade.");
         if (input.Tags.Count > 20) erros.Add("Use no máximo 20 tags.");
-        erros.AddRange(EstruturaValidator.Validar(input.Estrutura));
+        erros.AddRange(EstruturaValidator.Validar(input.Estrutura, input.Modalidade));
         return erros;
     }
 
@@ -117,7 +117,7 @@ public sealed class CatalogService(AppDbContext db, IModalidades modalidades) : 
         t.Descricao = string.IsNullOrWhiteSpace(input.Descricao) ? null : input.Descricao.Trim();
         t.Estrutura = Clonar(input.Estrutura);
         t.Tags = NormalizarTags(input.Tags);
-        var est = WorkoutEstimator.Estimar(t.Estrutura);
+        var est = WorkoutEstimator.Estimar(t.Estrutura, modalidade: t.Modalidade);
         t.DistanciaEstimadaM = est.DistanciaM;
         t.DuracaoEstimadaSeg = est.DuracaoSeg;
     }

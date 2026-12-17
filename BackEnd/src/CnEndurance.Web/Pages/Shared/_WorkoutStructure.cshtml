@@ -18,7 +18,7 @@
                     <li class="cn-ws-step cn-ws-repeat">
                         <div class="cn-ws-head">
                             <i class="bi @p.Icone" aria-hidden="true"></i>
-                            <span class="cn-ws-label cn-num">@(vezes)×</span>
+                            <span class="cn-ws-label cn-num">@p.Rotulo</span>
                             @if (!string.IsNullOrWhiteSpace(p.Observacao)) { <span class="cn-ws-obs">@p.Observacao</span> }
                         </div>
                         @{ Lista(p.Filhos, true); }

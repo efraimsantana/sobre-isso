@@ -76,7 +76,8 @@ public sealed class ExecutionService(
             var e = workout.Execution ?? new WorkoutExecution { ScheduledWorkoutId = workout.Id };
             if (workout.Execution is null) db.WorkoutExecutions.Add(e);
             e.ConcluidoEm = clock.UtcNow;
-            e.DistanciaRealM = input.DistanciaM is > 0 ? input.DistanciaM : null;
+            // Fortalecimento não tem distância (nem pace): só tempo, RPE e sensação (docs/PLANO-FORTALECIMENTO.md §5).
+            e.DistanciaRealM = input.DistanciaM is > 0 && ModalidadeInfo.TemDistancia(workout.Modalidade) ? input.DistanciaM : null;
             e.DuracaoRealSeg = input.DuracaoSeg;
             e.PaceMedioSegKm = Domain.Units.UnitFormatter.CalcularPaceSegKm(e.DistanciaRealM, e.DuracaoRealSeg);
             e.FcMedia = input.FcMedia;
@@ -172,6 +173,7 @@ public static class MetricasModalidade
         [
             new("bracadasPor25m", "Braçadas por 25 m", "", 0, 100),
         ],
+        [Modalidade.Fortalecimento] = [],
     };
 
     public static IReadOnlyList<MetricaDef> Para(Modalidade m) => Defs.GetValueOrDefault(m) ?? [];

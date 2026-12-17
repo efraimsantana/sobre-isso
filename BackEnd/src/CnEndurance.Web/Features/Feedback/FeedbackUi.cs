@@ -53,10 +53,5 @@ public static class FeedbackUi
         _ => ("Planejado", "bi-circle", "text-muted"),
     };
 
-    public static string NomeTipo(TipoTreino t) => t switch
-    {
-        TipoTreino.Longao => "Longão",
-        TipoTreino.TempoRun => "Tempo Run",
-        _ => t.ToString(),
-    };
+    public static string NomeTipo(TipoTreino t) => TiposTreino.Rotulo(t);
 }

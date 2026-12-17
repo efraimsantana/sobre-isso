@@ -17,8 +17,11 @@ public sealed record EditorPassosView(
     UnidadeDistancia Unidade,
     string UrlHandler,
     EstruturaView? Previa,
-    IReadOnlyList<string> Erros)
+    IReadOnlyList<string> Erros,
+    Modalidade Modalidade = Modalidade.Corrida)
 {
+    public bool Fortalecimento => Modalidade == Modalidade.Fortalecimento;
+
     /// <summary>Opções do seletor de zona.</summary>
     public static readonly string[] OpcoesZona = ["Z1", "Z1-Z2", "Z2", "Z2-Z3", "Z3", "Z3-Z4", "Z4", "Z4-Z5", "Z5"];
 }

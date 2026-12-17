@@ -31,11 +31,14 @@ public static class WorkoutEstimator
     /// <summary>Limiar usado quando não há referências do atleta (catálogo): 5:00/km.</summary>
     public const int PaceLimiarReferenciaSegKm = 300;
 
-    public static Estimativa Estimar(EstruturaTreino estrutura, AthleteZones? zonas = null, ModeloZonas? modelo = null)
+    /// <summary>Em <see cref="Modalidade.Fortalecimento"/> não há distância: só a duração é estimada.</summary>
+    public static Estimativa Estimar(EstruturaTreino estrutura, AthleteZones? zonas = null, ModeloZonas? modelo = null,
+        Modalidade modalidade = Modalidade.Corrida)
     {
         var limiar = zonas?.PaceLimiarSegKm is int l and > 0 ? l : PaceLimiarReferenciaSegKm;
         var refs = new AthleteZones { PaceLimiarSegKm = limiar, Zonas = zonas?.Zonas };
         var (dist, dur, completa) = Somar(estrutura.Passos, refs, modelo);
+        if (modalidade == Modalidade.Fortalecimento) dist = 0;
         return new Estimativa(
             dist > 0 ? (int)Math.Round(dist, MidpointRounding.AwayFromZero) : null,
             dur > 0 ? (int)Math.Round(dur, MidpointRounding.AwayFromZero) : null,
@@ -55,6 +58,12 @@ public static class WorkoutEstimator
                 dist += d * vezes;
                 dur += t * vezes;
                 completa &= c;
+                continue;
+            }
+
+            if (p.Exercicio is { } ex)
+            {
+                dur += ex.DuracaoEstimadaSeg();
                 continue;
             }
 
