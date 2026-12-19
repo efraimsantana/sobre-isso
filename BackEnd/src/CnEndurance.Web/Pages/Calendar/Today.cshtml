@@ -30,7 +30,7 @@
                 {
                     <a class="list-group-item list-group-item-action d-flex justify-content-between" href="/atletas">
                         <span>@s.OutroNome @if (s.Foco is not null) { <span class="small text-muted">· @s.Foco</span> }</span>
-                        <span class="small text-muted">@s.SolicitadoEm.ToLocalTime().ToString("dd/MM")</span>
+                        <span class="small text-muted">@s.SolicitadoEm.EmBrasilia().ToString("dd/MM")</span>
                     </a>
                 }
             </div>

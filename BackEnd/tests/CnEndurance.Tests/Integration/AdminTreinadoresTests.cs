@@ -4,6 +4,7 @@ using CnEndurance.Tests.Infrastructure;
 using CnEndurance.Web.Data;
 using CnEndurance.Web.Domain;
 using CnEndurance.Web.Features.Account;
+using CnEndurance.Web.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -214,7 +215,7 @@ public partial class AdminTreinadoresTests(AppFixture app)
 
         var htmlAprovado = await BuscarAsync(aprovado.Email!);
         Assert.Contains($">{aprovado.Email}</div>", htmlAprovado);
-        Assert.Contains($"Aprovado por {admin.Nome} em {DateTime.Now:dd/MM/yyyy}", htmlAprovado);
+        Assert.Contains($"Aprovado por {admin.Nome} em {FusoBrasil.Hoje():dd/MM/yyyy}", htmlAprovado);
         Assert.Contains("CREF 123456-G/SP", htmlAprovado);
 
         var htmlAnterior = await BuscarAsync(anterior.Email!);

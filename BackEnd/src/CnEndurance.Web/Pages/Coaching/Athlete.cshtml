@@ -10,7 +10,7 @@
     int? idade = null;
     if (a.DataNascimento is { } dn)
     {
-        var hoje = DateOnly.FromDateTime(DateTime.Today);
+        var hoje = FusoBrasil.Hoje();
         idade = hoje.Year - dn.Year - (hoje < dn.AddYears(hoje.Year - dn.Year) ? 1 : 0);
     }
 }
@@ -24,7 +24,7 @@
     <div class="min-w-0">
         <h1 class="h4 mb-0 text-truncate">@a.Nome</h1>
         <div class="small text-muted">
-            Atleta desde @((v.RespondidoEm ?? v.SolicitadoEm).ToLocalTime().ToString("dd/MM/yyyy"))
+            Atleta desde @((v.RespondidoEm ?? v.SolicitadoEm).EmBrasilia().ToString("dd/MM/yyyy"))
             @if (v.Foco is not null) { <span> · Foco: @v.Foco</span> }
         </div>
     </div>

@@ -83,10 +83,10 @@ else
                             </div>
                             @if (s.Email is not null) { <div class="small text-muted text-break">@s.Email</div> }
                             <div class="small text-muted">
-                                Pedido em @s.CriadoEm.ToLocalTime().ToString("dd/MM/yyyy")
+                                Pedido em @s.CriadoEm.EmBrasilia().ToString("dd/MM/yyyy")
                                 @if (s.DecididoEm is DateTime d)
                                 {
-                                    <span> · @(s.Status == StatusSolicitacaoTreinador.Cancelada ? "cancelada pelo usuário" : "decidida por " + (s.DecididoPorNome ?? "—")) em @d.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                                    <span> · @(s.Status == StatusSolicitacaoTreinador.Cancelada ? "cancelada pelo usuário" : "decidida por " + (s.DecididoPorNome ?? "—")) em @d.EmBrasilia().ToString("dd/MM/yyyy")</span>
                                 }
                             </div>
                             @if (s.MotivoRecusa is not null) { <div class="small mt-1" style="white-space:pre-line">Motivo: @s.MotivoRecusa</div> }
@@ -139,7 +139,7 @@ else
                             <div class="small text-muted mt-1">
                                 @if (c.AprovadoEm is DateTime ap)
                                 {
-                                    <span>Aprovado por @(c.AprovadoPorNome ?? "—") em @ap.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                                    <span>Aprovado por @(c.AprovadoPorNome ?? "—") em @ap.EmBrasilia().ToString("dd/MM/yyyy")</span>
                                 }
                                 else
                                 {

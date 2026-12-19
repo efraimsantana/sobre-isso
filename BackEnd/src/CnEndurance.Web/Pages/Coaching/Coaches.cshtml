@@ -30,7 +30,7 @@
                     <a class="cn-titulo d-block text-truncate cn-alvo" asp-page="/Coaching/Coach" asp-route-id="@v.OutroId">@v.OutroNome</a>
                     <div class="small text-muted">
                         @if (v.Foco is not null) { <span>Foco: @v.Foco · </span> }
-                        desde @((v.RespondidoEm ?? v.SolicitadoEm).ToLocalTime().ToString("dd/MM/yyyy"))
+                        desde @((v.RespondidoEm ?? v.SolicitadoEm).EmBrasilia().ToString("dd/MM/yyyy"))
                     </div>
                 </div>
                 <form method="post" asp-page-handler="Encerrar" asp-route-id="@v.Id" data-cn-confirm="Encerrar o vínculo com @v.OutroNome? Ele deixa de ver seus dados." data-cn-confirm-acao="Encerrar vínculo">
@@ -52,7 +52,7 @@
                     <partial name="_Avatar" model="new AvatarModel(v.OutroNome, Foto(v.OutroFotoKey), 40, v.Cor)" />
                     <div class="cn-grow">
                         <a class="cn-titulo d-block text-truncate cn-alvo" asp-page="/Coaching/Coach" asp-route-id="@v.OutroId">@v.OutroNome</a>
-                        <div class="small text-muted">Enviada em @v.SolicitadoEm.ToLocalTime().ToString("dd/MM/yyyy")@(v.Foco is null ? "" : $" · Foco: {v.Foco}")</div>
+                        <div class="small text-muted">Enviada em @v.SolicitadoEm.EmBrasilia().ToString("dd/MM/yyyy")@(v.Foco is null ? "" : $" · Foco: {v.Foco}")</div>
                     </div>
                     <form method="post" asp-page-handler="Cancelar" asp-route-id="@v.Id">
                         <button type="submit" class="btn btn-sm btn-link text-muted">Cancelar</button>
@@ -74,7 +74,7 @@
                     <div class="cn-list-item">
                         <div class="cn-grow">
                             <span class="d-block text-truncate">@v.OutroNome</span>
-                            <div class="small text-muted">@VinculoRegras.Rotulo(v.Status) · @((v.EncerradoEm ?? v.RespondidoEm ?? v.SolicitadoEm).ToLocalTime().ToString("dd/MM/yyyy"))</div>
+                            <div class="small text-muted">@VinculoRegras.Rotulo(v.Status) · @((v.EncerradoEm ?? v.RespondidoEm ?? v.SolicitadoEm).EmBrasilia().ToString("dd/MM/yyyy"))</div>
                         </div>
                     </div>
                 }

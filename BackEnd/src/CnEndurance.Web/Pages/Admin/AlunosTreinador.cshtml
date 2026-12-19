@@ -53,13 +53,13 @@
                             @switch (a.Status)
                             {
                                 case CoachingStatus.Active:
-                                    <span>Aluno desde @((a.RespondidoEm ?? a.SolicitadoEm).ToLocalTime().ToString("dd/MM/yyyy"))</span>
+                                    <span>Aluno desde @((a.RespondidoEm ?? a.SolicitadoEm).EmBrasilia().ToString("dd/MM/yyyy"))</span>
                                     break;
                                 case CoachingStatus.Pending:
-                                    <span>Pedido em @a.SolicitadoEm.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                                    <span>Pedido em @a.SolicitadoEm.EmBrasilia().ToString("dd/MM/yyyy")</span>
                                     break;
                                 default:
-                                    <span>Encerrado em @((a.EncerradoEm ?? a.RespondidoEm ?? a.SolicitadoEm).ToLocalTime().ToString("dd/MM/yyyy"))</span>
+                                    <span>Encerrado em @((a.EncerradoEm ?? a.RespondidoEm ?? a.SolicitadoEm).EmBrasilia().ToString("dd/MM/yyyy"))</span>
                                     break;
                             }
                         </div>

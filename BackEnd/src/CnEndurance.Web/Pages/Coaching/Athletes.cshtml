@@ -36,7 +36,7 @@
                     <div class="cn-grow">
                         <span class="cn-titulo d-block text-truncate">@p.OutroNome</span>
                         <div class="small text-muted">
-                            @(p.Origem == CoachingOrigem.Convite ? "Pelo seu convite" : "Pela busca") · @p.SolicitadoEm.ToLocalTime().ToString("dd/MM")
+                            @(p.Origem == CoachingOrigem.Convite ? "Pelo seu convite" : "Pela busca") · @p.SolicitadoEm.EmBrasilia().ToString("dd/MM")
                             @if (p.Foco is not null) { <span> · Foco: @p.Foco</span> }
                         </div>
                         @if (p.Mensagem is not null) { <div class="small mt-1" style="white-space:pre-line">“@p.Mensagem”</div> }

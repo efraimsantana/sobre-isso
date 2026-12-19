@@ -171,7 +171,7 @@ public class ProfileModel(
         Dados = input;
         if (!Enum.IsDefined(input.Unidade)) ModelState.AddModelError("Dados.Unidade", "Unidade inválida.");
         if (!Enum.IsDefined(input.Tema)) ModelState.AddModelError("Dados.Tema", "Tema inválido.");
-        if (input.DataNascimento is { } dn && (dn > DateOnly.FromDateTime(DateTime.Today) || dn.Year < 1900))
+        if (input.DataNascimento is { } dn && (dn > FusoBrasil.Hoje() || dn.Year < 1900))
             ModelState.AddModelError("Dados.DataNascimento", "Data de nascimento inválida.");
         if (!ModelState.IsValid) { await CarregarAsync(preencherInputs: false); return Page(); }
 

@@ -29,7 +29,7 @@ else
                     <div id="sol-nome-@Model.Id" class="fw-semibold text-truncate">@s.Nome</div>
                     @if (s.Email is not null) { <div class="small text-muted text-break">@s.Email</div> }
                     <div class="small text-muted">
-                        Pedido em @s.CriadoEm.ToLocalTime().ToString("dd/MM/yyyy") · @TreinadoresModel.HaDias(s.CriadoEm, Model.AgoraUtc)
+                        Pedido em @s.CriadoEm.EmBrasilia().ToString("dd/MM/yyyy") · @TreinadoresModel.HaDias(s.CriadoEm, Model.AgoraUtc)
                     </div>
                 </div>
             </div>
@@ -95,7 +95,7 @@ else
                     {
                         <span class="badge text-bg-danger"><i class="bi bi-x-lg" aria-hidden="true"></i> Recusada</span>
                     }
-                    <span class="text-muted">por @(s.DecididoPorNome ?? "—") em @s.DecididoEm?.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                    <span class="text-muted">por @(s.DecididoPorNome ?? "—") em @s.DecididoEm?.EmBrasilia().ToString("dd/MM/yyyy")</span>
                     @if (s.MotivoRecusa is not null) { <div class="mt-1" style="white-space:pre-line">Motivo: @s.MotivoRecusa</div> }
                 </div>
             }

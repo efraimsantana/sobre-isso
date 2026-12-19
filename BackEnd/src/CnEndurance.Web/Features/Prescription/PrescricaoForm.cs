@@ -2,6 +2,7 @@ using System.Globalization;
 using CnEndurance.Web.Data;
 using CnEndurance.Web.Domain;
 using CnEndurance.Web.Features.Catalog;
+using CnEndurance.Web.Infrastructure;
 using CnEndurance.Web.Infrastructure.Auth;
 using Microsoft.EntityFrameworkCore;
 
@@ -31,7 +32,7 @@ public static class Datas
     /// <summary>"segunda-feira, 1 de março".</summary>
     public static string Longa(DateOnly d) => d.ToString("dddd, d 'de' MMMM", CultureInfo.GetCultureInfo("pt-BR"));
 
-    public static DateOnly Hoje() => DateOnly.FromDateTime(DateTime.Now);
+    public static DateOnly Hoje() => FusoBrasil.Hoje();
 
     public static DateOnly InicioDaSemana(DateOnly d) => d.AddDays(-(((int)d.DayOfWeek + 6) % 7));
 }

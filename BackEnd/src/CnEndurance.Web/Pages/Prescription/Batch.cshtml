@@ -11,7 +11,7 @@
 <partial name="_Avisos" />
 <a href="/enviar" class="cn-voltar"><i class="bi bi-chevron-left" aria-hidden="true"></i> Enviar treino</a>
 <h1 class="h3 mt-2 mb-1">@l.Titulo</h1>
-<p class="text-muted">@(copia ? "Copiada em" : "Enviado em") @l.Lote.CriadoEm.ToLocalTime().ToString("dd/MM/yyyy 'às' HH:mm") · @l.Treinos.Count treino(s)</p>
+<p class="text-muted">@(copia ? "Copiada em" : "Enviado em") @l.Lote.CriadoEm.EmBrasilia().ToString("dd/MM/yyyy 'às' HH:mm") · @l.Treinos.Count treino(s)</p>
 
 <div class="list-group mb-3">
     @foreach (var (t, nome) in l.Treinos)

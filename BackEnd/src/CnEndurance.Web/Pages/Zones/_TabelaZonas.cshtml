@@ -33,6 +33,6 @@
     FC por @ZonasForm.RotuloMetodo(Model.MetodoFc).
     @if (Model.AtualizadoEm is DateTime em && Model.AtualizadoPor is not null)
     {
-        <span>Atualizado por @Model.AtualizadoPor em @em.ToLocalTime().ToString("dd/MM/yyyy").</span>
+        <span>Atualizado por @Model.AtualizadoPor em @em.EmBrasilia().ToString("dd/MM/yyyy").</span>
     }
 </p>
