@@ -13,6 +13,11 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+## [0.6.1] - 2026-12-18
+
+- Hoje, calendário e treinos: depois das 21h o app não mostra mais os treinos de amanhã como se fossem de hoje.
+- Datas e horários de convites, envios, aprovações e zonas seguem o horário de Brasília.
+
 ## [0.6.0] - 2026-12-17
 
 - Treinos de fortalecimento/musculação (modalidade Fortalecimento, ligada por `Modalidades:Habilitadas`): tipos Força,
