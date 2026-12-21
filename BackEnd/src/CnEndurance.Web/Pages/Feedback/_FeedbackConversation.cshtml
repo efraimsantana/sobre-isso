@@ -10,7 +10,7 @@
         <div class="cn-fb-chat mb-3">
             @foreach (var c in Model.Comentarios)
             {
-                <div class="cn-fb-msg @(c.Meu ? "mine" : "")">
+                <div class="cn-fb-msg @(c.Meu ? "mine" : "")" data-cn-chave="c-@c.Id">
                     <div class="meta">
                         @(c.Meu ? "Você" : c.AutorNome)
                         @if (c.DoTreinador) { <span class="badge text-bg-dark">treinador</span> }

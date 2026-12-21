@@ -51,3 +51,5 @@
   .cn-fb-prescricao { position: sticky; top: calc(var(--cn-topbar-h) + 1rem); }
   .cn-fb-registro { padding-top: 1rem; }
 }
+/* A mensagem própria já é tinta de laranja: o realce (site.css) precisa subir mais um tom para aparecer. */
+.cn-fb-msg.mine.cn-realce { --cn-realce-cor: color-mix(in srgb, var(--cn-brand) calc(var(--cn-tint) + 18%), var(--cn-surface)); }

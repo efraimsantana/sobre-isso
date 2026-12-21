@@ -318,6 +318,10 @@ FullCalendar tematizado pelos tokens: fundo de superfície com cantos de 12px, t
 ### Movimento
 Curto e funcional, nunca decorativo: 150–200 ms, `ease-out` na entrada. Conteúdo trocado pelo htmx entra com fade de 180 ms (`.cn-entrando`); o toast sobe 6px ao entrar e desbota ao sair. Com `prefers-reduced-motion: reduce` nada anima (troca seca), exceto o spinner, que só fica mais lento por ser o único sinal de espera.
 
+- **Realce de item novo ou alterado** (`.cn-realce`): o fundo do item acende numa tinta e apaga em ~1 s (seco ao acender, ~0,6 s para sumir; um realce de 200 ms não seria visto). Laranja a baixa opacidade por padrão (some sozinho, então não fere o Laranja Escasso); `.cn-realce-sucesso` usa a tinta verde. Sem sombra nem borda, opaco (misturado à superfície). Usos: comentário enviado, atleta entrando/saindo do grupo, treino adicionado ao plano, solicitação de treinador decidida (verde se aprovada), treino remarcado no calendário. Como marcar: `data-cn-chave="…"` única nos itens de lista (depois de uma troca do htmx, chave que não estava na tela realça; para "alterado", a chave muda junto); `data-cn-realce` (ou `="sucesso"`) num elemento que deve realçar sempre que chega pelo htmx; `window.cnRealce(el)` no JS próprio.
+- **Abrir/fechar de `<details>`**: o conteúdo cresce e aparece em 180 ms (`::details-content` + `interpolate-size`). Só onde o navegador suporta: no Safari só desbota; sem suporte, abre seco.
+- **Entre páginas** (View Transitions, `@view-transition { navigation: auto }`): fade cruzado de 160 ms; a barra superior e a navegação ficam paradas (grupos próprios, sem animação). Navegador sem suporte troca seco. As trocas do htmx não usam View Transition: já têm o `.cn-entrando`, e a transição travaria o toque durante a troca.
+
 ## Do's and Don'ts
 
 ### Do:

@@ -78,7 +78,8 @@ BackEnd/tests/CnEndurance.Tests/
 10. **htmx:** já carregado no layout; o token antiforgery vai no header `RequestVerificationToken` automaticamente.
     O `site.js` trava os botões de envio com spinner durante qualquer requisição (htmx ou POST comum), mostra toast
     de erro quando a requisição htmx falha e anima o conteúdo trocado — não marque `hx-indicator`/`hx-disabled-elt`
-    à mão. Confirmação: depois de redirect, `[TempData] StatusMessage` de sucesso + `<partial name="_StatusMessage">`
+    à mão. Realce de item novo/alterado depois de uma troca: `data-cn-chave` única nos itens da lista (ou
+    `data-cn-realce` no elemento trocado); em JS próprio, `window.cnRealce(el)` (ver `DESIGN.md` › Movimento). Confirmação: depois de redirect, `[TempData] StatusMessage` de sucesso + `<partial name="_StatusMessage">`
     vira toast; em resposta htmx, `Response.Toast("…")` (`Infrastructure/Toasts.cs`).
 11. **UI:** use os tokens `--cn-*` e classes de `site.css` (`.cn-card-accent`, `.cn-zone .cn-zone-z4`, `.cn-num`, `.btn-primary` = laranja com texto preto). Tema escuro é o padrão. Ícones: Bootstrap Icons (`<i class="bi bi-...">`). Textos em pt-BR, tom direto ("Treino registrado! Seu treinador vai ver em breve.").
 

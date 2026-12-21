@@ -13,6 +13,11 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+- Ao enviar um comentário, adicionar um atleta ao grupo, incluir um treino no plano ou remarcar um treino no calendário, o item novo acende por um instante para você ver onde ele foi parar.
+- "Editar grupo", "Treino prescrito", "Ver números" e outros blocos que abrem e fecham agora deslizam em vez de pular.
+- A troca entre telas ficou mais suave, com as barras de cima e de baixo paradas no lugar.
+- Com "reduzir movimento" ligado no celular, nada disso anima.
+
 ## [0.8.0] - 2026-12-20
 
 - Tela Hoje do atleta mostra o resumo da semana numa barra simples: treinos feitos de quantos planejados e quilômetros feitos do total (ex.: "3 de 5 treinos · 24/40 km").

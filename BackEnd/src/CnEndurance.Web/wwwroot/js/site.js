@@ -304,3 +304,49 @@ document.addEventListener('htmx:load', (e) => {
   el.classList.add('cn-entrando');
   el.addEventListener('animationend', () => el.classList.remove('cn-entrando'), { once: true });
 });
+
+// Realce de item novo ou alterado (.cn-realce, ~1 s em site.css; nada com movimento reduzido).
+// - window.cnRealce(el, 'sucesso'?) realça na hora (ex.: treino remarcado no calendário).
+// - Itens de lista com data-cn-chave="…" (único na página): depois de uma troca do htmx, os que chegaram com uma
+//   chave que não estava na tela antes da troca são realçados (comentário enviado, atleta adicionado ao grupo).
+//   Para um item alterado realçar, a chave muda junto (ex.: inclui a data). Um trecho que esconde itens enquanto
+//   está aberto (ex.: formulário no lugar da célula) lista as chaves deles em data-cn-chaves="a b c".
+// - Elemento com data-cn-realce (valor opcional "sucesso") realça sempre que chega por troca do htmx.
+window.cnRealce = (function () {
+  const reduzido = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let antes = null; // chaves na tela no momento da última troca
+
+  function realcar(el, tipo) {
+    if (!(el instanceof Element) || reduzido()) return;
+    el.classList.remove('cn-realce', 'cn-realce-sucesso');
+    void el.offsetWidth; // reinicia a animação se o item já estava realçado
+    el.classList.add('cn-realce');
+    if (tipo === 'sucesso') el.classList.add('cn-realce-sucesso');
+    const limpar = (e) => {
+      if (e.target !== el || e.animationName !== 'cn-realce') return;
+      el.classList.remove('cn-realce', 'cn-realce-sucesso');
+      el.removeEventListener('animationend', limpar);
+    };
+    el.addEventListener('animationend', limpar);
+  }
+
+  function chaves() {
+    const s = new Set();
+    document.querySelectorAll('[data-cn-chave]').forEach((el) => s.add(el.dataset.cnChave));
+    document.querySelectorAll('[data-cn-chaves]').forEach((el) =>
+      el.dataset.cnChaves.split(/\s+/).forEach((c) => c && s.add(c)));
+    return s;
+  }
+
+  document.addEventListener('htmx:beforeSwap', () => { antes = chaves(); });
+  document.addEventListener('htmx:load', (e) => {
+    const el = e.detail?.elt;
+    if (!antes || !(el instanceof Element) || el === document.body) return;
+    if (el.hasAttribute('data-cn-realce')) realcar(el, el.dataset.cnRealce);
+    const itens = Array.from(el.querySelectorAll('[data-cn-chave]'));
+    if (el.hasAttribute('data-cn-chave')) itens.unshift(el);
+    itens.filter((i) => !antes.has(i.dataset.cnChave)).forEach((i) => realcar(i));
+  });
+
+  return realcar;
+})();

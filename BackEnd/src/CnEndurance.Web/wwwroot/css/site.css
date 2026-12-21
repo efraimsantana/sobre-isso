@@ -607,3 +607,51 @@ a:not(.btn):focus-visible, summary:focus-visible {
 @keyframes cn-toast-entra { from { opacity: 0; transform: translateY(6px); } }
 @keyframes cn-toast-sai { to { opacity: 0; transform: translateY(4px); } }
 @keyframes cn-entra { from { opacity: 0; transform: translateY(2px); } }
+
+/* ---------- Realce de item novo ou alterado (site.js → cnRealce) ---------- */
+/* Retorno de "deu certo, é este aqui": o fundo do item acende numa tinta e volta ao normal, sem sombra nem
+   borda. Laranja a baixa opacidade por padrão (some sozinho, então não quebra o Laranja Escasso);
+   .cn-realce-sucesso usa a tinta de status. O acender é seco e o apagar leva ~0,6 s: um realce de 200 ms
+   não seria visto. Opaco (misturado à superfície) para o contraste do texto não depender do fundo. */
+.cn-realce { --cn-realce-cor: color-mix(in srgb, var(--cn-brand) calc(var(--cn-tint) + 8%), var(--cn-surface)); }
+.cn-realce-sucesso { --cn-realce-cor: color-mix(in srgb, var(--cn-success) calc(var(--cn-tint) + 10%), var(--cn-surface)); }
+/* Linha sem raio próprio (item de lista) ganha cantos suaves; especificidade zero: quem tem raio mantém o seu. */
+:where(.cn-realce) { border-radius: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cn-realce { animation: cn-realce 1s ease-out; }
+  .cn-entrando.cn-realce { animation: cn-entra .18s ease-out, cn-realce 1s ease-out; }
+}
+@keyframes cn-realce { 0%, 40% { background-color: var(--cn-realce-cor); } }
+
+/* ---------- Abrir/fechar de <details> ---------- */
+/* O conteúdo cresce e aparece em 180 ms. Altura animada só onde há interpolate-size (Chromium); no Safari
+   o conteúdo só desbota; sem ::details-content, abre seco como antes. A folga do clip deixa o anel de foco
+   dos campos de dentro aparecer; min-block-size: 0 porque num <details class="card"> (flex) o mínimo
+   automático seguraria a altura do conteúdo. */
+@media (prefers-reduced-motion: no-preference) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0; min-block-size: 0; opacity: 0; overflow: clip; overflow-clip-margin: .25rem;
+    transition: block-size .18s ease-out, opacity .18s ease-out, content-visibility .18s allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; opacity: 1; }
+}
+
+/* ---------- Transição entre páginas (View Transitions, navegação comum) ---------- */
+/* Troca de página com fade cruzado de 160 ms; barra superior e navegação ficam paradas (grupo próprio, sem
+   animação: o item ativo da navegação já aparece trocado). Navegador sem suporte troca seco, como sempre.
+   As trocas do htmx não usam (já têm o .cn-entrando, e a View Transition travaria o toque durante a troca). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .cn-topbar { view-transition-name: cn-topbar; }
+  .cn-bottom-nav { view-transition-name: cn-nav; }
+  ::view-transition-group(root) { animation-duration: .16s; }
+  ::view-transition-old(root) { animation: cn-vt-sai .16s ease-in both; }
+  ::view-transition-new(root) { animation: cn-vt-entra .16s ease-out both; }
+  ::view-transition-group(cn-topbar), ::view-transition-group(cn-nav),
+  ::view-transition-old(cn-topbar), ::view-transition-old(cn-nav),
+  ::view-transition-new(cn-topbar), ::view-transition-new(cn-nav) { animation: none; }
+  ::view-transition-old(cn-topbar), ::view-transition-old(cn-nav) { display: none; }
+}
+@keyframes cn-vt-sai { to { opacity: 0; } }
+@keyframes cn-vt-entra { from { opacity: 0; } }
