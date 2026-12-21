@@ -1,0 +1,74 @@
+# Melhorias de interface (backlog)
+
+Levantamento de dez/2026 sobre o que falta para a interface ficar mais acabada. O design system (`DESIGN.md`) já
+está maduro (tokens, contraste AA, alvos de 44px, temas escuro/claro); o que falta é **feedback, movimento e
+acabamento**. Itens em ordem de impacto. Marque o status ao avançar.
+
+Legenda: `[ ]` pendente · `[~]` em andamento · `[x]` feito
+
+---
+
+## 1. Feedback de carregamento e ação `[~]`
+
+> Em andamento na branch local `ui-feedback-htmx` (worktree do Orca em
+> `C:/Users/Efraim Santana/orca/workspaces/SobreIsso/ui-feedback-htmx`), base `master` 0.6.1, alvo versão **0.7.0**.
+
+**Problema:** nenhuma página usa `hx-indicator`/`hx-disabled-elt` e o CSS não tem `.htmx-request` nem transições.
+Com rede ruim o botão não dá retorno visual e o usuário toca de novo (envio duplo). Fere o princípio "Funcionar na rua".
+
+- [ ] Botões/formulários em andamento ficam desabilitados com spinner — solução central em `wwwroot/js/site.js`,
+      valendo também para POSTs comuns (não htmx).
+- [ ] Prioridades: "Registrar treino" com fotos (`feedback-register.js`), ações do calendário (`calendar.js`),
+      prescrição em lote.
+- [ ] Toast de confirmação no tom da marca ("Treino registrado! Seu treinador vai ver em breve.") no `_Layout`,
+      acionado por `TempData` (redirect) e pelo cabeçalho `HX-Trigger` (htmx), com `aria-live`.
+- [ ] Toast de erro em falha de requisição htmx (`htmx:responseError` / `htmx:sendError`): "Sem conexão. Tente de novo."
+- [ ] Subir versão (MINOR) e `CHANGELOG.md`.
+
+## 2. Movimento sutil `[ ]`
+
+- [ ] Transições curtas (150–200ms) no conteúdo trocado pelo htmx, realce de item novo, abrir/fechar de detalhes.
+- [ ] `prefers-reduced-motion` (hoje inexistente) desligando as animações.
+- [ ] Avaliar View Transitions API entre páginas para sensação de app nativo no PWA.
+
+> Parte disso (transições do htmx + reduced-motion) foi pedida junto com o item 1; conferir o que já entrou.
+
+## 3. Tela "Hoje" do atleta `[ ]`
+
+Arquivo: `BackEnd/src/CnEndurance.Web/Pages/Calendar/Today.cshtml`.
+
+- [ ] **Laranja em excesso** (quebra a regra "Laranja Escasso" do `DESIGN.md`): número do card de prova
+      (`text-brand`), "Adicionar treino" (`btn-outline-primary`) e "Registrar treino" (`btn-primary`) juntos.
+      "Adicionar treino" deve virar botão neutro (`btn-outline-secondary`) ou só-ícone (`.cn-btn-icone`).
+- [ ] **Resumo da semana**: "3 de 5 treinos · 24/40 km" em barra simples, sem virar painel de TrainingPeaks.
+- [ ] **Estados vazios úteis**: em vez de só texto cinza, mostrar o próximo treino, atalho para o calendário,
+      contagem para a prova.
+
+## 4. Página inicial pública `[ ]`
+
+Arquivo: `BackEnd/src/CnEndurance.Web/Pages/Index.cshtml` (hoje: logo + 2 botões + instruções de instalação).
+
+- [ ] Mostrar o que o app faz com prints reais (treino por zona resolvido no pace do atleta; circuito
+      treino → registro → avaliação), usando a faixa `.cn-stripes`. **Não fabricar** depoimentos nem números
+      (`PRODUCT.md` › Evidence on Hand).
+- [ ] Botão "Instalar" de verdade (`beforeinstallprompt` no Android; guia visual no iOS) no lugar do texto fixo.
+
+## 5. Experiência de PWA `[ ]`
+
+Arquivo: `BackEnd/src/CnEndurance.Web/wwwroot/manifest.webmanifest` e `wwwroot/sw.js`.
+
+- [ ] `shortcuts` no manifest (Hoje, Registrar) ao segurar o ícone.
+- [ ] `screenshots` no manifest (instalação mais rica no Android).
+- [ ] Aviso de offline ("Você está offline — mostrando dados salvos").
+- [ ] Pull-to-refresh em Hoje e Calendário.
+
+## 6. Acessibilidade e acabamento `[ ]`
+
+- [ ] Auditoria de acessibilidade WCAG 2.1 AA (pendência em `docs/ARQUITETURA.md` e `PRODUCT.md`).
+- [ ] Testes em aparelhos reais: Android Chrome e iPhone Safari.
+- [ ] Estados vazios de tela inteira com ícone grande ou ilustração da marca em vez de uma linha de texto.
+
+---
+
+**Ordem sugerida:** 1 → 3 → 2 → 5 → 4 → 6. Cada item que muda o sistema termina com subida de versão
+(ver `CLAUDE.md` › Versão).
