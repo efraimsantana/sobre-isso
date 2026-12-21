@@ -119,39 +119,44 @@
 
 @{
     var h = Model.Atleta!;
+    var sem = h.Semana;
+    // "amanhã" / "qui, 24/12" — para o próximo treino nos estados vazios.
+    string Quando(DateOnly d) => d.DayNumber - h.Hoje.DayNumber == 1 ? "amanhã" : Datas.Curta(d);
+    string DestinoProximo(ScheduledWorkout t) => t.CriadoPeloAtleta && t.Status == WorkoutStatus.Planned ? MeusTreinosRoutes.Editar(t.Id) : $"/calendario?data={Datas.Iso(t.Data)}";
 }
 <h1 class="h3 mb-1">@(string.IsNullOrEmpty(primeiroNome) ? "Hoje" : $"Bora, {primeiroNome}!")</h1>
 <p class="text-muted mb-3 cn-cap">@Datas.Longa(h.Hoje)</p>
 
-@if (h.ProximaProva is AthleteGoal prova && h.DiasParaProva is int dias)
-{
-    <a class="card cn-card-accent mb-3 text-decoration-none text-reset" href="/provas">
-        <div class="card-body d-flex align-items-center gap-3">
-            <div class="text-center">
-                <div class="cn-big-num text-brand">@(dias == 0 ? "É hoje!" : dias.ToString())</div>
-                @if (dias > 0) { <div class="small text-muted">@(dias == 1 ? "dia" : "dias")</div> }
-            </div>
-            <div>
-                <div class="small text-muted">Próxima prova</div>
-                <div class="fw-semibold"><i class="bi bi-flag-fill text-brand" aria-hidden="true"></i> @prova.Nome</div>
-                <div class="small text-muted">@Datas.Curta(prova.Data!.Value)
-                    @if (prova.DistanciaM is int m) { <span class="cn-num">· @UnitFormatter.FormatarDistancia(m, u)</span> }
-                    @if (prova.TempoAlvoSeg is int s) { <span class="cn-num">· alvo @UnitFormatter.FormatarDuracao(s)</span> }
-                </div>
-            </div>
-        </div>
-    </a>
-}
-
 <section class="mb-4" aria-labelledby="sec-hoje">
     <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
         <h2 class="h5 mb-0" id="sec-hoje">Treino de hoje</h2>
-        <a class="btn btn-sm btn-outline-primary" href="@MeusTreinosRoutes.Novo(h.Hoje)"><i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar treino</a>
+        @if (h.TreinosDeHoje.Count > 0)
+        {
+            <a class="btn btn-sm btn-outline-secondary cn-btn-icone" href="@MeusTreinosRoutes.Novo(h.Hoje)" title="Adicionar treino"><i class="bi bi-plus-lg" aria-hidden="true"></i><span class="visually-hidden">Adicionar treino</span></a>
+        }
     </div>
     @if (h.TreinosDeHoje.Count == 0)
     {
-        <div class="card"><div class="card-body text-muted">
-            <i class="bi bi-cup-hot" aria-hidden="true"></i> Nenhum treino para hoje. Descanso também é treino.
+        <div class="card cn-hoje-vazio"><div class="card-body">
+            <p class="mb-2"><i class="bi bi-cup-hot text-muted" aria-hidden="true"></i> Nenhum treino para hoje. Descanso também é treino.</p>
+            @if (h.ProximoTreino is ScheduledWorkout prox)
+            {
+                <a class="cn-hoje-proximo cn-tipo-bar text-reset text-decoration-none" href="@DestinoProximo(prox)" style="--cn-tipo:@TiposTreino.Cor(prox.Tipo)">
+                    <span class="small text-muted">Próximo treino · <span class="cn-cap">@Quando(prox.Data)</span></span>
+                    <span class="fw-semibold">@prox.Nome</span>
+                    <span class="small text-muted">@TiposTreino.Rotulo(prox.Tipo)
+                        @if (CnEndurance.Web.Features.Catalog.WorkoutEstimator.Estimar(prox.Estrutura, modalidade: prox.Modalidade).Texto(u) is string ep) { <span class="cn-num">· @ep</span> }
+                    </span>
+                </a>
+            }
+            else
+            {
+                <p class="small text-muted mb-0">Nada agendado por enquanto. Quando seu treinador enviar o próximo treino, ele aparece aqui.</p>
+            }
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <a class="btn btn-outline-secondary flex-fill" href="/calendario"><i class="bi bi-calendar3" aria-hidden="true"></i> Calendário</a>
+                <a class="btn btn-outline-secondary flex-fill" href="@MeusTreinosRoutes.Novo(h.Hoje)"><i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar treino</a>
+            </div>
         </div></div>
     }
     @foreach (var item in h.TreinosDeHoje)
@@ -196,6 +201,60 @@
     }
 </section>
 
+@if (!sem.Vazia)
+{
+    var fechada = sem.Concluidos >= sem.Planejados;
+    <section class="card mb-3" aria-labelledby="sec-semana">
+        <div class="card-body cn-semana">
+            <div class="d-flex justify-content-between align-items-baseline gap-2 flex-wrap">
+                <h2 class="cn-section-title my-0" id="sec-semana">Sua semana</h2>
+                <span class="small cn-num">
+                    @if (fechada) { <i class="bi bi-check2-circle cn-ico-ok" aria-hidden="true"></i> }
+                    <span class="fw-semibold">@sem.TextoTreinos</span>
+                    @if (sem.TextoDistancia(u) is string km) { <span class="text-muted">· @km</span> }
+                </span>
+            </div>
+            <div class="cn-semana-barra mt-2" role="progressbar" aria-labelledby="sec-semana"
+                 aria-valuemin="0" aria-valuemax="@sem.Planejados" aria-valuenow="@sem.Concluidos" aria-valuetext="@sem.TextoTreinos concluídos">
+                <span style="width:@(sem.Percentual)%"></span>
+            </div>
+        </div>
+    </section>
+}
+
+@if (h.ProximaProva is AthleteGoal prova && h.DiasParaProva is int dias)
+{
+    <a class="card mb-4 text-decoration-none text-reset" href="/provas">
+        <div class="card-body d-flex align-items-center gap-3">
+            <div class="text-center">
+                <div class="cn-big-num">@(dias == 0 ? "É hoje!" : dias.ToString())</div>
+                @if (dias > 0) { <div class="small text-muted">@(dias == 1 ? "dia" : "dias")</div> }
+            </div>
+            <div>
+                <div class="small text-muted">Próxima prova</div>
+                <div class="fw-semibold"><i class="bi bi-flag-fill text-muted" aria-hidden="true"></i> @prova.Nome</div>
+                <div class="small text-muted">@Datas.Curta(prova.Data!.Value)
+                    @if (prova.DistanciaM is int m) { <span class="cn-num">· @UnitFormatter.FormatarDistancia(m, u)</span> }
+                    @if (prova.TempoAlvoSeg is int s) { <span class="cn-num">· alvo @UnitFormatter.FormatarDuracao(s)</span> }
+                </div>
+            </div>
+        </div>
+    </a>
+}
+else
+{
+    <a class="card mb-4 text-decoration-none text-reset" href="/provas">
+        <div class="card-body d-flex align-items-center gap-3">
+            <i class="bi bi-flag text-muted fs-4" aria-hidden="true"></i>
+            <div class="min-w-0">
+                <div class="fw-semibold">Tem prova em vista?</div>
+                <div class="small text-muted">Cadastre em Provas e acompanhe aqui a contagem regressiva.</div>
+            </div>
+            <i class="bi bi-chevron-right text-muted ms-auto" aria-hidden="true"></i>
+        </div>
+    </a>
+}
+
 <section class="mb-4" aria-labelledby="sec-proximos">
     <div class="d-flex justify-content-between align-items-center">
         <h2 class="h5 mb-2" id="sec-proximos">Próximos treinos</h2>
@@ -206,7 +265,16 @@
     </div>
     @if (h.Proximos.Count == 0)
     {
-        <p class="small text-muted">Nada agendado para os próximos @ITodayService.DiasProximos dias.</p>
+        <p class="small text-muted mb-2">Nada agendado para os próximos @ITodayService.DiasProximos dias.</p>
+        @if (h.ProximoDistante is ScheduledWorkout dist)
+        {
+            <div class="list-group">
+                <a class="list-group-item list-group-item-action cn-tipo-bar" href="@DestinoProximo(dist)" style="--cn-tipo:@TiposTreino.Cor(dist.Tipo)">
+                    <div class="fw-semibold">@dist.Nome</div>
+                    <div class="small text-muted"><span class="cn-cap">@Datas.Curta(dist.Data)</span> · @TiposTreino.Rotulo(dist.Tipo)</div>
+                </a>
+            </div>
+        }
     }
     else
     {
@@ -214,8 +282,7 @@
             @foreach (var item in h.Proximos)
             {
                 var t = item.Treino;
-                var destino = item.Proprio && t.Status == WorkoutStatus.Planned ? MeusTreinosRoutes.Editar(t.Id) : $"/calendario?data={Datas.Iso(t.Data)}";
-                <a class="list-group-item list-group-item-action cn-tipo-bar" href="@destino" style="--cn-tipo:@TiposTreino.Cor(t.Tipo)">
+                <a class="list-group-item list-group-item-action cn-tipo-bar" href="@DestinoProximo(t)" style="--cn-tipo:@TiposTreino.Cor(t.Tipo)">
                     <div class="fw-semibold">@t.Nome</div>
                     <div class="small text-muted">
                         <span class="cn-cap">@Datas.Curta(t.Data)</span> · @TiposTreino.Rotulo(t.Tipo)

@@ -38,6 +38,13 @@ public static class UnitFormatter
         return valor.ToString("N" + casasDecimais, Cultura) + " " + Sufixo(unidade);
     }
 
+    /// <summary>
+    /// Progresso de volume "24/40 km" / "3,5/8 km" (até uma casa, sem zero à direita), na unidade de quem vê.
+    /// </summary>
+    public static string FormatarDistanciaParcial(int feitoM, int totalM, UnidadeDistancia unidade) =>
+        MetrosParaUnidade(feitoM, unidade).ToString("0.#", Cultura) + "/" +
+        MetrosParaUnidade(totalM, unidade).ToString("0.#", Cultura) + " " + Sufixo(unidade);
+
     /// <summary>Distância de um passo de treino: abaixo de 1000 m fica em metros ("800 m"), senão como <see cref="FormatarDistancia"/>.</summary>
     public static string FormatarDistanciaPasso(int metros, UnidadeDistancia unidade) =>
         metros < LimiteMetrosPista ? $"{metros} m" : FormatarDistancia(metros, unidade);
