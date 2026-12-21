@@ -1,0 +1,69 @@
+/* Página inicial pública (Pages/Index.cshtml). Usa só tokens --cn-* e classes de site.css. */
+
+/* Hero: logo com a faixa .cn-stripes (site.css) ao lado, sem passar por cima do texto. */
+.cn-inicio-hero {
+  padding: 1.5rem 0 2rem;
+  border-bottom: 1px solid var(--cn-border);
+}
+.cn-inicio-marca { display: flex; align-items: stretch; gap: 1rem; margin-bottom: 1.5rem; }
+.cn-inicio-logo { display: block; width: 62%; max-width: 240px; height: auto; flex: 0 0 auto; }
+.cn-inicio-faixa { flex: 0 1 120px; min-height: 100%; }
+.cn-inicio-titulo { font-size: clamp(2rem, 8vw, 2.5rem); line-height: 1.1; margin-bottom: .75rem; max-width: 16ch; }
+.cn-inicio-sub { font-size: 1.0625rem; color: var(--cn-text-muted); max-width: 34rem; margin-bottom: 1.5rem; }
+.cn-inicio-acoes { max-width: 440px; }
+
+/* Blocos de conteúdo: texto e print empilhados no celular, lado a lado a partir de 768px. */
+.cn-inicio-bloco, .cn-inicio-circuito { padding: 2rem 0; border-bottom: 1px solid var(--cn-border); }
+.cn-inicio-bloco .cn-section-title, .cn-inicio-circuito .cn-section-title { margin-top: 0; }
+.cn-inicio-h { font-weight: 700; margin-bottom: .75rem; }
+.cn-inicio-texto { max-width: 34rem; }
+.cn-inicio-texto .cn-zone { vertical-align: .1em; }
+
+.cn-inicio-print { margin: 1.25rem 0 0; max-width: 358px; }
+.cn-inicio-print img { display: block; width: 100%; height: auto; border-radius: var(--cn-radius); }
+.cn-inicio-print figcaption { font-size: var(--cn-fs-meta); color: var(--cn-text-muted); margin-top: .5rem; }
+
+/* Circuito treino → registro → avaliação: passos numerados ligados por uma linha neutra
+   (o laranja fica para o botão principal, regra "Laranja Escasso"). */
+.cn-inicio-passos { list-style: none; padding: 0; margin: 1.25rem 0 0; }
+.cn-inicio-passo { position: relative; display: flex; gap: 1rem; padding-bottom: 1.75rem; }
+.cn-inicio-passo:last-child { padding-bottom: 0; }
+.cn-inicio-passo:not(:last-child)::before {
+  content: ""; position: absolute; left: calc(var(--cn-touch) / 2 - 1px); top: var(--cn-touch); bottom: .25rem;
+  width: 2px; background: var(--cn-border-strong);
+}
+.cn-inicio-num {
+  flex: 0 0 var(--cn-touch); width: var(--cn-touch); height: var(--cn-touch); border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--cn-surface-2); border: 1px solid var(--cn-border-strong);
+  font-family: var(--cn-font-display); font-weight: 700; font-size: var(--cn-fs-headline); font-variant-numeric: tabular-nums;
+}
+.cn-inicio-passo-txt { flex: 1 1 auto; min-width: 0; padding-top: .55rem; }
+.cn-inicio-passo-txt .h5 { margin-bottom: .35rem; }
+.cn-inicio-passo-txt .cn-inicio-print { margin-top: .75rem; }
+
+/* Instalação */
+.cn-inicio-instalar { margin-top: 2rem; }
+.cn-inicio-ios { margin-top: 1rem; padding: 1rem; border-radius: var(--cn-radius); background: var(--cn-surface-2); border: 1px solid var(--cn-border); }
+.cn-inicio-ios-passos { list-style: none; counter-reset: passo; padding: 0; margin: 0 0 .75rem; }
+.cn-inicio-ios-passos li { counter-increment: passo; display: flex; align-items: center; gap: .75rem; padding: .5rem 0; }
+.cn-inicio-ios-passos li + li { border-top: 1px solid var(--cn-border); }
+.cn-inicio-ios-passos li::before {
+  content: counter(passo); flex: 0 0 1.5rem; font-family: var(--cn-font-display); font-weight: 700;
+  color: var(--cn-text-muted); font-variant-numeric: tabular-nums;
+}
+.cn-inicio-ios-passos .bi { font-size: 1.5rem; flex: 0 0 1.5rem; text-align: center; color: var(--cn-text); }
+.cn-inicio-ios-passos img { flex: 0 0 1.5rem; border-radius: 6px; }
+
+@media (min-width: 768px) {
+  .cn-inicio-hero { padding: 2.5rem 0 3rem; }
+  .cn-inicio-acoes { grid-template-columns: 1fr 1fr; }
+  .cn-inicio-bloco { display: grid; grid-template-columns: minmax(0, 1fr) 358px; gap: 2.5rem; align-items: center; }
+  .cn-inicio-bloco .cn-inicio-print { margin-top: 0; }
+  .cn-inicio-passos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+  .cn-inicio-passo { flex-direction: column; gap: .75rem; padding-bottom: 0; }
+  .cn-inicio-passo:not(:last-child)::before {
+    left: var(--cn-touch); right: -1.5rem; top: calc(var(--cn-touch) / 2 - 1px); bottom: auto; width: auto; height: 2px;
+  }
+  .cn-inicio-passo-txt { padding-top: 0; }
+}

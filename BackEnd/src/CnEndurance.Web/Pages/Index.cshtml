@@ -2,23 +2,116 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Início";
+    // Prints reais do app (dados do DevSeeder), em wwwroot/img/inicio. Sem depoimentos, números ou parcerias:
+    // ver PRODUCT.md › Evidence on Hand.
 }
-<section class="text-center py-4">
-    <h1 class="mb-3">
-        <img src="~/img/logo-dark.png" class="cn-only-dark img-fluid" style="max-width:300px" alt="CN Endurance" />
-        <img src="~/img/logo-light.png" class="cn-only-light img-fluid" style="max-width:300px" alt="CN Endurance" />
-    </h1>
-    <p class="lead text-muted">Seu treino, do plano à linha de chegada.</p>
-    <div class="d-grid gap-2 cn-auth mt-4">
+@section Head { <link rel="stylesheet" href="~/css/inicio.css" asp-append-version="true" /> }
+
+<section class="cn-inicio-hero" aria-labelledby="inicio-titulo">
+    <div class="cn-inicio-marca">
+        <img src="~/img/logo-dark.png" class="cn-inicio-logo cn-only-dark" alt="CN Endurance" />
+        <img src="~/img/logo-light.png" class="cn-inicio-logo cn-only-light" alt="CN Endurance" />
+        @* Faixa diagonal da marca (traços de velocidade do logo), só ornamento. *@
+        <span class="cn-inicio-faixa cn-stripes" aria-hidden="true"></span>
+    </div>
+    <h1 id="inicio-titulo" class="cn-inicio-titulo">Seu treino, do plano à linha de chegada.</h1>
+    <p class="cn-inicio-sub">Seu treinador prescreve, você corre no seu ritmo e registra, ele avalia. Tudo num lugar só,
+        sem treino perdido no WhatsApp.</p>
+    <div class="d-grid gap-2 cn-inicio-acoes">
         <a class="btn btn-primary btn-lg" asp-page="/Account/Register">Criar conta</a>
         <a class="btn btn-outline-secondary btn-lg" asp-page="/Account/Login">Já tenho conta</a>
     </div>
 </section>
 
-<section class="card mt-4">
+<section class="cn-inicio-bloco" aria-labelledby="sec-zona">
+    <div class="cn-inicio-texto">
+        <p class="cn-section-title">Treino por zona</p>
+        <h2 class="h4 cn-inicio-h" id="sec-zona">O treino já chega no seu pace.</h2>
+        <p>O treinador prescreve por zona, de <span class="cn-zone cn-zone-z1">Z1</span> a <span class="cn-zone cn-zone-z5">Z5</span>.
+            O app mostra cada passo com o pace e a frequência cardíaca das <strong>suas</strong> zonas.</p>
+        <p class="text-muted mb-0">Atualizou o limiar? Os treinos que vêm pela frente acompanham, sem o treinador refazer nada.</p>
+    </div>
+    <figure class="cn-inicio-print">
+        <img src="~/img/inicio/treino-zona.webp" asp-append-version="true" width="358" height="458" decoding="async"
+             alt="Tela do treino Intervalado 6 × 800 m: aquecimento em Z1–Z2 a mais de 5:19/km, seis tiros de 800 m em Z5 abaixo de 4:37/km com recuperação de 2 minutos, e desaquecimento em Z1." />
+        <figcaption>Um intervalado como o atleta vê, com as zonas dele.</figcaption>
+    </figure>
+</section>
+
+<section class="cn-inicio-circuito" aria-labelledby="sec-circuito">
+    <p class="cn-section-title">Do treino à avaliação</p>
+    <h2 class="h4 cn-inicio-h" id="sec-circuito">Todo treino volta para o treinador.</h2>
+
+    <ol class="cn-inicio-passos">
+        <li class="cn-inicio-passo">
+            <span class="cn-inicio-num" aria-hidden="true">1</span>
+            <div class="cn-inicio-passo-txt">
+                <h3 class="h5">Treino</h3>
+                <p class="mb-0">O treinador monta o treino uma vez e envia para um atleta, para vários ou para um grupo.
+                    Cada atleta recebe a sua cópia, que pode ser ajustada sem mexer nas outras.</p>
+            </div>
+        </li>
+        <li class="cn-inicio-passo">
+            <span class="cn-inicio-num" aria-hidden="true">2</span>
+            <div class="cn-inicio-passo-txt">
+                <h3 class="h5">Registro</h3>
+                <p>Depois de correr, o atleta registra distância, tempo, esforço (RPE), sensação, dor e comentário,
+                    com até 5 fotos.</p>
+                <figure class="cn-inicio-print mb-0">
+                    <img src="~/img/inicio/registro.webp" asp-append-version="true" width="358" height="362" loading="lazy" decoding="async"
+                         alt="Registro de uma rodagem: 8,2 km em 47:30, pace médio de 5:48/km, RPE 6 moderado, carga de 285, dor relatada na panturrilha esquerda com intensidade 3 de 10 e o comentário: Bom treino, ritmo confortável." />
+                </figure>
+            </div>
+        </li>
+        <li class="cn-inicio-passo">
+            <span class="cn-inicio-num" aria-hidden="true">3</span>
+            <div class="cn-inicio-passo-txt">
+                <h3 class="h5">Avaliação</h3>
+                <p>O treinador vê o registro, dá nota e comenta. Dor relatada vira alerta para ele, e a conversa sobre
+                    o treino fica guardada junto dele.</p>
+                <figure class="cn-inicio-print mb-0">
+                    <img src="~/img/inicio/avaliacao.webp" asp-append-version="true" width="358" height="173" loading="lazy" decoding="async"
+                         alt="Avaliação do treinador com 4 de 5 estrelas e o comentário: Boa rodagem, ritmo bem controlado. Fica de olho na panturrilha: se a dor voltar, me avisa antes do intervalado." />
+                </figure>
+            </div>
+        </li>
+    </ol>
+    <p class="small text-muted mt-3 mb-0">Telas reais do app, com dados de teste.</p>
+</section>
+
+<section class="card cn-inicio-instalar" id="instalar" aria-labelledby="sec-instalar" data-cn-instalar-secao>
     <div class="card-body">
-        <h2 class="h5"><i class="bi bi-phone" aria-hidden="true"></i> Instale o app</h2>
-        <p class="mb-1"><strong>Android (Chrome):</strong> menu ⋮ → <em>Instalar app</em>.</p>
-        <p class="mb-0"><strong>iPhone (Safari):</strong> botão Compartilhar → <em>Adicionar à Tela de Início</em>.</p>
+        <h2 class="h5" id="sec-instalar"><i class="bi bi-phone text-muted" aria-hidden="true"></i> Instale o app</h2>
+        <p class="mb-3">Fica na tela de início do celular, abre em tela cheia e mostra os treinos da semana mesmo com
+            sinal fraco. Sem passar pela loja.</p>
+
+        @* Android/Chrome: o instalar.js mostra o botão quando o navegador oferece a instalação (beforeinstallprompt).
+           iPhone: o mesmo botão abre o passo a passo do Safari. *@
+        <button type="button" class="btn btn-outline-secondary btn-wide w-100" data-cn-instalar hidden
+                aria-controls="instalar-ios" data-cn-sem-carregando>
+            <i class="bi bi-download" aria-hidden="true"></i> Instalar
+        </button>
+
+        <div id="instalar-ios" class="cn-inicio-ios" data-cn-instalar-ios hidden>
+            <p class="fw-semibold mb-2">No iPhone, pelo Safari:</p>
+            <ol class="cn-inicio-ios-passos">
+                <li><i class="bi bi-box-arrow-up" aria-hidden="true"></i>
+                    <span>Toque em <strong>Compartilhar</strong>, na barra do Safari.</span></li>
+                <li><i class="bi bi-plus-square" aria-hidden="true"></i>
+                    <span>Role a lista e toque em <strong>Adicionar à Tela de Início</strong>.</span></li>
+                <li><img src="~/icons/icon-192.png" width="24" height="24" alt="" />
+                    <span>Toque em <strong>Adicionar</strong>. O ícone do CN Endurance aparece na sua tela.</span></li>
+            </ol>
+            <p class="small text-muted mb-0">Não achou a opção? Abra esta página no Safari. As notificações no iPhone
+                só funcionam com o app instalado (iOS 16.4 ou mais novo).</p>
+        </div>
+
+        @* Sem JavaScript ou em navegador sem instalação automática: as instruções de sempre. *@
+        <div data-cn-instalar-manual>
+            <p class="mb-1"><strong>Android (Chrome):</strong> menu <i class="bi bi-three-dots-vertical" aria-hidden="true"></i><span class="visually-hidden">(três pontos)</span> → <em>Instalar app</em>.</p>
+            <p class="mb-0"><strong>iPhone (Safari):</strong> <i class="bi bi-box-arrow-up" aria-hidden="true"></i> Compartilhar → <em>Adicionar à Tela de Início</em>.</p>
+        </div>
     </div>
 </section>
+
+@section Scripts { <script src="~/js/instalar.js" asp-append-version="true"></script> }
