@@ -26,12 +26,21 @@ Com rede ruim o botão não dá retorno visual e o usuário toca de novo (envio 
 - [x] Toast de erro em falha de requisição htmx (`htmx:responseError` / `htmx:sendError`): "Sem conexão. Tente de novo."
 - [x] Subir versão (MINOR) e `CHANGELOG.md`.
 
-## 2. Movimento sutil `[~]`
+## 2. Movimento sutil `[x]`
+
+> Concluído na branch `ui-movimento` (versão sobe junto com o resto, no `master`). Tudo em `wwwroot/css/site.css`
+> e `wwwroot/js/site.js`; detalhes em `DESIGN.md` › Movimento. Pendente: conferir em aparelho real (Android Chrome
+> e iPhone Safari, onde só o fade dos detalhes e a View Transition do Safari 18.2+ valem).
 
 - [x] Transições curtas (150–180ms) no conteúdo trocado pelo htmx e no toast (0.7.0).
-- [ ] Realce de item novo e abrir/fechar de detalhes.
-- [x] `prefers-reduced-motion` desligando as animações (0.7.0).
-- [ ] Avaliar View Transitions API entre páginas para sensação de app nativo no PWA.
+- [x] Realce de item novo e abrir/fechar de detalhes.
+      → `.cn-realce` (tinta de laranja ou verde que some em ~1 s) por `data-cn-chave`/`data-cn-realce`/`cnRealce`:
+      comentário enviado, membro do grupo, item do plano, solicitação decidida, treino remarcado no calendário.
+      `<details>` abre e fecha em 180 ms via `::details-content` (sem suporte, abre seco). Não há colapso do
+      Bootstrap nas páginas.
+- [x] `prefers-reduced-motion` desligando as animações (0.7.0; vale para tudo acima).
+- [x] View Transitions API entre páginas: `@view-transition { navigation: auto }`, fade de 160 ms com barra
+      superior e navegação paradas. Nas trocas do htmx, não (já têm o fade próprio e a transição travaria o toque).
 
 ## 3. Tela "Hoje" do atleta `[x]`
 
