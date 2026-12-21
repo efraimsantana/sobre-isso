@@ -552,3 +552,58 @@ a:not(.btn):focus-visible, summary:focus-visible {
 .cn-confirm-texto { margin: 0 0 1.25rem; font-size: 1rem; line-height: 1.45; }
 .cn-confirm-acoes { display: flex; gap: .5rem; }
 .cn-confirm-acoes .btn { flex: 1; min-height: var(--cn-touch); }
+
+/* ---------- Requisição em andamento (site.js) ---------- */
+/* O botão tocado ganha um spinner no lugar do ícone e mantém a cor cheia (o .65 do disabled tiraria o contraste
+   do texto preto sobre o laranja); os outros botões do formulário ficam com o disabled normal. */
+.btn.cn-carregando, .btn.cn-carregando:disabled { opacity: 1; cursor: progress; }
+.btn.cn-carregando > .bi { display: none; }
+.btn.cn-carregando::before {
+  content: ""; flex: none; width: 1em; height: 1em;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: cn-giro .7s linear infinite;
+}
+@keyframes cn-giro { to { transform: rotate(360deg); } }
+/* Movimento reduzido: o spinner continua (é o único sinal de que algo acontece), só mais lento. */
+@media (prefers-reduced-motion: reduce) {
+  .btn.cn-carregando::before { animation-duration: 1.6s; }
+}
+
+/* ---------- Toast (site.js → cnToast; região no _Layout) ---------- */
+/* Plano como o resto: tinta de status, borda da mesma cor e ícone colorido (nunca só cor), sem sombra.
+   No celular fica logo acima da navegação inferior; no desktop, no pé da tela. Acima do modal do calendário. */
+.cn-toasts {
+  position: fixed; z-index: 1090; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--cn-bottom-nav-h) + env(safe-area-inset-bottom) + .75rem);
+  width: min(28rem, calc(100vw - 2rem));
+  display: flex; flex-direction: column; gap: .5rem; pointer-events: none;
+}
+.cn-no-nav ~ .cn-toasts { bottom: calc(env(safe-area-inset-bottom) + 1rem); }
+@media (min-width: 992px) { .cn-toasts { bottom: 1.5rem; } }
+.cn-toast {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: .625rem;
+  padding: .25rem .25rem .25rem .875rem; min-height: var(--cn-touch);
+  background: var(--cn-surface-2); color: var(--cn-text);
+  border: 1px solid var(--cn-border-strong); border-radius: var(--cn-radius);
+  font-size: var(--cn-fs-meta); line-height: 1.4;
+}
+.cn-toast > .bi { flex: none; font-size: 1.125rem; }
+.cn-toast-msg { flex: 1; padding-block: .5rem; text-wrap: pretty; }
+.cn-toast .btn-close { flex: none; width: var(--cn-touch); height: var(--cn-touch); padding: 0; background-size: .75rem; }
+.cn-toast-sucesso { background: var(--cn-success-bg); border-color: var(--cn-success-line); }
+.cn-toast-sucesso > .bi { color: var(--cn-success); }
+.cn-toast-erro { background: var(--cn-danger-bg); border-color: var(--cn-danger-line); }
+.cn-toast-erro > .bi { color: var(--cn-danger-text); }
+
+/* ---------- Transições curtas (150–200 ms) ---------- */
+/* Toast entra subindo 6px e sai desbotando; conteúdo trocado pelo htmx (site.js marca .cn-entrando) aparece
+   com um fade curto. Com movimento reduzido nada anima: troca seca. */
+@media (prefers-reduced-motion: no-preference) {
+  .cn-toast { animation: cn-toast-entra .18s ease-out; }
+  .cn-toast-saindo { animation: cn-toast-sai .15s ease-in forwards; }
+  .cn-entrando { animation: cn-entra .18s ease-out; }
+}
+@keyframes cn-toast-entra { from { opacity: 0; transform: translateY(6px); } }
+@keyframes cn-toast-sai { to { opacity: 0; transform: translateY(4px); } }
+@keyframes cn-entra { from { opacity: 0; transform: translateY(2px); } }

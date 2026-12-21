@@ -1,4 +1,5 @@
 using CnEndurance.Web.Features.Feedback;
+using CnEndurance.Web.Infrastructure;
 using CnEndurance.Web.Infrastructure.Auth;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -37,6 +38,7 @@ public class DetailModel(WorkoutFeedbackService feedback, PhotoService fotos, IC
             var w = await feedback.FindForDetailsAsync(me.Id, id, ct);
             if (w is null) return NotFound();
             var lista = await feedback.CommentsAsync(me.Id, w, ct);
+            if (r.Ok) Response.Toast("Comentário enviado.");
             return Partial("_FeedbackConversation", new ConversaVm(id, lista, true, r.Ok ? null : r.Erros.Values.FirstOrDefault()));
         }
         if (!r.Ok) StatusMessage = "Erro: " + r.Erros.Values.FirstOrDefault();

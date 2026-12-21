@@ -52,6 +52,14 @@
   const input = document.getElementById('cn-fb-fotos');
   const status = document.getElementById('cn-fb-fotos-status');
   if (!fotosForm || !input) return;
+  const botao = fotosForm.querySelector('label[for="cn-fb-fotos"]');
+  // Enquanto prepara e envia: campo travado e spinner no botão "Adicionar fotos" (sem segundo envio por cima).
+  const ocupado = (sim) => {
+    input.disabled = sim;
+    if (!botao) return;
+    botao.classList.toggle('disabled', sim);
+    if (sim) window.cnCarregando?.marcar(botao); else window.cnCarregando?.desmarcar(botao);
+  };
   const MAX_LADO = 1600;
   const max = parseInt(fotosForm.dataset.max || '5', 10);
   const maxBytes = parseInt(fotosForm.dataset.maxBytes || '10485760', 10);
@@ -81,7 +89,9 @@
     if (arquivos.length === 0) return;
     const erros = [];
     if (arquivos.length > max) erros.push(`Só cabem mais ${max} foto(s) neste treino.`);
+    status.className = 'small mt-1';
     status.textContent = 'Preparando fotos…';
+    ocupado(true);
     const data = new FormData(fotosForm);
     data.delete('fotosEnviadas');
     let n = 0;
@@ -91,17 +101,24 @@
       data.append('fotosEnviadas', c, c.name);
       n++;
     }
-    if (n === 0) { status.textContent = erros.join(' '); status.className = 'small mt-1 text-danger'; input.value = ''; return; }
+    if (n === 0) { status.textContent = erros.join(' '); status.className = 'small mt-1 text-danger'; ocupado(false); input.value = ''; return; }
     status.textContent = `Enviando ${n} foto(s)…` + (erros.length ? ' ' + erros.join(' ') : '');
     try {
-      // Cabeçalho X-CN-Fetch: o servidor grava a mensagem (TempData) e responde 204; recarregamos a página para mostrá-la.
+      // Cabeçalho X-CN-Fetch: o servidor grava a mensagem (TempData) e responde 204; recarregamos a página, que a
+      // mostra como toast. O botão segue travado até a página nova chegar.
       const resp = await fetch(fotosForm.action, { method: 'POST', body: data, credentials: 'same-origin', headers: { 'X-CN-Fetch': '1' } });
       if (!resp.ok) throw new Error(String(resp.status));
       window.location.hash = 'fotos';
       window.location.reload();
-    } catch {
+    } catch (err) {
       status.textContent = 'Não deu para enviar agora. Confira a conexão e tente de novo.';
       status.className = 'small mt-1 text-danger';
+      // Falha de rede chega como TypeError do fetch; resposta de erro do servidor, como Error(status).
+      window.cnToast?.(err instanceof TypeError
+        ? 'Sem conexão. As fotos não foram enviadas; tente de novo.'
+        : 'Não deu para enviar as fotos agora. Tente de novo.', 'erro');
+      ocupado(false);
+      input.value = '';
     }
   });
 })();

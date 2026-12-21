@@ -102,3 +102,205 @@ document.addEventListener('change', (e) => {
     botaoOk.focus();
   });
 })();
+
+// Requisição em andamento ("Funcionar na rua"): com rede ruim o toque não pode ficar sem resposta nem virar envio
+// duplo. Enquanto a requisição corre, os botões de envio ficam desabilitados e o botão tocado mostra um spinner
+// (.cn-carregando + aria-busy). Vale para htmx e para POST de formulário comum, sem marcar nada nas páginas.
+// - <button data-cn-carregando-texto="Salvando…"> troca o rótulo enquanto carrega.
+// - <form data-cn-sem-carregando> fica de fora (ex.: formulário que baixa arquivo e não navega).
+window.cnCarregando = (function () {
+  const presos = new WeakMap(); // elemento que disparou → botões desabilitados
+
+  function botoesDeEnvio(form) {
+    return Array.from(form.elements).filter((el) =>
+      (el instanceof HTMLButtonElement && el.type === 'submit') ||
+      (el instanceof HTMLInputElement && (el.type === 'submit' || el.type === 'image')));
+  }
+
+  function marcar(botao) {
+    if (!botao || botao.classList.contains('cn-carregando')) return;
+    botao.classList.add('cn-carregando');
+    botao.setAttribute('aria-busy', 'true');
+    const texto = botao.dataset.cnCarregandoTexto;
+    if (texto && botao instanceof HTMLButtonElement) {
+      botao.dataset.cnRotulo = botao.innerHTML;
+      botao.textContent = texto;
+    }
+  }
+
+  function desmarcar(botao) {
+    botao.classList.remove('cn-carregando');
+    botao.removeAttribute('aria-busy');
+    if (botao.dataset.cnRotulo !== undefined) {
+      botao.innerHTML = botao.dataset.cnRotulo;
+      delete botao.dataset.cnRotulo;
+    }
+  }
+
+  function prender(chave, botoes, tocado) {
+    if (presos.has(chave)) return;
+    const lista = botoes.filter((b) => !b.disabled);
+    const marcado = tocado || lista[0];
+    lista.forEach((b) => { b.disabled = true; b.dataset.cnPreso = ''; });
+    marcar(marcado);
+    presos.set(chave, { lista, marcado });
+  }
+
+  function soltar(chave) {
+    const p = presos.get(chave);
+    if (!p) return;
+    presos.delete(chave);
+    p.lista.forEach((b) => { b.disabled = false; delete b.dataset.cnPreso; });
+    if (p.marcado) desmarcar(p.marcado);
+  }
+
+  // htmx: o htmx já leu os valores do formulário antes do beforeRequest, então desabilitar aqui não tira campos.
+  // Só form e botão travam; campo com hx-trigger="change" (editor de passos, busca) não perde o foco.
+  document.addEventListener('htmx:beforeRequest', (e) => {
+    const elt = e.detail.elt;
+    if (!(elt instanceof Element) || elt.closest('[data-cn-sem-carregando]')) return;
+    if (elt instanceof HTMLFormElement) {
+      const sub = e.detail.requestConfig?.triggeringEvent?.submitter;
+      prender(elt, botoesDeEnvio(elt), sub);
+    } else if (elt instanceof HTMLButtonElement || elt.classList.contains('btn')) {
+      prender(elt, elt instanceof HTMLButtonElement ? [elt] : [], elt);
+    }
+  });
+  ['htmx:afterRequest', 'htmx:sendError', 'htmx:timeout', 'htmx:sendAbort'].forEach((ev) =>
+    document.addEventListener(ev, (e) => soltar(e.detail.elt)));
+
+  // POST/GET comum: depois da confirmação (data-cn-confirm) e da validação, que cancelam o submit antes daqui.
+  // Desabilita no próximo tique: um botão desabilitado já no submit sai dos dados enviados (name/value do
+  // botão, ex.: seletor de modo Atleta/Treinador).
+  document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (e.defaultPrevented || !(form instanceof HTMLFormElement)) return;
+    if (form.method === 'dialog' || form.hasAttribute('data-cn-sem-carregando')) return;
+    if ((e.submitter?.formTarget || form.target || '_self') !== '_self') return;
+    const sub = e.submitter;
+    setTimeout(() => prender(form, botoesDeEnvio(form), sub), 0);
+  });
+
+  // Voltar pelo navegador restaura a página do cache (bfcache) como estava: com os botões travados.
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    document.querySelectorAll('[data-cn-preso]').forEach((b) => { b.disabled = false; delete b.dataset.cnPreso; });
+    document.querySelectorAll('.cn-carregando').forEach(desmarcar);
+  });
+
+  return { prender, soltar, marcar, desmarcar };
+})();
+
+// Toast curto (região #cn-toasts do _Layout, ver Infrastructure/Toasts.cs): window.cnToast(msg, 'sucesso'|'erro').
+// Chega de três jeitos: mensagem de sucesso do TempData já renderizada no layout; evento "cn:toast" do cabeçalho
+// HX-Trigger; e falha de requisição htmx. Sucesso some em ~4,5 s, erro em ~7 s; pausa com o dedo/mouse ou o foco
+// em cima. A região é aria-live="polite"; o erro entra com role="alert".
+window.cnToast = (function () {
+  const MAX = 3;
+  const ICONES = { sucesso: 'bi-check-circle-fill', erro: 'bi-exclamation-triangle-fill' };
+  const regiao = () => document.getElementById('cn-toasts');
+
+  function fechar(t) {
+    if (!t || !t.isConnected || t.classList.contains('cn-toast-saindo')) return;
+    clearTimeout(t._cnTimer);
+    const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduzido) { t.remove(); return; }
+    t.classList.add('cn-toast-saindo');
+    t.addEventListener('animationend', () => t.remove(), { once: true });
+    setTimeout(() => t.remove(), 400); // garantia se a animação não rodar
+  }
+
+  function agendar(t) {
+    const ms = t.classList.contains('cn-toast-erro') ? 7000 : 4500;
+    clearTimeout(t._cnTimer);
+    t._cnTimer = setTimeout(() => fechar(t), ms);
+  }
+
+  function preparar(t) {
+    const pausar = () => clearTimeout(t._cnTimer);
+    const seguir = () => { if (!t.matches(':hover, :focus-within')) agendar(t); };
+    t.addEventListener('pointerenter', pausar);
+    t.addEventListener('pointerleave', seguir);
+    t.addEventListener('focusin', pausar);
+    t.addEventListener('focusout', seguir);
+    agendar(t);
+  }
+
+  function mostrar(msg, tipo) {
+    const r = regiao();
+    if (!r || !msg) return;
+    tipo = tipo === 'erro' ? 'erro' : 'sucesso';
+    // A mesma mensagem já na tela (ex.: dois toques sem rede): só reinicia o tempo dela.
+    const igual = Array.from(r.children).find((t) => t.dataset.cnMsg === msg && !t.classList.contains('cn-toast-saindo'));
+    if (igual) { agendar(igual); return; }
+    const t = document.createElement('div');
+    t.className = 'cn-toast cn-toast-' + tipo;
+    t.dataset.cnMsg = msg;
+    if (tipo === 'erro') t.setAttribute('role', 'alert');
+    const ico = document.createElement('i');
+    ico.className = 'bi ' + ICONES[tipo];
+    ico.setAttribute('aria-hidden', 'true');
+    const texto = document.createElement('div');
+    texto.className = 'cn-toast-msg';
+    texto.textContent = msg;
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'btn-close';
+    x.setAttribute('aria-label', 'Fechar aviso');
+    x.dataset.cnToastFechar = '';
+    t.append(ico, texto, x);
+    r.appendChild(t);
+    while (r.children.length > MAX) r.firstElementChild.remove();
+    preparar(t);
+  }
+
+  document.addEventListener('click', (e) => {
+    const x = e.target.closest?.('[data-cn-toast-fechar]');
+    if (x) fechar(x.closest('.cn-toast'));
+  });
+
+  // Toast vindo do servidor no carregamento: o leitor de tela não anuncia o que já estava na região ao abrir a
+  // página, então o texto sai e volta (agora como mudança da região viva).
+  document.querySelectorAll('[data-cn-toast-inicial]').forEach((t) => {
+    const msg = t.querySelector('.cn-toast-msg')?.textContent.trim();
+    t.remove();
+    setTimeout(() => mostrar(msg, 'sucesso'), 150);
+  });
+
+  // HX-Trigger: {"cn:toast": {"msg": "…", "tipo": "sucesso"}}
+  document.addEventListener('cn:toast', (e) => mostrar(e.detail?.msg, e.detail?.tipo));
+
+  // Falha de requisição htmx. Só para ações da pessoa (verbo diferente de GET ou disparadas por botão, link, campo
+  // ou formulário): o contador de notificações, que consulta sozinho a cada minuto, não enche a tela de avisos sem
+  // rede. data-cn-sem-toast desliga para um trecho que já mostra o erro do seu jeito.
+  function acaoDaPessoa(d) {
+    const elt = d.elt;
+    if (!(elt instanceof Element) || elt.closest('[data-cn-sem-toast]')) return false;
+    const verbo = (d.requestConfig?.verb || 'get').toLowerCase();
+    return verbo !== 'get' || elt.matches('button, a, input, select, textarea, form, .btn');
+  }
+  function falhaHttp(status) {
+    if (status === 404) return 'Isso não está mais disponível. Atualize a página.';
+    if (status === 429) return 'Muitas tentativas seguidas. Espere um pouco e tente de novo.';
+    if (status === 401 || status === 403) return 'Sua sessão expirou. Entre de novo.';
+    return 'Não deu para concluir agora. Tente de novo.';
+  }
+  document.addEventListener('htmx:responseError', (e) => {
+    if (acaoDaPessoa(e.detail)) mostrar(falhaHttp(e.detail.xhr?.status), 'erro');
+  });
+  ['htmx:sendError', 'htmx:timeout'].forEach((ev) => document.addEventListener(ev, (e) => {
+    if (acaoDaPessoa(e.detail)) mostrar('Sem conexão. Tente de novo.', 'erro');
+  }));
+
+  return mostrar;
+})();
+
+// Conteúdo trocado pelo htmx entra com um fade curto (.cn-entrando, 180 ms em site.css; nada com movimento
+// reduzido). htmx:load dispara em cada nó novo; o do carregamento da página (body) fica de fora, e também
+// trechos com data-cn-sem-transicao.
+document.addEventListener('htmx:load', (e) => {
+  const el = e.detail?.elt;
+  if (!(el instanceof HTMLElement) || el === document.body || el.closest('[data-cn-sem-transicao]')) return;
+  el.classList.add('cn-entrando');
+  el.addEventListener('animationend', () => el.classList.remove('cn-entrando'), { once: true });
+});

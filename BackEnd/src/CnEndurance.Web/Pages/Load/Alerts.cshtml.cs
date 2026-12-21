@@ -1,4 +1,5 @@
 using CnEndurance.Web.Features.Load;
+using CnEndurance.Web.Infrastructure;
 using CnEndurance.Web.Infrastructure.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,7 +22,11 @@ public class AlertsModel(ILoadAlertService alertas, ICurrentUser me) : PageModel
     public async Task<IActionResult> OnPostResolverAsync(Guid alertId, CancellationToken ct)
     {
         if (!await alertas.ResolveAsync(me.Id, alertId, ct)) return NotFound();
-        if (Request.Headers.ContainsKey("HX-Request")) return Content("", "text/html");
+        if (Request.Headers.ContainsKey("HX-Request"))
+        {
+            Response.Toast("Alerta resolvido.");
+            return Content("", "text/html");
+        }
         var volta = Request.Headers.Referer.ToString();
         return Url.IsLocalUrl(volta) ? LocalRedirect(volta) : RedirectToPage();
     }

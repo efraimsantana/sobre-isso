@@ -28,6 +28,11 @@ public class CoachingGroupTests(AppFixture app)
         Assert.Equal(HttpStatusCode.Redirect, criar.StatusCode);
         var grupo = await app.WithScopeAsync(sp => sp.GetRequiredService<AppDbContext>().AthleteGroups.AsNoTracking().SingleAsync(g => g.CoachId == coach.Id));
         Assert.Equal("#22C55E", grupo.Cor);
+        // A mensagem de sucesso (TempData) chega como toast na região do layout, não como alerta na página.
+        var aposCriar = await cli.GetStringAsync(criar.Headers.Location!.ToString());
+        Assert.Contains("cn-toast-sucesso", aposCriar);
+        Assert.Contains("criado. Agora adicione os atletas.", aposCriar);
+        Assert.DoesNotContain("alert-success", aposCriar);
 
         // Adicionar via htmx (devolve só o bloco de membros).
         var req = new HttpRequestMessage(HttpMethod.Post, $"/grupos/{grupo.Id}?handler=Adicionar");
@@ -40,6 +45,8 @@ public class CoachingGroupTests(AppFixture app)
         var parcial = await add.Content.ReadAsStringAsync();
         Assert.Contains("grupo-membros", parcial);
         Assert.DoesNotContain("<html", parcial);
+        // Toast de confirmação no HX-Trigger (acentos escapados: cabeçalho só ASCII).
+        Assert.Contains("cn:toast", add.Headers.GetValues("HX-Trigger").Single());
 
         // Atleta sem vínculo não entra (404).
         var semV = await cli.PostComTokenAsync($"/grupos/{grupo.Id}", $"/grupos/{grupo.Id}?handler=Adicionar",

@@ -95,6 +95,7 @@ public class TreinadoresModel(SolicitacaoTreinadorService solicitacoes, FotoPerf
         if (Request.Headers.ContainsKey("HX-Request"))
         {
             var foto = item is null ? null : await fotos.UrlAsync(item.FotoPerfilKey, ct);
+            if (erro is null) Response.Toast(recusar ? "Solicitação recusada." : "Solicitação aprovada. O usuário agora é treinador.");
             return Partial("_SolicitacaoItem", new SolicitacaoCardModel(id, item, foto, agora, erro));
         }
         StatusMessage = erro is null

@@ -113,3 +113,12 @@
   text-transform: uppercase; letter-spacing: .06em;
   background: var(--cn-brand); color: var(--cn-on-brand); border-radius: 999px; padding: .1rem .45rem;
 }
+
+/* Remarcação em andamento (calendar.js): treino esmaecido com spinner, sem arrastar de novo até o servidor responder. */
+#cn-calendar .cn-fc-salvando { opacity: .6; cursor: progress; }
+#cn-calendar .cn-fc-salvando .cn-fc-ev::after {
+  content: ""; display: inline-block; flex: none; width: .8em; height: .8em;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: cn-giro .7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { #cn-calendar .cn-fc-salvando .cn-fc-ev::after { animation-duration: 1.6s; } }

@@ -108,8 +108,18 @@
       { target: '#cn-cal-detalhe', swap: 'innerHTML' });
   }
 
+  // Enquanto o servidor confirma a remarcação, o treino fica esmaecido (com spinner) e não arrasta de novo.
+  // Pelas props do evento, não pelo info.el: o FullCalendar redesenha o elemento a cada setProp.
+  function salvando(info, sim) {
+    var ev = info.event;
+    var classes = ev.classNames.filter(function (c) { return c !== 'cn-fc-salvando'; });
+    ev.setProp('classNames', sim ? classes.concat('cn-fc-salvando') : classes);
+    ev.setProp('startEditable', !sim);
+  }
+
   function remarcar(info) {
     var p = info.event.extendedProps;
+    salvando(info, true);
     var body = new URLSearchParams();
     body.set('workoutId', p.workoutId);
     body.set('data', info.event.startStr.substring(0, 10));
@@ -128,15 +138,22 @@
       if (!r.ok) throw new Error('Não foi possível remarcar agora. Tente de novo em instantes.');
       return r.json();
     }).then(function (j) {
+      salvando(info, false);
       if (!j.ok) {
         info.revert();
         aviso((j.erros || []).join(' ') || 'Não foi possível remarcar.', 'danger');
         return;
       }
       if (j.avisos && j.avisos.length) aviso('Treino remarcado. ' + j.avisos.join(' '), 'warning');
-      else aviso('Treino remarcado para ' + info.event.start.toLocaleDateString('pt-BR') + '.', 'success');
+      else {
+        // Sucesso sem ressalva: toast curto; o aviso fixo na página fica para o que pede leitura (conflito, erro).
+        aviso('');
+        var texto = 'Treino remarcado para ' + info.event.start.toLocaleDateString('pt-BR') + '.';
+        if (window.cnToast) window.cnToast(texto, 'sucesso'); else aviso(texto, 'success');
+      }
       cal.refetchEvents(); // atualiza os avisos de conflito
     }).catch(function (e) {
+      salvando(info, false);
       info.revert();
       // Falha de rede chega como TypeError do fetch, com texto do navegador em inglês.
       aviso(e instanceof TypeError ? 'Sem conexão: o treino voltou para o dia original. Tente de novo quando a internet voltar.' : e.message, 'danger');

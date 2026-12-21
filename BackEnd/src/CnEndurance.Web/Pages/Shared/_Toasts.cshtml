@@ -1,0 +1,13 @@
+@* Região dos toasts (site.js → window.cnToast). Renderizada pelo _Layout depois do corpo da página, então já vê
+   a mensagem de sucesso agendada por _StatusMessage. Sem JS o toast fica visível (no lugar do antigo alerta). *@
+@{ var msg = Toasts.Agendado(Context); }
+<div id="cn-toasts" class="cn-toasts" aria-live="polite">
+    @if (!string.IsNullOrEmpty(msg))
+    {
+        <div class="cn-toast cn-toast-sucesso" data-cn-toast-inicial>
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            <div class="cn-toast-msg">@msg</div>
+            <button type="button" class="btn-close" aria-label="Fechar aviso" data-cn-toast-fechar></button>
+        </div>
+    }
+</div>
