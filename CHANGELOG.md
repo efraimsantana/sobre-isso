@@ -17,6 +17,10 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 - Dia sem treino mostra o próximo treino e atalhos para o calendário e para adicionar um treino, em vez de só uma frase.
 - Sem prova cadastrada, a tela Hoje convida a cadastrar uma para acompanhar a contagem regressiva.
 - Tela Hoje mais limpa: o laranja fica só no botão "Registrar treino"; "Adicionar treino" virou um botão discreto com "+".
+- Nova página inicial: mostra, com telas reais do app, o treino por zona já no seu pace e o caminho treino → registro → avaliação.
+- Botão "Instalar" na página inicial: no Android abre a instalação do navegador; no iPhone mostra o passo a passo do Safari.
+- Segurando o ícone do app instalado aparecem os atalhos "Hoje" e "Registrar".
+- A instalação no Android mostra capturas de tela do app.
 
 ## [0.7.0] - 2026-12-20
 

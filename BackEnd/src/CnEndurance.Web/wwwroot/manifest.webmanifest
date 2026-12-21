@@ -14,5 +14,37 @@
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
     { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Treino de hoje",
+      "short_name": "Hoje",
+      "description": "Abrir o treino do dia",
+      "url": "/hoje",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Registrar treino",
+      "short_name": "Registrar",
+      "description": "Registrar um treino feito",
+      "url": "/registrar",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/img/inicio/tela-treino.webp",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Treino por zona já convertido para o pace e a frequência cardíaca do atleta"
+    },
+    {
+      "src": "/img/inicio/tela-registro.webp",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Treino registrado pelo atleta: distância, tempo, pace, esforço e sensação"
+    }
   ]
 }

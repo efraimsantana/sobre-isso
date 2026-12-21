@@ -53,23 +53,32 @@ Arquivo: `BackEnd/src/CnEndurance.Web/Pages/Calendar/Today.cshtml`.
       → sem treino hoje: próximo treino (mesmo além de 7 dias) + "Calendário" e "Adicionar treino"; sem prova:
       convite para cadastrar em Provas e ver a contagem.
 
-## 4. Página inicial pública `[ ]`
+## 4. Página inicial pública `[x]`
 
-Arquivo: `BackEnd/src/CnEndurance.Web/Pages/Index.cshtml` (hoje: logo + 2 botões + instruções de instalação).
+> Feito na branch `ui-inicio-pwa` (versão sobe junto com o resto, no `master`). Página em `Pages/Index.cshtml`,
+> estilo em `wwwroot/css/inicio.css`, botão em `wwwroot/js/instalar.js`. Prints em `wwwroot/img/inicio/*.webp`,
+> capturados do app rodando com os dados de dev (atleta/treinador do `DevSeeder`), viewport 390×844 @2x, WebP
+> sem perdas. Para atualizar, capture de novo nas mesmas telas (`/registrar/{id}`, `/treinos/{id}/execucao`) e
+> mantenha os nomes. Pendente: conferir a instalação em aparelho real (Android Chrome e iPhone Safari).
 
-- [ ] Mostrar o que o app faz com prints reais (treino por zona resolvido no pace do atleta; circuito
+- [x] Mostrar o que o app faz com prints reais (treino por zona resolvido no pace do atleta; circuito
       treino → registro → avaliação), usando a faixa `.cn-stripes`. **Não fabricar** depoimentos nem números
       (`PRODUCT.md` › Evidence on Hand).
-- [ ] Botão "Instalar" de verdade (`beforeinstallprompt` no Android; guia visual no iOS) no lugar do texto fixo.
+- [x] Botão "Instalar" de verdade (`beforeinstallprompt` no Android; guia visual no iOS) no lugar do texto fixo.
+      Sem JavaScript ou em navegador sem instalação, ficam as instruções manuais; com o app já instalado, a seção some.
 
-## 5. Experiência de PWA `[ ]`
+## 5. Experiência de PWA `[~]`
 
 Arquivo: `BackEnd/src/CnEndurance.Web/wwwroot/manifest.webmanifest` e `wwwroot/sw.js`.
 
-- [ ] `shortcuts` no manifest (Hoje, Registrar) ao segurar o ícone.
-- [ ] `screenshots` no manifest (instalação mais rica no Android).
-- [ ] Aviso de offline ("Você está offline — mostrando dados salvos").
-- [ ] Pull-to-refresh em Hoje e Calendário.
+- [x] `shortcuts` no manifest (Hoje, Registrar) ao segurar o ícone (branch `ui-inicio-pwa`).
+- [x] `screenshots` no manifest (instalação mais rica no Android): duas capturas `narrow` em
+      `wwwroot/img/inicio/tela-*.webp`. Sem captura `wide` (instalação rica no desktop) por enquanto.
+- [ ] Aviso de offline ("Você está offline — mostrando dados salvos"). Fica para depois.
+- [ ] Pull-to-refresh em Hoje e Calendário. Fica para depois.
+
+O `sw.js` não mudou: os novos arquivos (CSS, JS e imagens da página inicial) já entram no cache sob demanda pela
+regra de assets (cache-first), e a página inicial não faz parte das páginas offline.
 
 ## 6. Acessibilidade e acabamento `[ ]`
 
