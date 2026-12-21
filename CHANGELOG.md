@@ -13,6 +13,8 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+## [0.9.0] - 2026-12-20
+
 - Ao enviar um comentário, adicionar um atleta ao grupo, incluir um treino no plano ou remarcar um treino no calendário, o item novo acende por um instante para você ver onde ele foi parar.
 - "Editar grupo", "Treino prescrito", "Ver números" e outros blocos que abrem e fecham agora deslizam em vez de pular.
 - A troca entre telas ficou mais suave, com as barras de cima e de baixo paradas no lugar.
