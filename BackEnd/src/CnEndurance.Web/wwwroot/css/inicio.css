@@ -1,13 +1,12 @@
 /* Página inicial pública (Pages/Index.cshtml). Usa só tokens --cn-* e classes de site.css. */
 
-/* Hero: logo com a faixa .cn-stripes (site.css) ao lado, sem passar por cima do texto. */
+/* Hero: logo sozinha, no mesmo tamanho da tela de login (.cn-auth-hero img). */
 .cn-inicio-hero {
   padding: 1.5rem 0 2rem;
   border-bottom: 1px solid var(--cn-border);
 }
-.cn-inicio-marca { display: flex; align-items: stretch; gap: 1rem; margin-bottom: 1.5rem; }
-.cn-inicio-logo { display: block; width: 62%; max-width: 240px; height: auto; flex: 0 0 auto; }
-.cn-inicio-faixa { flex: 0 1 120px; min-height: 100%; }
+.cn-inicio-marca { margin-bottom: 1.5rem; }
+.cn-inicio-logo { display: block; max-width: 240px; height: auto; }
 .cn-inicio-titulo { font-size: clamp(2rem, 8vw, 2.5rem); line-height: 1.1; margin-bottom: .75rem; max-width: 16ch; }
 .cn-inicio-sub { font-size: 1.0625rem; color: var(--cn-text-muted); max-width: 34rem; margin-bottom: 1.5rem; }
 .cn-inicio-acoes { max-width: 440px; }
