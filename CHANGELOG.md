@@ -13,6 +13,10 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+## [0.9.2] - 2026-12-21
+
+- Tela de login mais limpa: saiu o título "Entrar" abaixo da logo, que repetia o texto do botão.
+
 ## [0.9.1] - 2026-12-21
 
 - Os limites personalizados das zonas (pace e FC) ficaram fáceis de preencher no celular: cada zona mostra suas faixas "de – até" em linhas, com campos do tamanho certo.
