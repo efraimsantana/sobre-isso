@@ -67,18 +67,33 @@ Arquivo: `BackEnd/src/CnEndurance.Web/Pages/Calendar/Today.cshtml`.
 - [x] Botão "Instalar" de verdade (`beforeinstallprompt` no Android; guia visual no iOS) no lugar do texto fixo.
       Sem JavaScript ou em navegador sem instalação, ficam as instruções manuais; com o app já instalado, a seção some.
 
-## 5. Experiência de PWA `[~]`
+## 5. Experiência de PWA `[x]`
+
+> Aviso de offline e puxar para atualizar feitos na branch `ui-pwa-offline` (entra na próxima versão; ver
+> `CHANGELOG.md` › Não lançado). Código em `wwwroot/js/pwa.js` e `wwwroot/css/pwa.css`; no `_Layout`, só os
+> `<link>`/`<script>` e a região `#cn-offline` dentro da barra superior. Testes: `Integration/PwaOfflineTests`
+> e o E2E `PwaOfflineTests` (rede desligada pelo Playwright; gesto com toques via CDP e `navigator.standalone`
+> simulado). Pendente: conferir em aparelho real (Android Chrome e iPhone Safari instalados), com rede ruim de
+> verdade e com leitor de tela.
 
 Arquivo: `BackEnd/src/CnEndurance.Web/wwwroot/manifest.webmanifest` e `wwwroot/sw.js`.
 
 - [x] `shortcuts` no manifest (Hoje, Registrar) ao segurar o ícone (branch `ui-inicio-pwa`).
 - [x] `screenshots` no manifest (instalação mais rica no Android): duas capturas `narrow` em
       `wwwroot/img/inicio/tela-*.webp`. Sem captura `wide` (instalação rica no desktop) por enquanto.
-- [ ] Aviso de offline ("Você está offline — mostrando dados salvos"). Fica para depois.
-- [ ] Pull-to-refresh em Hoje e Calendário. Fica para depois.
+- [x] Aviso de offline ("Você está offline — mostrando dados salvos."): faixa na barra superior, `aria-live`,
+      ligada pelos eventos `online`/`offline`, por falha de rede do htmx e pelas respostas que o `sw.js` serve do
+      cache (marcadas com `X-CN-Do-Cache` e `data-cn-do-cache` no `<html>`, porque `navigator.onLine` mente no
+      Wi-Fi sem internet). Some quando uma sonda em `/health` responde, com o toast "Conexão de volta.".
+- [x] Pull-to-refresh em Hoje e Calendário, só com o app instalado (`display-mode: standalone`), onde não há o
+      gesto nativo: puxar no topo recarrega a página. Não começa em treino arrastável do FullCalendar, campo ou
+      modal; `overscroll-behavior-y: contain` só nesse modo.
+- [x] `sw.js` (`cn-v3`): `pwa.js`/`pwa.css` no precache; GETs de dados feitos de dentro de Hoje/Calendário
+      (eventos do FullCalendar, detalhe via htmx) passam a ser network-first num cache próprio (`cn-dados`, limpo
+      no logout como `cn-pages`) — antes o Calendário offline abria sem treinos.
 
-O `sw.js` não mudou: os novos arquivos (CSS, JS e imagens da página inicial) já entram no cache sob demanda pela
-regra de assets (cache-first), e a página inicial não faz parte das páginas offline.
+Na branch `ui-inicio-pwa` o `sw.js` não mudou: os arquivos da página inicial entram no cache sob demanda pela regra
+de assets (cache-first), e a página inicial não faz parte das páginas offline.
 
 ## 6. Acessibilidade e acabamento `[ ]`
 

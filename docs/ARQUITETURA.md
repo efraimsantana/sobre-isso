@@ -41,7 +41,7 @@ BackEnd/src/CnEndurance.Web/
   Features/<X>/      serviços/regras da feature + <X>Feature.cs (registro de DI) + README
   Pages/             Razor Pages (raiz). Páginas de uma feature em Pages/<X>/
     Shared/          _Layout, _BottomNav, _ModeSwitcher, _EmConstrucao, _StatusMessage
-  wwwroot/           css/site.css (tokens --cn-*), css/fonts.css, fonts/, icons/, img/, lib/ (bootstrap, bootstrap-icons, htmx, jquery-validation), manifest.webmanifest, sw.js
+  wwwroot/           css/site.css (tokens --cn-*), css/fonts.css, css/pwa.css + js/pwa.js (aviso de offline, puxar para atualizar), fonts/, icons/, img/, lib/ (bootstrap, bootstrap-icons, htmx, jquery-validation), manifest.webmanifest, sw.js
 BackEnd/tests/CnEndurance.Tests/
   Unit/              testes puros
   Integration/       testes com AppFixture (WebApplicationFactory + Postgres + MinIO reais)
@@ -80,6 +80,10 @@ BackEnd/tests/CnEndurance.Tests/
     de erro quando a requisição htmx falha e anima o conteúdo trocado — não marque `hx-indicator`/`hx-disabled-elt`
     à mão. Confirmação: depois de redirect, `[TempData] StatusMessage` de sucesso + `<partial name="_StatusMessage">`
     vira toast; em resposta htmx, `Response.Toast("…")` (`Infrastructure/Toasts.cs`).
+    **Offline:** o `sw.js` guarda as páginas `/hoje` e `/calendario` e os GETs feitos de dentro delas (eventos do
+    FullCalendar, parciais htmx); o que sai do cache por falta de rede vem marcado (`X-CN-Do-Cache`, e
+    `data-cn-do-cache` no `<html>`) e o `pwa.js` liga a faixa "Você está offline". Mudou a lista de `PRECACHE` ou a
+    lógica do `sw.js`? Troque `VERSION`.
 11. **UI:** use os tokens `--cn-*` e classes de `site.css` (`.cn-card-accent`, `.cn-zone .cn-zone-z4`, `.cn-num`, `.btn-primary` = laranja com texto preto). Tema escuro é o padrão. Ícones: Bootstrap Icons (`<i class="bi bi-...">`). Textos em pt-BR, tom direto ("Treino registrado! Seu treinador vai ver em breve.").
 
 ## Banco e migrations
