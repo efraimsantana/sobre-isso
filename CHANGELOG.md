@@ -13,6 +13,14 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+## [0.7.0] - 2026-12-20
+
+- Ao tocar em salvar, enviar ou registrar, o botão mostra que está carregando e fica travado até a resposta: sem envio duplo com internet ruim.
+- Confirmações curtas (ex.: "Treino registrado! Seu treinador vai ver em breve.") aparecem num aviso no pé da tela, que some sozinho.
+- Sem conexão ou com erro numa ação, aparece o aviso "Sem conexão. Tente de novo." em vez de nada acontecer.
+- Envio de fotos do treino e remarcação no calendário mostram que estão em andamento.
+- Conteúdo atualizado na tela entra com uma transição curta (desligada para quem reduz animações no aparelho).
+
 ## [0.6.1] - 2026-12-18
 
 - Hoje, calendário e treinos: depois das 21h o app não mostra mais os treinos de amanhã como se fossem de hoje.
