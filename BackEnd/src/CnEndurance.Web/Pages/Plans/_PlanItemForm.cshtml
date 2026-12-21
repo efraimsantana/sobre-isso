@@ -7,7 +7,8 @@
     var grupos = TiposTreino.GruposFormulario(Modalidades.Habilitadas);
 }
 @inject IModalidades Modalidades
-<div class="cn-plan-cell cn-plan-cell-form" id="@id">
+@* data-cn-chaves: os itens da célula, escondidos enquanto o formulário está aberto, não contam como novos (site.js). *@
+<div class="cn-plan-cell cn-plan-cell-form" id="@id" data-cn-chaves="@(string.Join(" ", c.Itens.Select(i => "pi-" + i.Id)))">
     <div class="cn-plan-day">@PlanDates.RotuloDia(c.Dia) · semana @c.Semana</div>
     @if (Model.Erros.Count > 0)
     {

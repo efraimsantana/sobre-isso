@@ -21,7 +21,9 @@
 else
 {
     var pendente = s.Status == StatusSolicitacaoTreinador.Pendente;
-    <article id="sol-@Model.Id" class="card mb-3 @(pendente ? "cn-card-accent" : null)" aria-labelledby="sol-nome-@Model.Id">
+    @* Decidida pelo htmx: o cartão volta realçado (verde se aprovada). *@
+    <article id="sol-@Model.Id" class="card mb-3 @(pendente ? "cn-card-accent" : null)" aria-labelledby="sol-nome-@Model.Id"
+             data-cn-realce="@(pendente ? null : s.Status == StatusSolicitacaoTreinador.Aprovada ? "sucesso" : "")">
         <div class="card-body">
             <div class="d-flex align-items-start gap-3">
                 <partial name="/Pages/Coaching/_Avatar.cshtml" model="new AvatarModel(s.Nome, Model.FotoUrl, 48)" />

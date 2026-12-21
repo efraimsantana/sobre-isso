@@ -5,7 +5,7 @@
     <div class="cn-plan-day">@PlanDates.RotuloDia(Model.Dia)</div>
     @foreach (var i in Model.Itens.OrderBy(i => i.Ordem))
     {
-        <div class="cn-plan-item" style="--cn-tipo:@TiposTreino.Cor(i.Tipo)">
+        <div class="cn-plan-item" style="--cn-tipo:@TiposTreino.Cor(i.Tipo)" data-cn-chave="pi-@i.Id">
             <div class="cn-plan-item-nome" title="@i.Nome">@i.Nome</div>
             <div class="cn-plan-item-meta text-muted">
                 @TiposTreino.Rotulo(i.Tipo)

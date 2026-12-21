@@ -607,3 +607,19 @@ a:not(.btn):focus-visible, summary:focus-visible {
 @keyframes cn-toast-entra { from { opacity: 0; transform: translateY(6px); } }
 @keyframes cn-toast-sai { to { opacity: 0; transform: translateY(4px); } }
 @keyframes cn-entra { from { opacity: 0; transform: translateY(2px); } }
+
+/* ---------- Realce de item novo ou alterado (site.js → cnRealce) ---------- */
+/* Retorno de "deu certo, é este aqui": o fundo do item acende numa tinta e volta ao normal, sem sombra nem
+   borda. Laranja a baixa opacidade por padrão (some sozinho, então não quebra o Laranja Escasso);
+   .cn-realce-sucesso usa a tinta de status. O acender é seco e o apagar leva ~0,6 s: um realce de 200 ms
+   não seria visto. Opaco (misturado à superfície) para o contraste do texto não depender do fundo. */
+.cn-realce { --cn-realce-cor: color-mix(in srgb, var(--cn-brand) calc(var(--cn-tint) + 8%), var(--cn-surface)); }
+.cn-realce-sucesso { --cn-realce-cor: color-mix(in srgb, var(--cn-success) calc(var(--cn-tint) + 10%), var(--cn-surface)); }
+/* Linha sem raio próprio (item de lista) ganha cantos suaves; especificidade zero: quem tem raio mantém o seu. */
+:where(.cn-realce) { border-radius: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cn-realce { animation: cn-realce 1s ease-out; }
+  .cn-entrando.cn-realce { animation: cn-entra .18s ease-out, cn-realce 1s ease-out; }
+}
+@keyframes cn-realce { 0%, 40% { background-color: var(--cn-realce-cor); } }
+

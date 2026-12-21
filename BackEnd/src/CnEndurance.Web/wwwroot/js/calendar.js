@@ -117,6 +117,12 @@
     ev.setProp('startEditable', !sim);
   }
 
+  // Treino recém-remarcado: realce breve (cnRealce, site.js) no novo dia, também depois do refetch, que redesenha.
+  var remarcado = null;
+  function realcarRemarcado(info) {
+    if (remarcado && info.event.extendedProps.workoutId === remarcado && window.cnRealce) window.cnRealce(info.el);
+  }
+
   function remarcar(info) {
     var p = info.event.extendedProps;
     salvando(info, true);
@@ -151,6 +157,8 @@
         var texto = 'Treino remarcado para ' + info.event.start.toLocaleDateString('pt-BR') + '.';
         if (window.cnToast) window.cnToast(texto, 'sucesso'); else aviso(texto, 'success');
       }
+      remarcado = p.workoutId;
+      setTimeout(function () { remarcado = null; }, 1500);
       cal.refetchEvents(); // atualiza os avisos de conflito
     }).catch(function (e) {
       salvando(info, false);
@@ -200,6 +208,7 @@
       abrirDetalhe(p.workoutId);
     },
     eventDrop: remarcar,
+    eventDidMount: realcarRemarcado,
     // Treinador: prescrever para o atleta; atleta: cadastrar treino próprio no dia.
     dateClick: ds.novo ? function (info) {
       window.location.href = ds.novo + '?data=' + info.dateStr.substring(0, 10);
