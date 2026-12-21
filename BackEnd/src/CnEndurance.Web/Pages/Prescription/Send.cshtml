@@ -81,7 +81,7 @@ else
 
     <div class="d-flex gap-2">
         <button type="submit" class="btn btn-outline-secondary flex-fill" asp-page-handler="Previa"><i class="bi bi-eye"></i> Pré-visualizar</button>
-        <button type="submit" class="btn btn-primary flex-fill" asp-page-handler="Enviar"><i class="bi bi-send"></i> Enviar</button>
+        <button type="submit" class="btn btn-primary flex-fill" asp-page-handler="Enviar" data-cn-carregando-texto="Enviando…"><i class="bi bi-send"></i> Enviar</button>
     </div>
 </form>
 }
@@ -109,7 +109,7 @@ else
             </div>
         }
     </div>
-    <button type="submit" form="cn-envio" class="btn btn-primary btn-wide mt-3" formaction="?handler=Enviar"><i class="bi bi-send"></i> Enviar para @previa.Atletas.Count atleta(s)</button>
+    <button type="submit" form="cn-envio" class="btn btn-primary btn-wide mt-3" formaction="?handler=Enviar" data-cn-carregando-texto="Enviando…"><i class="bi bi-send"></i> Enviar para @previa.Atletas.Count atleta(s)</button>
 }
 
 @if (Model.Lotes.Count > 0)
