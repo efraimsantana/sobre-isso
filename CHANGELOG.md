@@ -13,6 +13,10 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+## [0.9.3] - 2026-12-21
+
+- Página inicial mais limpa: a logo aparece sozinha, sem a faixa laranja ao lado, no mesmo tamanho da tela de login.
+
 ## [0.9.2] - 2026-12-21
 
 - Tela de login mais limpa: saiu o título "Entrar" abaixo da logo, que repetia o texto do botão.
