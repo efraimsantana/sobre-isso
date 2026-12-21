@@ -42,6 +42,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pwa.css" asp-append-version="true" />
     @await RenderSectionAsync("Head", required: false)
 </head>
 <body>
@@ -63,6 +64,8 @@
                 <a class="btn btn-sm btn-outline-secondary" asp-page="/Account/Login">Entrar</a>
             }
         </div>
+        @* Aviso de offline (js/pwa.js): região viva vazia, preenchida quando a conexão cai. *@
+        <div id="cn-offline" class="cn-offline" role="status" aria-live="polite"></div>
     </header>
 
     @if (!hideNav)
@@ -80,6 +83,7 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/lib/htmx/htmx.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/pwa.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

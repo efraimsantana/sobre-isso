@@ -17,6 +17,9 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 - "Editar grupo", "Treino prescrito", "Ver números" e outros blocos que abrem e fecham agora deslizam em vez de pular.
 - A troca entre telas ficou mais suave, com as barras de cima e de baixo paradas no lugar.
 - Com "reduzir movimento" ligado no celular, nada disso anima.
+- Sem internet, uma faixa no topo avisa "Você está offline — mostrando dados salvos."; quando a conexão volta, ela some e aparece "Conexão de volta.".
+- O Calendário aberto sem internet mostra os treinos que você já tinha visto, não só a página vazia.
+- No app instalado, puxar a tela Hoje ou o Calendário para baixo, no topo, atualiza os dados.
 
 ## [0.8.0] - 2026-12-20
 

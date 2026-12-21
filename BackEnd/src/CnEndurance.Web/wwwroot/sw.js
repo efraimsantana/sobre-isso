@@ -1,17 +1,25 @@
 // CN Endurance — service worker (PLANO §7).
 // - Assets versionados (?v=…, /lib/, /fonts/): cache-first.
-// - "Hoje" e "Calendário": network-first com cópia em cache (treinos da semana sem sinal).
+// - "Hoje" e "Calendário": network-first com cópia em cache (treinos da semana sem sinal). Os pedidos de dados
+//   dessas páginas (eventos do FullCalendar, detalhe do treino via htmx) também, num cache à parte.
 // - Demais navegações: rede; sem conexão → página /offline.
+// - Resposta servida do cache por falta de rede vai marcada: cabeçalho X-CN-Do-Cache e, no HTML, o atributo
+//   data-cn-do-cache no <html>. É o que liga o aviso de offline (js/pwa.js) mesmo quando navigator.onLine
+//   diz "conectado" (Wi-Fi sem internet, sinal que cai no meio do pedido).
 // - Web Push: evento "push" mostra a notificação; "notificationclick" abre/foca a URL.
 // Troque VERSION quando mudar a lista de PRECACHE ou a lógica deste arquivo.
-const VERSION = 'cn-v2';
+const VERSION = 'cn-v3';
 const ASSETS_CACHE = `${VERSION}-assets`;
 const PAGES_CACHE = 'cn-pages'; // páginas do usuário logado — limpo no logout
+const DATA_CACHE = 'cn-dados';   // dados (JSON/htmx) dessas páginas — limpo junto
+const USER_CACHES = [PAGES_CACHE, DATA_CACHE];
 const PRECACHE = [
   '/offline',
   '/css/site.css',
   '/css/fonts.css',
+  '/css/pwa.css',
   '/js/site.js',
+  '/js/pwa.js',
   '/lib/bootstrap/dist/css/bootstrap.min.css',
   '/lib/bootstrap/dist/js/bootstrap.bundle.min.js',
   '/lib/bootstrap-icons/bootstrap-icons.min.css',
@@ -35,7 +43,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== ASSETS_CACHE && k !== PAGES_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== ASSETS_CACHE && !USER_CACHES.includes(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -59,19 +67,41 @@ async function cacheFirst(req) {
   }
 }
 
-async function networkFirstPage(req) {
-  const cache = await caches.open(PAGES_CACHE);
+function limparDadosDoUsuario() {
+  return Promise.all(USER_CACHES.map((c) => caches.delete(c)));
+}
+
+// Marca a resposta tirada do cache (ver o cabeçalho do arquivo). HTML de página ganha o atributo no <html>;
+// parcial htmx e JSON ficam só com o cabeçalho.
+async function doCache(res) {
+  if (!res) return res;
+  const headers = new Headers(res.headers);
+  headers.set('X-CN-Do-Cache', '1');
+  const init = { status: res.status, statusText: res.statusText, headers };
+  if ((headers.get('Content-Type') || '').includes('text/html')) {
+    headers.delete('Content-Length');
+    return new Response((await res.text()).replace(/<html\b/i, '<html data-cn-do-cache'), init);
+  }
+  return new Response(res.body, init);
+}
+
+// pagina = navegação: sem cópia exata, aceita a mesma página com outra query (?data=…) e, por fim, /offline.
+// Dados: só a resposta do mesmo endereço (o período do calendário está na query).
+async function networkFirst(req, pagina) {
+  const cache = await caches.open(pagina ? PAGES_CACHE : DATA_CACHE);
   try {
     const res = await fetch(req);
     const url = new URL(res.url || req.url);
     if (res.ok && !res.redirected && isOfflinePage(url.pathname)) {
       await cache.put(req, res.clone());
     } else if (res.redirected && url.pathname.toLowerCase().startsWith('/account/login')) {
-      await caches.delete(PAGES_CACHE); // sessão expirou: não manter dados do usuário
+      await limparDadosDoUsuario(); // sessão expirou: não manter dados do usuário
     }
     return res;
-  } catch {
-    return (await cache.match(req, { ignoreSearch: true })) || (await caches.match('/offline'));
+  } catch (err) {
+    const salvo = (await cache.match(req, { ignoreSearch: pagina })) || (pagina && (await caches.match('/offline')));
+    if (salvo) return doCache(salvo);
+    throw err;
   }
 }
 
@@ -81,7 +111,7 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.method === 'POST' && url.pathname.toLowerCase().startsWith('/account/logout')) {
-    e.waitUntil(caches.delete(PAGES_CACHE));
+    e.waitUntil(limparDadosDoUsuario());
     return;
   }
   if (req.method !== 'GET') return;
@@ -93,11 +123,15 @@ self.addEventListener('fetch', (e) => {
 
   if (req.mode === 'navigate') {
     if (isOfflinePage(url.pathname)) {
-      e.respondWith(networkFirstPage(req));
+      e.respondWith(networkFirst(req, true));
     } else {
-      e.respondWith(fetch(req).catch(() => caches.match('/offline')));
+      e.respondWith(fetch(req).catch(async () => doCache(await caches.match('/offline'))));
     }
+    return;
   }
+
+  // Pedidos de dados feitos de dentro de Hoje/Calendário (FullCalendar, htmx).
+  if (isOfflinePage(url.pathname)) e.respondWith(networkFirst(req, false));
 });
 
 // ---------- Web Push ----------
