@@ -8,30 +8,30 @@ Legenda: `[ ]` pendente · `[~]` em andamento · `[x]` feito
 
 ---
 
-## 1. Feedback de carregamento e ação `[~]`
+## 1. Feedback de carregamento e ação `[x]`
 
-> Em andamento na branch local `ui-feedback-htmx` (worktree do Orca em
-> `C:/Users/Efraim Santana/orca/workspaces/SobreIsso/ui-feedback-htmx`), base `master` 0.6.1, alvo versão **0.7.0**.
+> Entregue na **0.7.0** (branch `ui-feedback-htmx`, mesclada no `master`). Detalhes em `DESIGN.md` e
+> `docs/ARQUITETURA.md`. Helper htmx: `Response.Toast(...)` (`Infrastructure/Toasts.cs`); excluir um formulário
+> do travamento: `data-cn-sem-carregando`. Pendente: conferir com rede lenta real e falha de rede do htmx.
 
 **Problema:** nenhuma página usa `hx-indicator`/`hx-disabled-elt` e o CSS não tem `.htmx-request` nem transições.
 Com rede ruim o botão não dá retorno visual e o usuário toca de novo (envio duplo). Fere o princípio "Funcionar na rua".
 
-- [ ] Botões/formulários em andamento ficam desabilitados com spinner — solução central em `wwwroot/js/site.js`,
+- [x] Botões/formulários em andamento ficam desabilitados com spinner — solução central em `wwwroot/js/site.js`,
       valendo também para POSTs comuns (não htmx).
-- [ ] Prioridades: "Registrar treino" com fotos (`feedback-register.js`), ações do calendário (`calendar.js`),
+- [x] Prioridades: "Registrar treino" com fotos (`feedback-register.js`), ações do calendário (`calendar.js`),
       prescrição em lote.
-- [ ] Toast de confirmação no tom da marca ("Treino registrado! Seu treinador vai ver em breve.") no `_Layout`,
+- [x] Toast de confirmação no tom da marca ("Treino registrado! Seu treinador vai ver em breve.") no `_Layout`,
       acionado por `TempData` (redirect) e pelo cabeçalho `HX-Trigger` (htmx), com `aria-live`.
-- [ ] Toast de erro em falha de requisição htmx (`htmx:responseError` / `htmx:sendError`): "Sem conexão. Tente de novo."
-- [ ] Subir versão (MINOR) e `CHANGELOG.md`.
+- [x] Toast de erro em falha de requisição htmx (`htmx:responseError` / `htmx:sendError`): "Sem conexão. Tente de novo."
+- [x] Subir versão (MINOR) e `CHANGELOG.md`.
 
-## 2. Movimento sutil `[ ]`
+## 2. Movimento sutil `[~]`
 
-- [ ] Transições curtas (150–200ms) no conteúdo trocado pelo htmx, realce de item novo, abrir/fechar de detalhes.
-- [ ] `prefers-reduced-motion` (hoje inexistente) desligando as animações.
+- [x] Transições curtas (150–180ms) no conteúdo trocado pelo htmx e no toast (0.7.0).
+- [ ] Realce de item novo e abrir/fechar de detalhes.
+- [x] `prefers-reduced-motion` desligando as animações (0.7.0).
 - [ ] Avaliar View Transitions API entre páginas para sensação de app nativo no PWA.
-
-> Parte disso (transições do htmx + reduced-motion) foi pedida junto com o item 1; conferir o que já entrou.
 
 ## 3. Tela "Hoje" do atleta `[ ]`
 
