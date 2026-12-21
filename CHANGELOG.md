@@ -13,6 +13,10 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+## [0.9.1] - 2026-12-21
+
+- Os limites personalizados das zonas (pace e FC) ficaram fáceis de preencher no celular: cada zona mostra suas faixas "de – até" em linhas, com campos do tamanho certo.
+
 ## [0.9.0] - 2026-12-20
 
 - Ao enviar um comentário, adicionar um atleta ao grupo, incluir um treino no plano ou remarcar um treino no calendário, o item novo acende por um instante para você ver onde ele foi parar.
