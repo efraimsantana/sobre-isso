@@ -13,6 +13,11 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+- Tela Hoje do atleta mostra o resumo da semana numa barra simples: treinos feitos de quantos planejados e quilômetros feitos do total (ex.: "3 de 5 treinos · 24/40 km").
+- Dia sem treino mostra o próximo treino e atalhos para o calendário e para adicionar um treino, em vez de só uma frase.
+- Sem prova cadastrada, a tela Hoje convida a cadastrar uma para acompanhar a contagem regressiva.
+- Tela Hoje mais limpa: o laranja fica só no botão "Registrar treino"; "Adicionar treino" virou um botão discreto com "+".
+
 ## [0.7.0] - 2026-12-20
 
 - Ao tocar em salvar, enviar ou registrar, o botão mostra que está carregando e fica travado até a resposta: sem envio duplo com internet ruim.

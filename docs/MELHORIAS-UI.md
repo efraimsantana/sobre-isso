@@ -33,16 +33,25 @@ Com rede ruim o botão não dá retorno visual e o usuário toca de novo (envio 
 - [x] `prefers-reduced-motion` desligando as animações (0.7.0).
 - [ ] Avaliar View Transitions API entre páginas para sensação de app nativo no PWA.
 
-## 3. Tela "Hoje" do atleta `[ ]`
+## 3. Tela "Hoje" do atleta `[x]`
+
+> Feito na branch `ui-tela-hoje` (entra na próxima versão; ver `CHANGELOG.md` › Não lançado). Regra pura do resumo
+> em `Features/Calendar/ResumoSemana.cs` (`ResumoSemanaRegras`, testada em `ResumoSemanaTests`); CSS em
+> `wwwroot/css/calendar.css`. Ordem da tela: treino de hoje → semana → prova → próximos.
 
 Arquivo: `BackEnd/src/CnEndurance.Web/Pages/Calendar/Today.cshtml`.
 
-- [ ] **Laranja em excesso** (quebra a regra "Laranja Escasso" do `DESIGN.md`): número do card de prova
+- [x] **Laranja em excesso** (quebra a regra "Laranja Escasso" do `DESIGN.md`): número do card de prova
       (`text-brand`), "Adicionar treino" (`btn-outline-primary`) e "Registrar treino" (`btn-primary`) juntos.
       "Adicionar treino" deve virar botão neutro (`btn-outline-secondary`) ou só-ícone (`.cn-btn-icone`).
-- [ ] **Resumo da semana**: "3 de 5 treinos · 24/40 km" em barra simples, sem virar painel de TrainingPeaks.
-- [ ] **Estados vazios úteis**: em vez de só texto cinza, mostrar o próximo treino, atalho para o calendário,
+      → "+" neutro só-ícone; cartão de prova sem laranja (número e bandeira em texto/cinza, sem barra laranja).
+- [x] **Resumo da semana**: "3 de 5 treinos · 24/40 km" em barra simples, sem virar painel de TrainingPeaks.
+      → semana seg–dom no fuso de Brasília; descanso não conta; parcial conta como feito; planejado = estimativa
+      nas zonas do atleta; barra verde (status concluído) com o texto ao lado.
+- [x] **Estados vazios úteis**: em vez de só texto cinza, mostrar o próximo treino, atalho para o calendário,
       contagem para a prova.
+      → sem treino hoje: próximo treino (mesmo além de 7 dias) + "Calendário" e "Adicionar treino"; sem prova:
+      convite para cadastrar em Provas e ver a contagem.
 
 ## 4. Página inicial pública `[ ]`
 
