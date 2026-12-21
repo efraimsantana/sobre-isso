@@ -1,0 +1,57 @@
+/* CN Endurance — experiência de PWA (js/pwa.js): aviso de offline e puxar para atualizar. Só tokens de site.css. */
+
+/* ---------- Aviso de offline ---------- */
+/* Faixa dentro da barra superior (fica fixa com ela), numa linha própria abaixo do logo, fechada pela borda da
+   própria barra. Tinta de atenção, ícone âmbar (nunca só cor), texto do corpo em Meta. Vazia = escondida; o fundo
+   vaza até as bordas da tela com a sombra sólida + recorte, sem depender do recuo da barra (que muda no desktop). */
+.cn-offline:empty { display: none; }
+.cn-topbar:has(.cn-offline:not(:empty)) { flex-wrap: wrap; }
+.cn-offline {
+  flex: 1 0 100%; order: 10;
+  display: flex; align-items: center; justify-content: center; gap: .5rem;
+  margin: .5rem 0 -.5rem; padding: .375rem 0;
+  background: var(--cn-warning-bg); color: var(--cn-text);
+  box-shadow: 0 0 0 100vmax var(--cn-warning-bg); clip-path: inset(0 -100vmax);
+  font-size: var(--cn-fs-meta); line-height: 1.35; text-align: center; text-wrap: balance;
+}
+.cn-offline > .bi { flex: none; color: var(--cn-warning); font-size: 1rem; }
+
+/* ---------- Puxar para atualizar (só no app instalado, em Hoje e Calendário) ---------- */
+/* Sem o "elástico" do iOS nem o encadeamento de rolagem: o gesto é nosso. Só com o app instalado (classe posta
+   pelo pwa.js), porque na aba do navegador isso desligaria o puxar nativo. */
+html.cn-ptr, html.cn-ptr body { overscroll-behavior-y: contain; }
+
+/* Círculo neutro que sai de baixo da barra superior (z-index logo abaixo dela) e desce com o dedo. O topo é
+   ajustado pelo JS para o pé real da barra (área segura, faixa de offline). */
+.cn-ptr-ind {
+  position: fixed; z-index: 1019; left: 50%;
+  top: calc(env(safe-area-inset-top) + var(--cn-topbar-h));
+  width: 2.5rem; height: 2.5rem; margin: -3rem 0 0 -1.25rem;
+  display: grid; place-items: center;
+  background: var(--cn-surface-2); color: var(--cn-text-muted);
+  border: 1px solid var(--cn-border-strong); border-radius: 50%;
+  opacity: 0; pointer-events: none;
+  transform: translateY(var(--cn-ptr-y, 0px));
+}
+.cn-ptr-ind.cn-ptr-visivel, .cn-ptr-ind.cn-ptr-atualizando { opacity: 1; }
+.cn-ptr-ind > .bi { font-size: 1.125rem; line-height: 1; }
+/* Passou do ponto: a seta vira para cima (troca de ícone no JS, sem girar) e fica na cor do texto, com borda mais
+   forte (sem laranja: não é ação principal). */
+.cn-ptr-ind.cn-ptr-pronto { color: var(--cn-text); border-color: var(--cn-text-muted); }
+/* Solto: a seta vira spinner até a página recarregar. */
+.cn-ptr-ind.cn-ptr-atualizando > .bi { display: none; }
+.cn-ptr-ind.cn-ptr-atualizando::before {
+  content: ""; width: 1.125rem; height: 1.125rem;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: cn-ptr-giro .7s linear infinite;
+}
+@keyframes cn-ptr-giro { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cn-ptr-ind.cn-ptr-voltando { transition: transform .18s ease-out, opacity .18s ease-out; }
+}
+/* Movimento reduzido: o círculo acompanha o dedo (manipulação direta), mas não desliza de volta (some na hora) e o
+   spinner, único sinal de espera, só fica mais lento. */
+@media (prefers-reduced-motion: reduce) {
+  .cn-ptr-ind.cn-ptr-atualizando::before { animation-duration: 1.6s; }
+}
