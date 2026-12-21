@@ -27,8 +27,8 @@ public class PwaOfflineTests
         var email = await CriarAtletaAsync(app);
 
         using var playwright = await Playwright.CreateAsync();
-        await using var browser = await FluxoCompletoTests.AbrirNavegadorAsync(playwright);
-        await using var ctx = await browser.NewContextAsync(new BrowserNewContextOptions(playwright.Devices["Pixel 7"]) { BaseURL = app.BaseUrl, Locale = "pt-BR" });
+        await using var browser = await Navegador.AbrirAsync(playwright);
+        await using var ctx = await browser.NewContextAsync(Navegador.Celular(playwright, app.BaseUrl, "Pixel 7"));
         var page = await ctx.NewPageAsync();
         await LoginAsync(page, email);
 
@@ -42,6 +42,16 @@ public class PwaOfflineTests
         await ctx.SetOfflineAsync(true);
         await Expect(faixa).ToHaveTextAsync(TextoOffline);
         await Expect(faixa).ToHaveAttributeAsync("role", "status");
+
+        if (Navegador.EhWebKit)
+        {
+            // No WebKit do Playwright, a rede desligada barra o pedido antes do service worker (até um asset em
+            // cache falha), então as cópias do cache só são conferidas no Chromium. Aqui: faixa e volta da conexão.
+            await ctx.SetOfflineAsync(false);
+            await Expect(faixa).ToBeEmptyAsync(new() { Timeout = 15000 });
+            await Expect(page.Locator(".cn-toast", new() { HasText = "Conexão de volta." })).ToBeVisibleAsync();
+            return;
+        }
 
         // Recarregar sem rede: o sw.js serve a cópia marcada e a faixa já vem ligada.
         await page.ReloadAsync();
@@ -78,8 +88,8 @@ public class PwaOfflineTests
         var email = await CriarAtletaAsync(app);
 
         using var playwright = await Playwright.CreateAsync();
-        await using var browser = await FluxoCompletoTests.AbrirNavegadorAsync(playwright);
-        await using var ctx = await browser.NewContextAsync(new BrowserNewContextOptions(playwright.Devices["iPhone 13"]) { BaseURL = app.BaseUrl, Locale = "pt-BR" });
+        await using var browser = await Navegador.AbrirAsync(playwright);
+        await using var ctx = await browser.NewContextAsync(Navegador.Celular(playwright, app.BaseUrl, "iPhone 13"));
         var page = await ctx.NewPageAsync();
         await LoginAsync(page, email);
 
@@ -91,25 +101,55 @@ public class PwaOfflineTests
         await page.ReloadAsync();
         await Expect(page.Locator(".cn-ptr-ind")).ToHaveCountAsync(1);
         await page.EvaluateAsync("() => { window.cnMarca = 1; }");
-        var cdp = await ctx.NewCDPSessionAsync(page);
+        // Chromium: toque de verdade via CDP. WebKit (sem CDP): TouchEvent sintético no elemento do ponto.
+        Func<int, int, Task> arrastar = Navegador.EhWebKit
+            ? (de, ate) => ArrastarSinteticoAsync(page, de, ate)
+            : await ArrastarCdpAsync(ctx, page);
 
         // Arrastar para cima é rolagem: não recarrega.
-        await ArrastarAsync(cdp, 400, 150);
+        await arrastar(400, 150);
         Assert.Equal(1, await page.EvaluateAsync<int>("() => window.cnMarca"));
         await page.EvaluateAsync("() => window.scrollTo(0, 0)");
 
         // Puxar pouco: o indicador volta e nada recarrega.
-        await ArrastarAsync(cdp, 200, 260);
+        await arrastar(200, 260);
         Assert.Equal(1, await page.EvaluateAsync<int>("() => window.cnMarca"));
 
         // Puxar além do limite: recarrega a página.
         var recarregou = new TaskCompletionSource();
         page.Load += (_, _) => recarregou.TrySetResult();
-        await ArrastarAsync(cdp, 200, 520);
+        await arrastar(200, 520);
         await recarregou.Task.WaitAsync(TimeSpan.FromSeconds(15));
         await page.WaitForURLAsync(new Regex("/hoje"));
         Assert.Null(await page.EvaluateAsync<int?>("() => window.cnMarca ?? null"));
     }
+
+    private static async Task<Func<int, int, Task>> ArrastarCdpAsync(IBrowserContext ctx, IPage page)
+    {
+        var cdp = await ctx.NewCDPSessionAsync(page);
+        return (de, ate) => ArrastarAsync(cdp, de, ate);
+    }
+
+    /// <summary>
+    /// Mesmo gesto por JS, para o WebKit (sem CDP e, no build do Windows, sem o construtor <c>Touch</c>): evento
+    /// touchstart/move/end com a lista <c>touches</c> definida à mão — o pwa.js só lê <c>touches[i].clientX/Y</c>,
+    /// o alvo e <c>cancelable</c>.
+    /// </summary>
+    private static Task ArrastarSinteticoAsync(IPage page, int deY, int ateY) => page.EvaluateAsync("""
+        async ([de, ate]) => {
+          const x = 195, alvo = document.elementFromPoint(x, de) || document.body;
+          const disparar = (tipo, y) => {
+            const ev = new Event(tipo, { bubbles: true, cancelable: tipo === 'touchmove' });
+            const t = y === null ? [] : [{ identifier: 1, target: alvo, clientX: x, clientY: y }];
+            Object.defineProperty(ev, 'touches', { value: t });
+            Object.defineProperty(ev, 'changedTouches', { value: t });
+            alvo.dispatchEvent(ev);
+          };
+          disparar('touchstart', de);
+          for (let i = 1; i <= 12; i++) { disparar('touchmove', de + (ate - de) * i / 12); await new Promise(r => requestAnimationFrame(r)); }
+          disparar('touchend', null);
+        }
+        """, new[] { deY, ateY });
 
     private static async Task ArrastarAsync(ICDPSession cdp, int deY, int ateY)
     {
@@ -124,7 +164,7 @@ public class PwaOfflineTests
         await cdp.SendAsync("Input.dispatchTouchEvent", new() { ["type"] = "touchEnd", ["touchPoints"] = Array.Empty<object>() });
     }
 
-    private static async Task LoginAsync(IPage page, string email)
+    internal static async Task LoginAsync(IPage page, string email)
     {
         await page.GotoAsync("/Account/Login");
         await page.FillAsync("#Input_Email", email);
@@ -133,7 +173,7 @@ public class PwaOfflineTests
         await page.WaitForURLAsync(new Regex("/hoje"));
     }
 
-    private static Task<string> CriarAtletaAsync(E2EApp app) => app.WithScopeAsync(async sp =>
+    internal static Task<string> CriarAtletaAsync(E2EApp app) => app.WithScopeAsync(async sp =>
     {
         var users = sp.GetRequiredService<UserManager<ApplicationUser>>();
         var db = sp.GetRequiredService<AppDbContext>();

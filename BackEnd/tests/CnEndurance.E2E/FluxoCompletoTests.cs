@@ -26,8 +26,8 @@ public class FluxoCompletoTests
     {
         await using var app = await E2EApp.IniciarAsync();
         using var playwright = await Playwright.CreateAsync();
-        await using var browser = await AbrirNavegadorAsync(playwright);
-        var celular = new BrowserNewContextOptions(playwright.Devices["Pixel 7"]) { BaseURL = app.BaseUrl, Locale = "pt-BR" };
+        await using var browser = await Navegador.AbrirAsync(playwright);
+        var celular = Navegador.Celular(playwright, app.BaseUrl);
 
         // Treinador já cadastrado (o cadastro do treinador não faz parte do fluxo).
         var coachEmail = $"coach-{Guid.NewGuid():N}@e2e.local";
@@ -145,24 +145,6 @@ public class FluxoCompletoTests
         });
     }
 
-    /// <summary>Chromium do Playwright; se a revisão não estiver instalada, tenta Edge e Chrome do sistema.</summary>
-    internal static async Task<IBrowser> AbrirNavegadorAsync(IPlaywright playwright)
-    {
-        var headless = Environment.GetEnvironmentVariable("CN_E2E_HEADED") != "1";
-        var canal = Environment.GetEnvironmentVariable("CN_E2E_CHANNEL");
-        var tentativas = canal is { Length: > 0 } ? [canal] : new[] { "", "msedge", "chrome" };
-        PlaywrightException? ultimo = null;
-        foreach (var c in tentativas)
-        {
-            try
-            {
-                return await playwright.Chromium.LaunchAsync(new() { Headless = headless, Channel = c == "" ? null : c });
-            }
-            catch (PlaywrightException e) { ultimo = e; }
-        }
-        throw ultimo!;
-    }
-
     private static async Task LoginAsync(IPage page, string email)
     {
         await page.GotoAsync("/Account/Login");
@@ -196,7 +178,7 @@ public class FluxoCompletoTests
 
     private static string Captura(string nome)
     {
-        var dir = Path.Combine(AppContext.BaseDirectory, "capturas");
+        var dir = Navegador.EhWebKit ? Path.Combine(AppContext.BaseDirectory, "capturas", "webkit") : Path.Combine(AppContext.BaseDirectory, "capturas");
         Directory.CreateDirectory(dir);
         return Path.Combine(dir, nome);
     }

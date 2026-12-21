@@ -52,8 +52,8 @@ public class ConfirmacaoTests
         });
 
         using var playwright = await Playwright.CreateAsync();
-        await using var browser = await FluxoCompletoTests.AbrirNavegadorAsync(playwright);
-        await using var ctx = await browser.NewContextAsync(new BrowserNewContextOptions(playwright.Devices["iPhone 13"]) { BaseURL = app.BaseUrl, Locale = "pt-BR" });
+        await using var browser = await Navegador.AbrirAsync(playwright);
+        await using var ctx = await browser.NewContextAsync(Navegador.Celular(playwright, app.BaseUrl, "iPhone 13"));
         var page = await ctx.NewPageAsync();
         // Como num webview que não implementa o confirm nativo: qualquer window.confirm() volta false.
         var dialogosNativos = 0;
