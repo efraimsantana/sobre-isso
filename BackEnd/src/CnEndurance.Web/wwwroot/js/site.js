@@ -294,3 +294,13 @@ window.cnToast = (function () {
 
   return mostrar;
 })();
+
+// Conteúdo trocado pelo htmx entra com um fade curto (.cn-entrando, 180 ms em site.css; nada com movimento
+// reduzido). htmx:load dispara em cada nó novo; o do carregamento da página (body) fica de fora, e também
+// trechos com data-cn-sem-transicao.
+document.addEventListener('htmx:load', (e) => {
+  const el = e.detail?.elt;
+  if (!(el instanceof HTMLElement) || el === document.body || el.closest('[data-cn-sem-transicao]')) return;
+  el.classList.add('cn-entrando');
+  el.addEventListener('animationend', () => el.classList.remove('cn-entrando'), { once: true });
+});
