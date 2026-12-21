@@ -103,9 +103,10 @@ public class PwaOfflineTests
         Assert.Equal(1, await page.EvaluateAsync<int>("() => window.cnMarca"));
 
         // Puxar além do limite: recarrega a página.
-        var recarregou = page.WaitForNavigationAsync();
+        var recarregou = new TaskCompletionSource();
+        page.Load += (_, _) => recarregou.TrySetResult();
         await ArrastarAsync(cdp, 200, 520);
-        await recarregou;
+        await recarregou.Task.WaitAsync(TimeSpan.FromSeconds(15));
         await page.WaitForURLAsync(new Regex("/hoje"));
         Assert.Null(await page.EvaluateAsync<int?>("() => window.cnMarca ?? null"));
     }
