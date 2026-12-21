@@ -104,10 +104,16 @@ Arquivo: `BackEnd/src/CnEndurance.Web/wwwroot/manifest.webmanifest` e `wwwroot/s
 Na branch `ui-inicio-pwa` o `sw.js` não mudou: os arquivos da página inicial entram no cache sob demanda pela regra
 de assets (cache-first), e a página inicial não faz parte das páginas offline.
 
-## 6. Acessibilidade e acabamento `[ ]`
+## 6. Acessibilidade e acabamento `[~]`
 
 - [ ] Auditoria de acessibilidade WCAG 2.1 AA (pendência em `docs/ARQUITETURA.md` e `PRODUCT.md`).
-- [ ] Testes em aparelhos reais: Android Chrome e iPhone Safari.
+- [x] E2E também no WebKit, o motor do Safari (`CN_E2E_BROWSER=webkit`, ver o README do E2E): os 4 E2E passam nos
+      dois motores e o visual da tela Hoje confere. Limites: o cache offline só é conferido no Chromium (a rede desligada
+      do Playwright no WebKit barra o service worker) e o WebKit do Windows não é o Safari do iOS.
+- [ ] Testes em aparelhos reais: Android Chrome e iPhone Safari (PWA instalado, Web Push, área segura, offline de
+      verdade, puxar para atualizar, View Transitions).
+- [ ] Observação: o Chromium registra no console `InvalidStateError: Transition was aborted… ViewTransition opt-in
+      disabled` quando descarta uma View Transition entre páginas. A página abre normal; só ruído no console.
 - [ ] Estados vazios de tela inteira com ícone grande ou ilustração da marca em vez de uma linha de texto.
 
 ---
