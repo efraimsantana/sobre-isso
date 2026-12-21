@@ -24,9 +24,14 @@ public sealed record HojeAtleta(
     DateOnly Hoje,
     IReadOnlyList<TreinoDoDia> TreinosDeHoje,
     IReadOnlyList<TreinoDoDia> Proximos,
-    AthleteGoal? ProximaProva)
+    AthleteGoal? ProximaProva,
+    ResumoSemana Semana,
+    ScheduledWorkout? ProximoDistante = null)
 {
     public int? DiasParaProva => ProximaProva?.Data is DateOnly d ? d.DayNumber - Hoje.DayNumber : null;
+
+    /// <summary>Próximo treino depois de hoje: o primeiro da lista de próximos ou, sem nenhum nela, o primeiro além da janela.</summary>
+    public ScheduledWorkout? ProximoTreino => Proximos.Count > 0 ? Proximos[0].Treino : ProximoDistante;
 }
 
 /// <summary>Treino do treinador com execução registrada e ainda sem avaliação (treino próprio do atleta não entra).</summary>
@@ -67,8 +72,11 @@ public sealed class TodayService(
     public async Task<HojeAtleta> HojeDoAtletaAsync(Guid athleteId, DateOnly hoje, UnidadeDistancia unidade, CancellationToken ct = default)
     {
         var ate = hoje.AddDays(ITodayService.DiasProximos);
+        var inicioSemana = Datas.InicioDaSemana(hoje);
+        var fimSemana = inicioSemana.AddDays(6);
+        // Uma consulta cobre a semana corrente (segunda a domingo, resumo) e os próximos 7 dias (listas): fimSemana < ate.
         var lista = await db.ScheduledWorkouts.AsNoTracking()
-            .Where(w => w.AthleteId == athleteId && w.Data >= hoje && w.Data <= ate)
+            .Where(w => w.AthleteId == athleteId && w.Data >= inicioSemana && w.Data <= ate)
             .OrderBy(w => w.Data).ThenBy(w => w.Ordem)
             .Select(w => new
             {
@@ -76,16 +84,30 @@ public sealed class TodayService(
                 w.Coach.Nome,
                 Cor = w.Coach.CoachProfile != null ? w.Coach.CoachProfile.CorNoCalendario : null,
                 TemExecucao = db.WorkoutExecutions.Any(e => e.ScheduledWorkoutId == w.Id),
+                DistanciaReal = w.Execution != null ? w.Execution.DistanciaRealM : null,
             })
             .ToListAsync(ct);
 
-        var deHoje = lista.Where(x => x.Treino.Data == hoje).ToList();
-        var views = await estruturas.ParaTreinosAsync(deHoje.Select(x => x.Treino).ToList(), unidade, ct);
-        var hojeLista = deHoje.Select(x => new TreinoDoDia(x.Treino, x.Nome, x.Cor ?? "#FD5602", x.TemExecucao, views.GetValueOrDefault(x.Treino.Id))).ToList();
-        var proximos = lista.Where(x => x.Treino.Data > hoje).Take(10)
+        var daSemana = lista.Where(x => x.Treino.Data >= inicioSemana && x.Treino.Data <= fimSemana).ToList();
+        // Estrutura resolvida nas zonas do atleta: a estimativa do cartão de hoje e o planejado do resumo batem.
+        var views = await estruturas.ParaTreinosAsync(daSemana.Select(x => x.Treino).ToList(), unidade, ct);
+        var semana = ResumoSemanaRegras.Calcular(inicioSemana, daSemana.Select(x => new TreinoNaSemana(
+            x.Treino.Tipo, x.Treino.Modalidade, x.Treino.Status,
+            views.GetValueOrDefault(x.Treino.Id)?.Estimativa.DistanciaM, x.DistanciaReal)));
+
+        var hojeLista = lista.Where(x => x.Treino.Data == hoje)
+            .Select(x => new TreinoDoDia(x.Treino, x.Nome, x.Cor ?? "#FD5602", x.TemExecucao, views.GetValueOrDefault(x.Treino.Id))).ToList();
+        var proximos = lista.Where(x => x.Treino.Data > hoje && x.Treino.Data <= ate).Take(10)
             .Select(x => new TreinoDoDia(x.Treino, x.Nome, x.Cor ?? "#FD5602", x.TemExecucao, null)).ToList();
+
+        // Nada nos próximos 7 dias: o estado vazio ainda aponta o próximo treino agendado, se houver.
+        var distante = proximos.Count > 0 ? null : await db.ScheduledWorkouts.AsNoTracking()
+            .Where(w => w.AthleteId == athleteId && w.Data > ate)
+            .OrderBy(w => w.Data).ThenBy(w => w.Ordem)
+            .FirstOrDefaultAsync(ct);
+
         var prova = await goals.ProximaProvaAsync(athleteId, hoje, ct);
-        return new HojeAtleta(hoje, hojeLista, proximos, prova);
+        return new HojeAtleta(hoje, hojeLista, proximos, prova, semana, distante);
     }
 
     public async Task<PainelTreinador> PainelAsync(Guid coachId, DateOnly hoje, CancellationToken ct = default)

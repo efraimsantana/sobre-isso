@@ -18,6 +18,14 @@ public class UnitFormatterTests
         Assert.Equal(esperado, UnitFormatter.FormatarDistancia(metros, u));
 
     [Theory]
+    [InlineData(24000, 40000, UnidadeDistancia.Km, "24/40 km")]
+    [InlineData(3500, 8000, UnidadeDistancia.Km, "3,5/8 km")]
+    [InlineData(0, 21097, UnidadeDistancia.Km, "0/21,1 km")]
+    [InlineData(8047, 16093, UnidadeDistancia.Milha, "5/10 mi")]
+    public void FormatarDistanciaParcial(int feito, int total, UnidadeDistancia u, string esperado) =>
+        Assert.Equal(esperado, UnitFormatter.FormatarDistanciaParcial(feito, total, u));
+
+    [Theory]
     [InlineData(400, UnidadeDistancia.Km, "400 m")]
     [InlineData(800, UnidadeDistancia.Milha, "800 m")] // tiros ficam em metros nas duas unidades
     [InlineData(1000, UnidadeDistancia.Km, "1,0 km")]
