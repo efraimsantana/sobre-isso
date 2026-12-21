@@ -190,3 +190,107 @@ window.cnCarregando = (function () {
 
   return { prender, soltar, marcar, desmarcar };
 })();
+
+// Toast curto (região #cn-toasts do _Layout, ver Infrastructure/Toasts.cs): window.cnToast(msg, 'sucesso'|'erro').
+// Chega de três jeitos: mensagem de sucesso do TempData já renderizada no layout; evento "cn:toast" do cabeçalho
+// HX-Trigger; e falha de requisição htmx. Sucesso some em ~4,5 s, erro em ~7 s; pausa com o dedo/mouse ou o foco
+// em cima. A região é aria-live="polite"; o erro entra com role="alert".
+window.cnToast = (function () {
+  const MAX = 3;
+  const ICONES = { sucesso: 'bi-check-circle-fill', erro: 'bi-exclamation-triangle-fill' };
+  const regiao = () => document.getElementById('cn-toasts');
+
+  function fechar(t) {
+    if (!t || !t.isConnected || t.classList.contains('cn-toast-saindo')) return;
+    clearTimeout(t._cnTimer);
+    const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduzido) { t.remove(); return; }
+    t.classList.add('cn-toast-saindo');
+    t.addEventListener('animationend', () => t.remove(), { once: true });
+    setTimeout(() => t.remove(), 400); // garantia se a animação não rodar
+  }
+
+  function agendar(t) {
+    const ms = t.classList.contains('cn-toast-erro') ? 7000 : 4500;
+    clearTimeout(t._cnTimer);
+    t._cnTimer = setTimeout(() => fechar(t), ms);
+  }
+
+  function preparar(t) {
+    const pausar = () => clearTimeout(t._cnTimer);
+    const seguir = () => { if (!t.matches(':hover, :focus-within')) agendar(t); };
+    t.addEventListener('pointerenter', pausar);
+    t.addEventListener('pointerleave', seguir);
+    t.addEventListener('focusin', pausar);
+    t.addEventListener('focusout', seguir);
+    agendar(t);
+  }
+
+  function mostrar(msg, tipo) {
+    const r = regiao();
+    if (!r || !msg) return;
+    tipo = tipo === 'erro' ? 'erro' : 'sucesso';
+    // A mesma mensagem já na tela (ex.: dois toques sem rede): só reinicia o tempo dela.
+    const igual = Array.from(r.children).find((t) => t.dataset.cnMsg === msg && !t.classList.contains('cn-toast-saindo'));
+    if (igual) { agendar(igual); return; }
+    const t = document.createElement('div');
+    t.className = 'cn-toast cn-toast-' + tipo;
+    t.dataset.cnMsg = msg;
+    if (tipo === 'erro') t.setAttribute('role', 'alert');
+    const ico = document.createElement('i');
+    ico.className = 'bi ' + ICONES[tipo];
+    ico.setAttribute('aria-hidden', 'true');
+    const texto = document.createElement('div');
+    texto.className = 'cn-toast-msg';
+    texto.textContent = msg;
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'btn-close';
+    x.setAttribute('aria-label', 'Fechar aviso');
+    x.dataset.cnToastFechar = '';
+    t.append(ico, texto, x);
+    r.appendChild(t);
+    while (r.children.length > MAX) r.firstElementChild.remove();
+    preparar(t);
+  }
+
+  document.addEventListener('click', (e) => {
+    const x = e.target.closest?.('[data-cn-toast-fechar]');
+    if (x) fechar(x.closest('.cn-toast'));
+  });
+
+  // Toast vindo do servidor no carregamento: o leitor de tela não anuncia o que já estava na região ao abrir a
+  // página, então o texto sai e volta (agora como mudança da região viva).
+  document.querySelectorAll('[data-cn-toast-inicial]').forEach((t) => {
+    const msg = t.querySelector('.cn-toast-msg')?.textContent.trim();
+    t.remove();
+    setTimeout(() => mostrar(msg, 'sucesso'), 150);
+  });
+
+  // HX-Trigger: {"cn:toast": {"msg": "…", "tipo": "sucesso"}}
+  document.addEventListener('cn:toast', (e) => mostrar(e.detail?.msg, e.detail?.tipo));
+
+  // Falha de requisição htmx. Só para ações da pessoa (verbo diferente de GET ou disparadas por botão, link, campo
+  // ou formulário): o contador de notificações, que consulta sozinho a cada minuto, não enche a tela de avisos sem
+  // rede. data-cn-sem-toast desliga para um trecho que já mostra o erro do seu jeito.
+  function acaoDaPessoa(d) {
+    const elt = d.elt;
+    if (!(elt instanceof Element) || elt.closest('[data-cn-sem-toast]')) return false;
+    const verbo = (d.requestConfig?.verb || 'get').toLowerCase();
+    return verbo !== 'get' || elt.matches('button, a, input, select, textarea, form, .btn');
+  }
+  function falhaHttp(status) {
+    if (status === 404) return 'Isso não está mais disponível. Atualize a página.';
+    if (status === 429) return 'Muitas tentativas seguidas. Espere um pouco e tente de novo.';
+    if (status === 401 || status === 403) return 'Sua sessão expirou. Entre de novo.';
+    return 'Não deu para concluir agora. Tente de novo.';
+  }
+  document.addEventListener('htmx:responseError', (e) => {
+    if (acaoDaPessoa(e.detail)) mostrar(falhaHttp(e.detail.xhr?.status), 'erro');
+  });
+  ['htmx:sendError', 'htmx:timeout'].forEach((ev) => document.addEventListener(ev, (e) => {
+    if (acaoDaPessoa(e.detail)) mostrar('Sem conexão. Tente de novo.', 'erro');
+  }));
+
+  return mostrar;
+})();

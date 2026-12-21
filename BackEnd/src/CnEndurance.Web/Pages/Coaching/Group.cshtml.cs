@@ -1,5 +1,6 @@
 using CnEndurance.Web.Features.Account;
 using CnEndurance.Web.Features.Coaching;
+using CnEndurance.Web.Infrastructure;
 using CnEndurance.Web.Infrastructure.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -51,21 +52,22 @@ public class GroupModel(GrupoService grupos, FotoPerfilService fotos, ICurrentUs
     {
         var r = await grupos.AdicionarAsync(currentUser.Id, id, athleteId);
         if (r is GrupoService.MembroResultado.GrupoNaoEncontrado or GrupoService.MembroResultado.AtletaSemVinculo) return NotFound();
-        return await MembrosAsync(id);
+        return await MembrosAsync(id, "Atleta adicionado ao grupo.");
     }
 
     public async Task<IActionResult> OnPostRemoverAsync(Guid id, Guid athleteId)
     {
         if (await grupos.ObterAsync(currentUser.Id, id) is null) return NotFound();
         await grupos.RemoverAsync(currentUser.Id, id, athleteId);
-        return await MembrosAsync(id);
+        return await MembrosAsync(id, "Atleta removido do grupo.");
     }
 
     /// <summary>htmx recebe só o bloco de membros; sem htmx, volta para a página.</summary>
-    private async Task<IActionResult> MembrosAsync(Guid id)
+    private async Task<IActionResult> MembrosAsync(Guid id, string toast)
     {
         if (Request.Headers["HX-Request"] != "true") return RedirectToPage(new { id });
         await CarregarMembrosAsync(id);
+        Response.Toast(toast);
         return Partial("_GrupoMembros", this);
     }
 
