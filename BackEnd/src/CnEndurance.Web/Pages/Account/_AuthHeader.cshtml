@@ -2,5 +2,5 @@
 <div class="cn-auth-hero">
     <img src="~/img/logo-dark.png" class="cn-only-dark" alt="CN Endurance" />
     <img src="~/img/logo-light.png" class="cn-only-light" alt="CN Endurance" />
-    <h1 class="h3 mt-2">@Model</h1>
+    <h1 class="@(ViewData["TituloOculto"] is true ? "visually-hidden" : "h3 mt-2")">@Model</h1>
 </div>
