@@ -552,3 +552,19 @@ a:not(.btn):focus-visible, summary:focus-visible {
 .cn-confirm-texto { margin: 0 0 1.25rem; font-size: 1rem; line-height: 1.45; }
 .cn-confirm-acoes { display: flex; gap: .5rem; }
 .cn-confirm-acoes .btn { flex: 1; min-height: var(--cn-touch); }
+
+/* ---------- Requisição em andamento (site.js) ---------- */
+/* O botão tocado ganha um spinner no lugar do ícone e mantém a cor cheia (o .65 do disabled tiraria o contraste
+   do texto preto sobre o laranja); os outros botões do formulário ficam com o disabled normal. */
+.btn.cn-carregando, .btn.cn-carregando:disabled { opacity: 1; cursor: progress; }
+.btn.cn-carregando > .bi { display: none; }
+.btn.cn-carregando::before {
+  content: ""; flex: none; width: 1em; height: 1em;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: cn-giro .7s linear infinite;
+}
+@keyframes cn-giro { to { transform: rotate(360deg); } }
+/* Movimento reduzido: o spinner continua (é o único sinal de que algo acontece), só mais lento. */
+@media (prefers-reduced-motion: reduce) {
+  .btn.cn-carregando::before { animation-duration: 1.6s; }
+}
