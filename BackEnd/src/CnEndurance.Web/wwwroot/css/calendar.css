@@ -122,3 +122,14 @@
   animation: cn-giro .7s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) { #cn-calendar .cn-fc-salvando .cn-fc-ev::after { animation-duration: 1.6s; } }
+
+/* Tela Hoje do atleta: resumo da semana (barra simples, verde = concluído, com o texto "3 de 5 treinos" ao lado). */
+.cn-semana { padding-block: .75rem; }
+.cn-semana-barra { height: 6px; border-radius: 999px; background: var(--cn-border); overflow: hidden; }
+.cn-semana-barra > span { display: block; height: 100%; border-radius: inherit; background: var(--cn-success); }
+/* Estado vazio de hoje: o próximo treino como atalho tocável, em superfície 2 com a barra do tipo. */
+.cn-hoje-proximo {
+  display: flex; flex-direction: column; gap: .125rem; min-height: var(--cn-touch);
+  padding: .5rem .75rem; border-radius: 8px; background: var(--cn-surface-2);
+}
+.cn-hoje-proximo:hover { background: color-mix(in srgb, var(--cn-text) 6%, var(--cn-surface-2)); }
