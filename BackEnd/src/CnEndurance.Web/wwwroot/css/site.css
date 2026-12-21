@@ -637,3 +637,21 @@ a:not(.btn):focus-visible, summary:focus-visible {
   details[open]::details-content { block-size: auto; opacity: 1; }
 }
 
+/* ---------- Transição entre páginas (View Transitions, navegação comum) ---------- */
+/* Troca de página com fade cruzado de 160 ms; barra superior e navegação ficam paradas (grupo próprio, sem
+   animação: o item ativo da navegação já aparece trocado). Navegador sem suporte troca seco, como sempre.
+   As trocas do htmx não usam (já têm o .cn-entrando, e a View Transition travaria o toque durante a troca). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .cn-topbar { view-transition-name: cn-topbar; }
+  .cn-bottom-nav { view-transition-name: cn-nav; }
+  ::view-transition-group(root) { animation-duration: .16s; }
+  ::view-transition-old(root) { animation: cn-vt-sai .16s ease-in both; }
+  ::view-transition-new(root) { animation: cn-vt-entra .16s ease-out both; }
+  ::view-transition-group(cn-topbar), ::view-transition-group(cn-nav),
+  ::view-transition-old(cn-topbar), ::view-transition-old(cn-nav),
+  ::view-transition-new(cn-topbar), ::view-transition-new(cn-nav) { animation: none; }
+  ::view-transition-old(cn-topbar), ::view-transition-old(cn-nav) { display: none; }
+}
+@keyframes cn-vt-sai { to { opacity: 0; } }
+@keyframes cn-vt-entra { from { opacity: 0; } }
