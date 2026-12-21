@@ -307,10 +307,15 @@ FullCalendar tematizado pelos tokens: fundo de superfície com cantos de 12px, t
 - **Gráfico de carga:** SVG com barras em laranja CN (a semana atual em laranja a 65%), planejado em contorno tracejado de texto suave. O viewBox tem largura fixa (408) em qualquer período, para o eixo ficar legível; no máximo ~7 datas no eixo e, sem dados no período, uma frase no lugar do máximo.
 - **Alerta de carga:** cartão com barra lateral de 4px em âmbar (atenção) ou vermelho (dor).
 - **Alertas** (`.alert-*`): fundo em tinta de status, borda da mesma cor, texto do corpo; o ícone inicial leva a cor do status.
+- **Toast** (`.cn-toast`, região `#cn-toasts` do `_Layout`, `window.cnToast(msg, 'sucesso'|'erro')`): confirmação curta depois de uma ação ("Treino registrado! Seu treinador vai ver em breve.") e falha de rede ("Sem conexão. Tente de novo."). Plano, em tinta de status com borda da mesma cor e ícone colorido (✓ ou ⚠), texto Meta, botão de fechar de 44px, sem sombra. No celular fica logo acima da navegação inferior; no desktop, no pé da tela. Sucesso some em ~4,5 s, erro em ~7 s (pausa com toque, mouse ou foco); a região é `aria-live="polite"` e o erro entra com `role="alert"`. Mensagem de sucesso do `TempData` (`_StatusMessage`) vira toast; erro continua como alerta na página, porque pede leitura. Em resposta htmx, o servidor usa `Response.Toast("…")` (evento `cn:toast` no `HX-Trigger`).
+- **Requisição em andamento** (`.cn-carregando`, `site.js`): enquanto um POST comum ou uma requisição htmx corre, os botões de envio do formulário ficam desabilitados e o tocado troca o ícone por um spinner na cor do texto, mantendo a cor cheia (`aria-busy`); `data-cn-carregando-texto="Salvando…"` troca o rótulo nos envios longos. Nenhuma página precisa marcar nada; `data-cn-sem-carregando` exclui um formulário.
 - **Notificações:** a não lida sobe para superfície 2 com borda forte, título em negrito e um ponto laranja de 8px (com "Não lida" para leitor de tela); a lida recua para o fundo e texto suave. O ícone só ganha cor quando o tipo tem sentido de status (alerta de carga em âmbar; treino registrado e vínculo aceito em verde).
 - **Painel do treinador:** ícones de seção em texto suave; o de alertas vira âmbar quando há alerta aberto. Nenhum ícone de seção usa o laranja.
 - **Voltar** (`.cn-voltar`): chevron e texto Meta em cinza suave, nunca laranja, com 44px de toque sem empurrar o título. Subpáginas do atleta (treinos, zonas, carga, calendário, provas) voltam para a ficha do atleta e se chamam "Seção de Nome".
 - **Ícone de ação repetida** (`.cn-icone-toque`): o "+" de cada dia e afins ficam em cinza suave com 44px de toque; repetidos numa lista, não usam o laranja.
+
+### Movimento
+Curto e funcional, nunca decorativo: 150–200 ms, `ease-out` na entrada. Conteúdo trocado pelo htmx entra com fade de 180 ms (`.cn-entrando`); o toast sobe 6px ao entrar e desbota ao sair. Com `prefers-reduced-motion: reduce` nada anima (troca seca), exceto o spinner, que só fica mais lento por ser o único sinal de espera.
 
 ## Do's and Don'ts
 

@@ -76,6 +76,10 @@ BackEnd/tests/CnEndurance.Tests/
 8. **Perfil alterado** (nome, unidade, tema): chame `SignInManager.RefreshSignInAsync(user)` para atualizar as claims (`AppClaimsPrincipalFactory`).
 9. **E-mail:** injete `Infrastructure.Email.IEmailSender` (genérico) — nos testes ele é substituído por `FakeEmailSender` (`app.Emails`).
 10. **htmx:** já carregado no layout; o token antiforgery vai no header `RequestVerificationToken` automaticamente.
+    O `site.js` trava os botões de envio com spinner durante qualquer requisição (htmx ou POST comum), mostra toast
+    de erro quando a requisição htmx falha e anima o conteúdo trocado — não marque `hx-indicator`/`hx-disabled-elt`
+    à mão. Confirmação: depois de redirect, `[TempData] StatusMessage` de sucesso + `<partial name="_StatusMessage">`
+    vira toast; em resposta htmx, `Response.Toast("…")` (`Infrastructure/Toasts.cs`).
 11. **UI:** use os tokens `--cn-*` e classes de `site.css` (`.cn-card-accent`, `.cn-zone .cn-zone-z4`, `.cn-num`, `.btn-primary` = laranja com texto preto). Tema escuro é o padrão. Ícones: Bootstrap Icons (`<i class="bi bi-...">`). Textos em pt-BR, tom direto ("Treino registrado! Seu treinador vai ver em breve.").
 
 ## Banco e migrations
