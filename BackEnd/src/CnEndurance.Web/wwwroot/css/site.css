@@ -458,6 +458,22 @@ a:not(.btn):focus-visible, summary:focus-visible {
 .cn-zone-z4 { background: var(--cn-z4); }
 .cn-zone-z5 { background: var(--cn-z5); }
 
+/* Campos de limites por zona (modelo do treinador / limites do atleta): um bloco por zona,
+   uma linha "de – até" por métrica no celular; as três métricas lado a lado a partir de md. */
+.cn-zona-campos { border: 0; margin: 0; padding: .75rem 0; border-top: 1px solid var(--cn-border); min-width: 0; }
+.cn-zona-campos:first-child { border-top: 0; padding-top: 0; }
+.cn-zona-campos-topo { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; }
+.cn-zona-campos-topo .cn-zone { flex: none; min-width: 2.5rem; justify-content: center; }
+.cn-zona-metricas { display: grid; gap: .5rem; }
+.cn-zona-metrica { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.cn-zona-metrica-rotulo { font-size: var(--cn-fs-label); color: var(--cn-text-muted); }
+.cn-zona-faixa { display: flex; align-items: center; gap: .375rem; color: var(--cn-text-muted); }
+.cn-zona-faixa .form-control { width: 4.75rem; text-align: center; min-height: 44px; }
+@media (min-width: 768px) {
+  .cn-zona-metricas { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .cn-zona-metrica { flex-direction: column; align-items: flex-start; gap: .25rem; }
+}
+
 .cn-status-planned { border: 1px solid var(--cn-border); }
 .cn-status-completed { color: var(--cn-success); }
 .cn-status-partial { color: var(--cn-warning); }
