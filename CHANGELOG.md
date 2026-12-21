@@ -13,6 +13,8 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+## [0.8.0] - 2026-12-20
+
 - Tela Hoje do atleta mostra o resumo da semana numa barra simples: treinos feitos de quantos planejados e quilômetros feitos do total (ex.: "3 de 5 treinos · 24/40 km").
 - Dia sem treino mostra o próximo treino e atalhos para o calendário e para adicionar um treino, em vez de só uma frase.
 - Sem prova cadastrada, a tela Hoje convida a cadastrar uma para acompanhar a contagem regressiva.

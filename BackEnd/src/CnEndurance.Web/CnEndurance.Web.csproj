@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>CnEndurance.Web</RootNamespace>
     <!-- Versão do sistema (SemVer). Fonte única: exibida no app via AppVersion. Ver CHANGELOG.md. -->
-    <Version>0.7.0</Version>
+    <Version>0.8.0</Version>
     <UserSecretsId>aspnet-CnEndurance.Web-cca73036-b91a-4636-a1e6-43a8cb6be70f</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
   </PropertyGroup>
