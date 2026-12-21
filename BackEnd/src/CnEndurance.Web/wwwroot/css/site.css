@@ -623,3 +623,17 @@ a:not(.btn):focus-visible, summary:focus-visible {
 }
 @keyframes cn-realce { 0%, 40% { background-color: var(--cn-realce-cor); } }
 
+/* ---------- Abrir/fechar de <details> ---------- */
+/* O conteúdo cresce e aparece em 180 ms. Altura animada só onde há interpolate-size (Chromium); no Safari
+   o conteúdo só desbota; sem ::details-content, abre seco como antes. A folga do clip deixa o anel de foco
+   dos campos de dentro aparecer; min-block-size: 0 porque num <details class="card"> (flex) o mínimo
+   automático seguraria a altura do conteúdo. */
+@media (prefers-reduced-motion: no-preference) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0; min-block-size: 0; opacity: 0; overflow: clip; overflow-clip-margin: .25rem;
+    transition: block-size .18s ease-out, opacity .18s ease-out, content-visibility .18s allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; opacity: 1; }
+}
+
