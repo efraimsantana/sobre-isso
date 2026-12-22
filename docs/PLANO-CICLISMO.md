@@ -1,6 +1,6 @@
 # Plano: treinos de ciclismo
 
-> Status: **planejado** (22/12/2026). Decisões de zonas (7 zonas Coggan), alvo de potência (% do FTP), volume em
+> Status: **C1 implementada** (22/12/2026; flag desligada em produção até ser ligada em `Modalidades:Habilitadas`). Planejado em 22/12/2026. Decisões de zonas (7 zonas Coggan), alvo de potência (% do FTP), volume em
 > tempo e marcação Indoor fechadas na mesma data. Detalha a **Fase 8** do `PLANO.md` (§4.0, §4.6, §4.7). Leia junto
 > com `docs/ARQUITETURA.md`, `docs/PLANO-FORTALECIMENTO.md` (precedente de modalidade nova),
 > `Features/Catalog/README.md`, `Features/Zones/README.md` e `Features/Load/README.md`.

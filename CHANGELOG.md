@@ -13,6 +13,14 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+## [0.10.0] - 2026-12-22
+
+- Treinos de ciclismo: o treinador prescreve Recuperação, Endurance, Longo, Tempo, Sweet Spot, Limiar, VO2máx, Sprint e Prova, com marcação de treino no rolo (indoor). Liberado quando a modalidade for ligada.
+- Cada passo de bike pode ser prescrito por potência (zona de potência Z1–Z7 ou % do FTP) ou por zona de FC, com cadência opcional; o atleta vê os watts calculados pelo FTP dele.
+- Zonas de ciclismo: aba própria com FTP, FC da bike e tabela de 7 zonas, separada das zonas de corrida.
+- Registro de pedal com velocidade média, potência média e normalizada, cadência e ganho de elevação (m ou ft).
+- Carga e alerta de volume do ciclismo em horas; o resumo da semana mostra cada modalidade separada ("Corrida 32/40 km · Ciclismo 3:10/4:00").
+
 ## [0.9.3] - 2026-12-21
 
 - Página inicial mais limpa: a logo aparece sozinha, sem a faixa laranja ao lado, no mesmo tamanho da tela de login.

@@ -17,7 +17,7 @@ PWA instalável (Android e iOS) sem passar pelas lojas; uso principal no celular
 
 ## Product Purpose
 
-Plataforma de prescrição de treinos de endurance: do plano do treinador à execução registrada pelo atleta e de volta à avaliação. O MVP entrega **somente corrida**; natação, ciclismo e triathlon vêm depois sobre o mesmo modelo multiesporte. Sucesso: o treinador para de mandar treino por mensagem/planilha e passa a prescrever, acompanhar e avaliar tudo num lugar; o atleta sabe exatamente o que fazer hoje, no seu ritmo.
+Plataforma de prescrição de treinos de endurance: do plano do treinador à execução registrada pelo atleta e de volta à avaliação. O MVP entrega **corrida**; **ciclismo** (prescrição por potência ou zona de FC, zonas por FTP, carga em horas) já está pronto atrás da flag `Modalidades:Habilitadas`; natação e triathlon vêm depois sobre o mesmo modelo multiesporte. Sucesso: o treinador para de mandar treino por mensagem/planilha e passa a prescrever, acompanhar e avaliar tudo num lugar; o atleta sabe exatamente o que fazer hoje, no seu ritmo.
 
 ## Positioning
 
@@ -44,8 +44,8 @@ Substitui três coisas: **planilha + WhatsApp** (treino solto em mensagem/PDF, f
 - Status de treino: Planejado, Concluído, Parcial, Não realizado.
 - Regras: só treinador prescreve; detalhes do treino visíveis só para o atleta e o treinador que prescreveu; fotos sempre privadas (URL pré-assinada); encerrar vínculo tira todo o acesso do treinador.
 - Alertas de carga são apoio à decisão, **não diagnóstico**.
-- Ícones de natação e ciclismo aparecem só no logo completo enquanto apenas corrida estiver ativa — nunca como funcionalidade.
-- Fora do MVP (não prometer): Strava, exportação para relógio, monetização, ciclismo, natação, triathlon.
+- Ícones de uma modalidade (natação, ciclismo) aparecem como funcionalidade só quando ela estiver habilitada; antes disso, só no logo completo.
+- Fora do MVP (não prometer): Strava, exportação para relógio, monetização, natação, triathlon; ciclismo só depois de ligado em produção.
 
 ## Brand Commitments
 

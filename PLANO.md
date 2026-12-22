@@ -514,10 +514,12 @@ Ao encerrar um vínculo, o treinador **perde todo o acesso** aos dados do atleta
 
 > Plano detalhado em `docs/PLANO-CICLISMO.md` (zonas Coggan por FTP, potência em % do FTP, volume em tempo, marcação Indoor no lugar do tipo Rolo).
 
-- [ ] Habilitar `Ciclismo`; tipos de treino (Endurance, Tempo, Sweet Spot, Limiar, VO2, Sprint, Recuperação, Rolo/Indoor)
-- [ ] Zonas por **FTP** (potência, 7 zonas) e FC; teste de FTP como referência do atleta
-- [ ] Alvos `potencia` (W / %FTP) e `cadencia`; velocidade em km/h ou mph
-- [ ] Execução: potência média/normalizada, cadência, elevação (`MetricasEspecificas`)
+- [x] Habilitar `Ciclismo` (flag em dev e testes; produção liga por `Modalidades:Habilitadas`); tipos de treino (Recuperação, Endurance, Longo, Tempo, Sweet Spot, Limiar, VO2máx, Sprint, Prova) e marcação Indoor/rolo
+- [x] Zonas por **FTP** (potência, 7 zonas Coggan) e FC; teste de 20 min como ajuda de cálculo do FTP
+- [x] Prescrição **por potência** (zona de potência ou % do FTP, com watts pelo FTP atual) **ou por zona de FC**; cadência por passo; velocidade em km/h ou mph
+- [x] Execução: potência média/normalizada, cadência, elevação (`MetricasEspecificas`)
+- [x] Carga e alerta de volume do ciclismo em horas; resumo da semana por modalidade
+- [ ] C2: modelo de zonas de ciclismo do treinador, IF/TSS; C3: exportar `.zwo`/`.fit` e Strava (ver `docs/PLANO-CICLISMO.md`)
 
 ### Fase 9 — Natação (≈3 semanas)
 - [ ] Habilitar `Natacao`; tipos (Técnica, Aeróbico, Limiar/CSS, Velocidade, Recuperação, Águas abertas)
@@ -621,7 +623,7 @@ Laranja amostrado do logo: **`#FD5602`**. Preto da marca: **`#0A0A0A`**. **O tem
 
 **Tipos de treino de corrida** (etiqueta no calendário): Regenerativo `#94A3B8` · Rodagem `#3B82F6` · Longão `#8B5CF6` · Tempo Run `#F59E0B` · Intervalado `#EF4444` · Fartlek `#EAB308` · Subida `#A16207` · Prova `#FD5602` · Fortalecimento `#14B8A6` · Descanso `#525252`.
 
-**Modalidades** (quando natação e ciclismo entrarem): ícone próprio de cada esporte (como no logo) + cor de apoio — Corrida `#FD5602`, Ciclismo `#3B82F6`, Natação `#06B6D4`.
+**Modalidades** (quando natação e ciclismo entrarem): ícone próprio de cada esporte (como no logo) + cor de apoio — Corrida `#FD5602`, Ciclismo `#D946EF` (ver `DESIGN.md`), Natação `#06B6D4`.
 
 **Status:** Planejado = contorno neutro · Concluído = ✓ verde · Parcial = ◐ âmbar · Não realizado = ✕ vermelho (ícone + cor, por acessibilidade).
 
