@@ -14,7 +14,7 @@ public sealed record SalvarZonasResultado(bool Permitido, IReadOnlyList<string> 
 
 /// <summary>
 /// Zonas do atleta (§4.1 AthleteZones) e modelo padrão do treinador (CoachProfile.ModeloZonasPadrao).
-/// A conversão zona → pace/FC é feita na exibição pelo <see cref="Domain.Zones.ZoneResolver"/>.
+/// A conversão zona → pace/potência/FC é feita na exibição pelo <see cref="Domain.Zones.ZoneResolver"/>.
 /// </summary>
 public interface IAthleteZonesService
 {
@@ -60,8 +60,9 @@ public sealed class AthleteZonesService(AppDbContext db, ICoachingAccess access,
     {
         if (!await access.CanEditAthleteZonesAsync(editorId, athleteId, ct)) return new(false, []);
         if (!modalidades.EstaHabilitada(modalidade)) return new(true, ["Modalidade não habilitada."]);
+        if (!ZonasModalidade.TemZonas(modalidade)) return new(true, ["Esta modalidade não usa zonas."]);
 
-        var erros = ZonasValidator.Validar(input);
+        var erros = ZonasValidator.Validar(input, modalidade);
         if (erros.Count > 0) return new(true, erros);
 
         var zonas = await db.AthleteZones.FirstOrDefaultAsync(z => z.AthleteId == athleteId && z.Modalidade == modalidade, ct);
@@ -71,6 +72,7 @@ public sealed class AthleteZonesService(AppDbContext db, ICoachingAccess access,
             db.AthleteZones.Add(zonas);
         }
         zonas.PaceLimiarSegKm = input.PaceLimiarSegKm;
+        zonas.FtpWatts = input.FtpWatts;
         zonas.FcLimiar = input.FcLimiar;
         zonas.FcMax = input.FcMax;
         zonas.FcRepouso = input.FcRepouso;

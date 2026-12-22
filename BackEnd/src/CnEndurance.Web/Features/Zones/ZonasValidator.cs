@@ -3,14 +3,15 @@ using CnEndurance.Web.Domain;
 
 namespace CnEndurance.Web.Features.Zones;
 
-/// <summary>Referências de zonas informadas pelo atleta ou treinador (corrida no MVP). Pace sempre em s/km.</summary>
+/// <summary>Referências de zonas informadas pelo atleta ou treinador. Pace (corrida) sempre em s/km; FTP (ciclismo) em watts.</summary>
 public sealed record ZonasInput(
     int? PaceLimiarSegKm,
     int? FcLimiar,
     int? FcMax,
     int? FcRepouso,
     MetodoFc MetodoFc,
-    ModeloZonas? Sobrescrita);
+    ModeloZonas? Sobrescrita,
+    int? FtpWatts = null);
 
 /// <summary>Validação pura das referências e de modelos de zonas (sem banco).</summary>
 public static partial class ZonasValidator
@@ -20,10 +21,17 @@ public static partial class ZonasValidator
     public const int FcMinima = 30;
     public const int FcMaxima = 250;
 
-    public static IReadOnlyList<string> Validar(ZonasInput input)
+    public static IReadOnlyList<string> Validar(ZonasInput input, Modalidade modalidade = Modalidade.Corrida)
     {
         var erros = new List<string>();
-        if (input.PaceLimiarSegKm is int p && (p < PaceMinSegKm || p > PaceMaxSegKm))
+        if (modalidade == Modalidade.Ciclismo)
+        {
+            if (input.PaceLimiarSegKm is not null) erros.Add("Pace de limiar não se aplica ao ciclismo: use o FTP.");
+            if (input.FtpWatts is int ftp && (ftp < ModalidadeInfo.FtpMin || ftp > ModalidadeInfo.FtpMax))
+                erros.Add($"O FTP deve ficar entre {ModalidadeInfo.FtpMin} e {ModalidadeInfo.FtpMax} W.");
+        }
+        else if (input.FtpWatts is not null) erros.Add("FTP só se aplica ao ciclismo.");
+        else if (input.PaceLimiarSegKm is int p && (p < PaceMinSegKm || p > PaceMaxSegKm))
             erros.Add("Pace de limiar fora do esperado (entre 2:00 e 15:00 por km).");
 
         void Fc(int? v, string nome)
@@ -60,6 +68,7 @@ public static partial class ZonasValidator
             if (string.IsNullOrWhiteSpace(z.Nome)) erros.Add($"{rotulo}: informe o nome.");
 
             Faixa(z.PacePctMin, z.PacePctMax, "pace (% do limiar)", 50, 250);
+            Faixa(z.PotenciaPctMin, z.PotenciaPctMax, "potência (% do FTP)", 10, 300);
             Faixa(z.FcPctMin, z.FcPctMax, "FC (% do limiar)", 30, 130);
             Faixa(z.FcMaxPctMin, z.FcMaxPctMax, "FC (% da máxima/reserva)", 30, 110);
 

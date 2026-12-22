@@ -1,25 +1,27 @@
 @model CnEndurance.Web.Features.Zones.ModeloZonasCamposView
+@using CnEndurance.Web.Features.Zones
 @{
+    var ciclismo = Model.Modalidade == Modalidade.Ciclismo;
     string V(decimal? d) => d?.ToString("0.##", UnitFormatter.Cultura) ?? "";
     var metricas = new (string Rotulo, string Min, string Max, string Aria)[]
     {
-        ("Pace %", "PacePctMin", "PacePctMax", "pace %"),
+        ciclismo ? ("% do FTP", "PotenciaPctMin", "PotenciaPctMax", "% do FTP") : ("Pace %", "PacePctMin", "PacePctMax", "pace %"),
         ("FC % limiar", "FcPctMin", "FcPctMax", "FC % limiar"),
         ("FC % máx.", "FcMaxPctMin", "FcMaxPctMax", "FC % máxima"),
     };
 }
-<p class="small text-muted">Pace em % do pace de limiar (maior % = mais lento). FC em % da FC de limiar ou da máxima/reserva, conforme o método. Em branco = sem limite.</p>
+<p class="small text-muted">@(ciclismo ? "Potência em % do FTP." : "Pace em % do pace de limiar (maior % = mais lento).") FC em % da FC de limiar ou da máxima/reserva, conforme o método. Em branco = sem limite.</p>
 <div class="cn-zonas-campos">
     @for (var i = 0; i < Model.Zonas.Count; i++)
     {
         var z = Model.Zonas[i];
         var p = $"{Model.Prefixo}[{i}]";
-        decimal?[] valores = [z.PacePctMin, z.PacePctMax, z.FcPctMin, z.FcPctMax, z.FcMaxPctMin, z.FcMaxPctMax];
+        decimal?[] valores = [ciclismo ? z.PotenciaPctMin : z.PacePctMin, ciclismo ? z.PotenciaPctMax : z.PacePctMax, z.FcPctMin, z.FcPctMax, z.FcMaxPctMin, z.FcMaxPctMax];
         <fieldset class="cn-zona-campos">
             <legend class="visually-hidden">@z.Codigo</legend>
             <input type="hidden" name="@(p).Codigo" value="@z.Codigo" />
             <div class="cn-zona-campos-topo">
-                <span class="cn-zone cn-zone-@z.Codigo.ToLowerInvariant()">@z.Codigo</span>
+                <span class="cn-zone @ZonasModalidade.Css(z.Codigo)">@z.Codigo</span>
                 <input class="form-control form-control-sm" name="@(p).Nome" value="@z.Nome" aria-label="Nome da @z.Codigo" />
             </div>
             <div class="cn-zona-metricas">
