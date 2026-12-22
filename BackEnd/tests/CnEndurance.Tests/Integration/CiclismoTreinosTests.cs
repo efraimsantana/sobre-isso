@@ -280,7 +280,49 @@ public partial class CiclismoTreinosTests(AppFixture app)
         Assert.Contains("Prévia", editor);
         // Zonas de corrida (limiar 4:30/km) não podem aparecer num treino de bike.
         Assert.DoesNotContain("/km", editor);
+        Assert.Contains("220–235 W", editor);
+        Assert.Contains("85–95 rpm", editor);
     }
+
+    [Fact]
+    public async Task ListaDoAtleta_AvisoOlhaAsZonasDaModalidadeDoTreino()
+    {
+        var (_, atleta, client) = await CenarioAsync();
+        var novoUrl = $"/atletas/{atleta.Id}/treinos/novo";
+        Task<string> ListaAsync() => HtmlDaListaAsync(client, atleta.Id);
+        const string avisoCorrida = "ainda não tem pace de limiar", avisoFtp = "ainda não tem FTP cadastrado";
+
+        // Sem treinos: aviso de corrida, como sempre.
+        var html = await ListaAsync();
+        Assert.Contains(avisoCorrida, html);
+        Assert.DoesNotContain(avisoFtp, html);
+
+        // Só treino de bike: fala de FTP e leva às zonas de ciclismo.
+        Assert.Equal(HttpStatusCode.Redirect, (await PostAsync(client, novoUrl, novoUrl, CamposBike(Nome("Bike"), Segunda))).StatusCode);
+        html = await ListaAsync();
+        Assert.Contains(avisoFtp, html);
+        Assert.Contains($"/atletas/{atleta.Id}/zonas?modalidade=ciclismo&editar=true", html);
+        Assert.DoesNotContain(avisoCorrida, html);
+
+        // Zonas de corrida não resolvem o FTP; as de ciclismo, sim.
+        await app.WithDbAsync(async db =>
+        {
+            db.AthleteZones.Add(new AthleteZones { AthleteId = atleta.Id, Modalidade = Modalidade.Corrida, PaceLimiarSegKm = 270 });
+            await db.SaveChangesAsync();
+        });
+        Assert.Contains(avisoFtp, await ListaAsync());
+        await app.WithDbAsync(async db =>
+        {
+            db.AthleteZones.Add(new AthleteZones { AthleteId = atleta.Id, Modalidade = Modalidade.Ciclismo, FtpWatts = 250 });
+            await db.SaveChangesAsync();
+        });
+        html = await ListaAsync();
+        Assert.DoesNotContain(avisoFtp, html);
+        Assert.DoesNotContain(avisoCorrida, html);
+    }
+
+    private static async Task<string> HtmlDaListaAsync(HttpClient client, Guid athleteId) =>
+        await HtmlAsync(await client.GetAsync($"/atletas/{athleteId}/treinos?de={Segunda:yyyy-MM-dd}"));
 
     [Fact]
     public async Task TreinoAntigo_SemOsCampos_Abre()

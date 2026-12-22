@@ -31,7 +31,10 @@ public class WorkoutsModel(
     public DateOnly Inicio { get; private set; }
     public DateOnly Fim { get; private set; }
     public string NomeAtleta { get; private set; } = "";
+    /// <summary>Sem pace de limiar nem FC de corrida. Não avisa quando o período só tem treinos de ciclismo.</summary>
     public bool SemZonas { get; private set; }
+    /// <summary>Há treino de ciclismo por potência no período e as zonas de ciclismo do atleta não têm FTP.</summary>
+    public bool SemFtp { get; private set; }
     public IReadOnlyList<TreinoListado> Treinos { get; private set; } = [];
     public IReadOnlyDictionary<Guid, EstruturaView> Estruturas { get; private set; } = new Dictionary<Guid, EstruturaView>();
 
@@ -44,10 +47,12 @@ public class WorkoutsModel(
         Fim = Inicio.AddDays(DiasPorPagina - 1);
         NomeAtleta = await ConsultasTreinador.NomeAsync(db, AthleteId) ?? "";
         var refs = await zonas.ObterAsync(AthleteId);
-        SemZonas = refs is null || (refs.PaceLimiarSegKm is null && refs.FcLimiar is null && refs.FcMax is null);
         Treinos = await prescricao.ListarDoAtletaAsync(currentUser.Id, AthleteId, Inicio, Fim) ?? [];
+        var soCiclismo = Treinos.Count > 0 && Treinos.All(t => t.Treino.Modalidade == Modalidade.Ciclismo);
+        SemZonas = !soCiclismo && (refs is null || (refs.PaceLimiarSegKm is null && refs.FcLimiar is null && refs.FcMax is null));
         // Estrutura detalhada só dos treinos que este treinador prescreveu.
         Estruturas = await estruturas.ParaTreinosAsync(Treinos.Where(t => t.Proprio).Select(t => t.Treino).ToList(), currentUser.Unidade);
+        SemFtp = Estruturas.Values.Any(e => e.AvisoSemFtp);
         return Page();
     }
 
