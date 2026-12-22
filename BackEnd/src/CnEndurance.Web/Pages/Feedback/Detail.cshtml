@@ -77,7 +77,7 @@ else
                 }
                 @if (e.PaceMedioSegKm is int pace)
                 {
-                    <div class="cn-fb-metric"><div class="lbl">Pace médio</div><div class="val">@UnitFormatter.FormatarRitmo(w.Modalidade, pace, unidade)</div></div>
+                    <div class="cn-fb-metric"><div class="lbl">@FeedbackUi.RotuloRitmo(w.Modalidade)</div><div class="val">@UnitFormatter.FormatarRitmo(w.Modalidade, pace, unidade)</div></div>
                 }
                 @if (e.FcMedia is int fc)
                 {
@@ -88,7 +88,7 @@ else
                 <div class="cn-fb-metric"><div class="lbl">Carga (sRPE)</div><div class="val">@e.CargaSrpe</div></div>
                 @foreach (var m in MetricasModalidade.Para(w.Modalidade).Where(m => e.MetricasEspecificas.ContainsKey(m.Chave)))
                 {
-                    <div class="cn-fb-metric"><div class="lbl">@m.Rotulo</div><div class="val">@e.MetricasEspecificas[m.Chave].ToString("0.#", UnitFormatter.Cultura) @m.Unidade</div></div>
+                    <div class="cn-fb-metric"><div class="lbl">@m.Rotulo</div><div class="val">@FeedbackUi.FormatarMetrica(m, e.MetricasEspecificas[m.Chave], unidade)</div></div>
                 }
             </div>
             @if (e.TeveDor)
