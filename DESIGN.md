@@ -295,6 +295,7 @@ Campos em superfície 2, borda de 1px, cantos de 12px, altura mínima de 44px. N
 ### Chips e tags
 - **Chip de zona** (`.cn-zone`): pílula com o texto "Z1…Z5" em negrito 0,8rem sobre a cor da zona; texto preto em todas (Z2 5,4:1, Z5 5,3:1; branco ficava em 3,7:1).
 - **Tag** (`.cn-tag`): pílula com contorno de 1px e texto suave de 0,75rem, para foco do vínculo, grupo e metadados.
+- **Chip de tipo de treino** (`.cn-tipo-chip`, no formulário de treino): pílula de 44px com bolinha de 0,65rem na cor do tipo (a mesma da etiqueta do calendário) e o rótulo ao lado; é um `btn-check`, então a marcada ganha a tinta laranja da escolha segmentada. Aparecem só os tipos da modalidade escolhida logo acima (escolha segmentada `.cn-seg-igual`, opções de mesma largura, rótulo curto "Força" para Fortalecimento).
 
 ### Signature: estrutura do treino
 A lista de passos (`_WorkoutStructure`) é o coração do app: cada passo tem rótulo em peso 600, duração alinhada à direita, e abaixo o alvo resolvido (chip de zona + pace/FC do atleta) em texto suave de 0,9rem. Repetições aninham com recuo e linha laranja de 2px. O editor equivalente (`.cn-step-edit`) usa caixas em superfície 2 com cantos de 12px, e as repetições ganham a barra laranja de 4px.
