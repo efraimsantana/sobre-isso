@@ -1,5 +1,6 @@
 using CnEndurance.Web.Data;
 using CnEndurance.Web.Domain;
+using CnEndurance.Web.Features.Catalog;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -60,6 +61,9 @@ public sealed class LoadService(AppDbContext db, LoadClock clock) : ILoadService
         return rows.Select(r =>
         {
             var (distPlan, durPlan) = LoadCalculator.EstimarPlanejado(r.Estrutura);
+            // Volume em tempo (ciclismo): passo por distância também vale tempo, com a mesma estimativa exibida no treino.
+            if (ModalidadeInfo.Volume(r.Modalidade) == TipoVolume.Tempo)
+                durPlan = WorkoutEstimator.Estimar(r.Estrutura, modalidade: r.Modalidade).DuracaoSeg;
             return new LoadWorkout(r.Id, r.Data, r.Modalidade, r.Status, distPlan, durPlan, r.Dist, r.Dur, r.Carga);
         }).ToList();
     }

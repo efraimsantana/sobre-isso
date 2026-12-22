@@ -25,14 +25,36 @@ public sealed record WeeklyLoad(
     IReadOnlyDictionary<Modalidade, int> VolumePlanejadoM,
     IReadOnlyDictionary<Modalidade, int> VolumeRealM)
 {
+    /// <summary>Tempo planejado (s) por modalidade: é a medida de volume das modalidades <see cref="TipoVolume.Tempo"/> (ciclismo).</summary>
+    public IReadOnlyDictionary<Modalidade, int> DuracaoPlanejadaPorModalidade { get; init; } = new Dictionary<Modalidade, int>();
+    /// <summary>Tempo realizado (s) por modalidade.</summary>
+    public IReadOnlyDictionary<Modalidade, int> DuracaoRealPorModalidade { get; init; } = new Dictionary<Modalidade, int>();
+    /// <summary>Distância (m) registrada nas modalidades medidas em tempo (km de bike). Só informativa: não é volume nem gera alerta.</summary>
+    public IReadOnlyDictionary<Modalidade, int> DistanciaInformativaM { get; init; } = new Dictionary<Modalidade, int>();
+
     public DateOnly Fim => Inicio.AddDays(6);
     public int VolumePlanejado(Modalidade m) => VolumePlanejadoM.GetValueOrDefault(m);
     public int VolumeReal(Modalidade m) => VolumeRealM.GetValueOrDefault(m);
+    public int DuracaoPlanejada(Modalidade m) => DuracaoPlanejadaPorModalidade.GetValueOrDefault(m);
+    public int DuracaoReal(Modalidade m) => DuracaoRealPorModalidade.GetValueOrDefault(m);
+    public int DistanciaInformativa(Modalidade m) => DistanciaInformativaM.GetValueOrDefault(m);
+
+    /// <summary>Volume planejado na medida da modalidade: metros (corrida) ou segundos (ciclismo); 0 sem volume (fortalecimento).</summary>
+    public int MedidaPlanejada(Modalidade m) => Medida(m, VolumePlanejado(m), DuracaoPlanejada(m));
+    /// <summary>Volume realizado na medida da modalidade: metros (corrida) ou segundos (ciclismo); 0 sem volume (fortalecimento).</summary>
+    public int MedidaReal(Modalidade m) => Medida(m, VolumeReal(m), DuracaoReal(m));
+
+    private static int Medida(Modalidade m, int metros, int segundos) => ModalidadeInfo.Volume(m) switch
+    {
+        TipoVolume.Distancia => metros,
+        TipoVolume.Tempo => segundos,
+        _ => 0,
+    };
 }
 
 /// <summary>
 /// Cálculo de carga (§4.7 c): sRPE por treino = RPE × minutos; carga semanal = soma do sRPE (todas as modalidades);
-/// volume semanal = metros realizados, separado por modalidade. Funções puras — testadas em LoadCalculatorTests.
+/// volume semanal separado por modalidade, em metros (corrida) ou em tempo (ciclismo), conforme <see cref="ModalidadeInfo.Volume"/>. Funções puras — testadas em LoadCalculatorTests.
 /// </summary>
 public static class LoadCalculator
 {
@@ -63,12 +85,20 @@ public static class LoadCalculator
             CargaSrpe: realizados.Sum(t => t.CargaSrpe),
             DuracaoPlanejadaSeg: treinos.Sum(t => t.DuracaoPlanejadaSeg ?? 0),
             DuracaoRealSeg: realizados.Sum(t => t.DuracaoRealSeg ?? 0),
-            // Volume só das modalidades medidas em distância (fortalecimento entra só em sessões, tempo e sRPE).
-            VolumePlanejadoM: treinos.Where(t => ModalidadeInfo.TemDistancia(t.Modalidade))
-                .GroupBy(t => t.Modalidade).ToDictionary(g => g.Key, g => g.Sum(t => t.DistanciaPlanejadaM ?? 0)),
-            VolumeRealM: realizados.Where(t => ModalidadeInfo.TemDistancia(t.Modalidade))
-                .GroupBy(t => t.Modalidade).ToDictionary(g => g.Key, g => g.Sum(t => t.DistanciaRealM ?? 0)));
+            // Metros só das modalidades com volume em distância (ciclismo conta em tempo; fortalecimento só em sessões, tempo e sRPE).
+            VolumePlanejadoM: PorModalidade(treinos, TipoVolume.Distancia, t => t.DistanciaPlanejadaM),
+            VolumeRealM: PorModalidade(realizados, TipoVolume.Distancia, t => t.DistanciaRealM))
+        {
+            DuracaoPlanejadaPorModalidade = PorModalidade(treinos, null, t => t.DuracaoPlanejadaSeg),
+            DuracaoRealPorModalidade = PorModalidade(realizados, null, t => t.DuracaoRealSeg),
+            DistanciaInformativaM = PorModalidade(realizados, TipoVolume.Tempo, t => t.DistanciaRealM),
+        };
     }
+
+    /// <summary>Soma por modalidade; <paramref name="volume"/> nulo = todas as modalidades.</summary>
+    private static Dictionary<Modalidade, int> PorModalidade(IEnumerable<LoadWorkout> treinos, TipoVolume? volume, Func<LoadWorkout, int?> valor) =>
+        treinos.Where(t => volume is null || ModalidadeInfo.Volume(t.Modalidade) == volume)
+            .GroupBy(t => t.Modalidade).ToDictionary(g => g.Key, g => g.Sum(t => valor(t) ?? 0));
 
     /// <summary>
     /// Estimativa simples do planejado a partir da estrutura (§4.6): soma passos por distância e por tempo
