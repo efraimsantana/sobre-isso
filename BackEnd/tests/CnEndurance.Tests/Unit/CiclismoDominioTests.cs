@@ -27,7 +27,7 @@ public class CiclismoDominioTests
     {
         Assert.True(TiposTreino.EhValido(Modalidade.Ciclismo, TipoTreino.Descanso));
         Assert.False(TiposTreino.EhValido(Modalidade.Ciclismo, TipoTreino.Fortalecimento));
-        Assert.DoesNotContain(TipoTreino.Descanso, TiposTreino.NoFormulario(Modalidade.Ciclismo));
+        Assert.Equal(TipoTreino.Descanso, TiposTreino.NoFormulario(Modalidade.Ciclismo).Last());
     }
 
     [Fact]

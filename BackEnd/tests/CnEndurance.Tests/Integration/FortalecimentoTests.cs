@@ -79,7 +79,7 @@ public partial class FortalecimentoTests(AppFixture app)
 
         // Editor htmx: trocar o tipo para Força troca os passos iniciais de corrida por aquecimento + exercício.
         var iniciais = await (await client.GetAsync("/catalogo/treino")).Content.ReadAsStringAsync();
-        Assert.Contains("<optgroup label=\"Fortalecimento\">", iniciais);
+        Assert.Contains("data-cn-tipos-de=\"Fortalecimento\"", iniciais);
         var troca = await PostAsync(client, "/catalogo/treino", "/catalogo/treino?handler=Passos",
         [
             new("Input.Tipo", "Forca"), new("acao", "modalidade"),

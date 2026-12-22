@@ -95,7 +95,7 @@ public partial class CiclismoTreinosTests(AppFixture app)
         var coach = await app.CriarUsuarioAsync(Roles.Coach);
         var client = await app.LoginAsync(coach.Email!);
         var novo = await HtmlAsync(await client.GetAsync("/catalogo/treino"));
-        Assert.Contains("<optgroup label=\"Ciclismo\">", novo);
+        Assert.Contains("data-cn-tipos-de=\"Ciclismo\"", novo);
         Assert.DoesNotContain("Input.Indoor", novo);
         Assert.DoesNotContain(".Cadencia\"", novo);
 
@@ -211,6 +211,37 @@ public partial class CiclismoTreinosTests(AppFixture app)
             var c = await db.ScheduledWorkouts.AsNoTracking().SingleAsync(x => x.AthleteId == atleta.Id && x.Data == Segunda.AddDays(7));
             AssertBike(c.Modalidade, c.Estrutura);
         });
+    }
+
+    [Fact]
+    public async Task Descanso_FicaNaModalidadeEscolhida_NoCatalogoENoPlano()
+    {
+        var (coach, _, client) = await CenarioAsync();
+        var nome = Nome("Folga bike");
+        Assert.Equal(HttpStatusCode.Redirect, (await PostAsync(client, "/catalogo/treino", "/catalogo/treino",
+            [new("Input.Nome", nome), new("Input.Modalidade", "Ciclismo"), new("Input.Tipo", "Descanso")])).StatusCode);
+        WorkoutTemplate modelo = null!;
+        await app.WithDbAsync(async db => modelo = await db.WorkoutTemplates.SingleAsync(t => t.CoachId == coach.Id && t.Nome == nome));
+        Assert.Equal((TipoTreino.Descanso, Modalidade.Ciclismo), (modelo.Tipo, modelo.Modalidade));
+
+        // Ao editar, o seletor abre na modalidade do treino com Descanso marcado.
+        var html = await HtmlAsync(await client.GetAsync($"/catalogo/treino/{modelo.Id}"));
+        Assert.Matches(@"value=""Ciclismo""[^>]*checked", html);
+        Assert.Matches(@"value=""Descanso"" id=""Input_Tipo_Ciclismo_Descanso""\s+checked", html);
+
+        // Filtro do catálogo por modalidade.
+        var lista = await HtmlAsync(await client.GetAsync("/catalogo?modalidade=Ciclismo"));
+        Assert.Contains(nome, lista);
+        Assert.DoesNotContain(nome, await HtmlAsync(await client.GetAsync("/catalogo?modalidade=Corrida")));
+
+        var planoId = await app.WithScopeAsync(async sp =>
+            (await sp.GetRequiredService<IPlansService>().CriarAsync(coach.Id, new PlanoForm { Nome = "Folgas", NumeroSemanas = 1 })).Valor!.Id);
+        var pagina = $"/planos/{planoId}";
+        await PostAsync(client, pagina, $"{pagina}?handler=AdicionarItem&semana=1&dia=1",
+            [new("origem", "avulso"), new("Avulso.Nome", "Folga do pedal"), new("Avulso.Modalidade", "Ciclismo"), new("Avulso.Tipo", "Descanso")]);
+        TrainingPlanItem item = null!;
+        await app.WithDbAsync(async db => item = await db.TrainingPlanItems.SingleAsync(i => i.PlanId == planoId));
+        Assert.Equal((TipoTreino.Descanso, Modalidade.Ciclismo), (item.Tipo, item.Modalidade));
     }
 
     [Fact]

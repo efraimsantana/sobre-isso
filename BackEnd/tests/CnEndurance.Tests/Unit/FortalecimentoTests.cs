@@ -55,19 +55,19 @@ public class FortalecimentoTests
     public void CoresDeForca_NaoRepetemAsDaCorrida()
     {
         var corrida = TiposTreino.PorModalidade[Modalidade.Corrida].Where(t => t != TipoTreino.Descanso).Select(TiposTreino.Cor).ToHashSet();
-        var forca = TiposTreino.NoFormulario(Modalidade.Fortalecimento).Select(TiposTreino.Cor).ToList();
+        var forca = TiposTreino.NoFormulario(Modalidade.Fortalecimento).Where(t => !TiposTreino.EhCompartilhado(t)).Select(TiposTreino.Cor).ToList();
         Assert.Equal(8, forca.Count);
         Assert.Equal(forca.Count, forca.Distinct().Count());
         Assert.DoesNotContain(forca, corrida.Contains);
     }
 
     [Fact]
-    public void GruposFormulario_DescansoSoNoGrupoDeCorrida()
+    public void GruposFormulario_DescansoEmTodosOsGrupos()
     {
         var grupos = TiposTreino.GruposFormulario([Modalidade.Corrida, Modalidade.Fortalecimento]);
         Assert.Equal([Modalidade.Corrida, Modalidade.Fortalecimento], grupos.Select(g => g.Modalidade));
         Assert.Contains(TipoTreino.Descanso, grupos[0].Tipos);
-        Assert.DoesNotContain(TipoTreino.Descanso, grupos[1].Tipos);
+        Assert.Equal(TipoTreino.Descanso, grupos[1].Tipos[^1]);
         Assert.Equal("Força", TiposTreino.Rotulo(grupos[1].Tipos[0]));
     }
 
