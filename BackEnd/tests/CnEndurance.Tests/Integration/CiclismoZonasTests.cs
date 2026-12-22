@@ -123,6 +123,28 @@ public class CiclismoZonasTests(AppFixture app)
         Assert.Null(await ZonasAsync(atleta.Id, Modalidade.Ciclismo));
     }
 
+    /// <summary>
+    /// O formulário de zonas tem <c>action</c> explícito (para manter a aba): sem <c>asp-antiforgery</c> o tag helper
+    /// omite o token e o POST do navegador volta 400. O PostFormAsync não pega isso porque usa o token do logout.
+    /// </summary>
+    [Theory]
+    [InlineData("/zonas?editar=true")]
+    [InlineData("/zonas" + Bike + "&editar=true")]
+    [InlineData("/atletas/{0}/zonas" + Bike + "&editar=true")]
+    public async Task FormularioDeZonas_TemOProprioTokenAntiforgery(string url)
+    {
+        var atleta = await app.CriarUsuarioAsync(Roles.Athlete);
+        var coach = await app.CriarUsuarioAsync(Roles.Coach);
+        await app.VincularAsync(coach.Id, atleta.Id);
+        var client = await app.LoginAsync((url.StartsWith("/atletas") ? coach : atleta).Email!);
+
+        var html = await HtmlAsync(client, string.Format(url, atleta.Id));
+        var form = System.Text.RegularExpressions.Regex.Match(html, "<form method=\"post\" action=\"/[^\"]*zonas[^\"]*\".*?</form>",
+            System.Text.RegularExpressions.RegexOptions.Singleline);
+        Assert.True(form.Success);
+        Assert.Contains("__RequestVerificationToken", form.Value);
+    }
+
     [Fact]
     public async Task TreinadorComVinculoEdita_SemVinculo404_NoGetENoPost()
     {
