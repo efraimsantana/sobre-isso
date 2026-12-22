@@ -22,6 +22,9 @@ public enum Sexo { Feminino, Masculino, Outro, PrefiroNaoInformar }
 
 public enum MetodoFc { PercentualMax, Karvonen, Limiar }
 
+/// <summary>Como o volume semanal de uma modalidade é medido (carga, alerta de volume, resumo da semana).</summary>
+public enum TipoVolume { Distancia, Tempo, Nenhum }
+
 public enum CoachingStatus { Pending, Active, Rejected, Cancelled, Ended }
 
 public enum CoachingOrigem { Busca, Convite }
@@ -45,7 +48,9 @@ public enum TipoTreino
     Rodagem, Regenerativo, Longao, Intervalado, TempoRun, Fartlek, Subida, Prova, Fortalecimento, Descanso,
     // Modalidade Fortalecimento (docs/PLANO-FORTALECIMENTO.md §2.1). Descanso é compartilhado.
     Forca, Hipertrofia, ResistenciaMuscular, Potencia, Core, Mobilidade, Funcional, Prevencao,
-    // Ciclismo e natação entram nas Fases 8–9 (acrescentar aqui e em TiposTreino.PorModalidade).
+    // Ciclismo (docs/PLANO-CICLISMO.md §2.1). Prefixo onde colidiria com tipo de corrida.
+    Recuperacao, Endurance, PedalLongo, PedalTempo, SweetSpot, Limiar, Vo2Max, Sprint, ProvaCiclismo,
+    // Natação entra na Fase 9 (acrescentar aqui e em TiposTreino.PorModalidade).
 }
 
 public static class Roles

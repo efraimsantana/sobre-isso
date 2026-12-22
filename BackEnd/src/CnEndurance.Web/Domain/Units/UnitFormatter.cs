@@ -171,6 +171,53 @@ public static class UnitFormatter
             : kmh.ToString("N1", Cultura) + " km/h";
     }
 
+    /// <summary>Ciclismo: potência "235 W".</summary>
+    public static string FormatarPotencia(int watts) => $"{watts} W";
+
+    /// <summary>Ciclismo: faixa de potência em watts "220–235 W" (valor único quando min == max).</summary>
+    public static string FormatarFaixaPotencia(int minW, int maxW) =>
+        minW == maxW ? FormatarPotencia(minW) : $"{Math.Min(minW, maxW)}–{Math.Max(minW, maxW)} W";
+
+    /// <summary>Ciclismo: alvo em % do FTP "88–94% FTP" / "100% FTP".</summary>
+    public static string FormatarFaixaPotenciaPct(int minPct, int maxPct) =>
+        minPct == maxPct ? $"{minPct}% FTP" : $"{Math.Min(minPct, maxPct)}–{Math.Max(minPct, maxPct)}% FTP";
+
+    /// <summary>Watts a partir de % do FTP, arredondado.</summary>
+    public static int WattsDoFtp(int ftpWatts, decimal pct) =>
+        (int)Math.Round(ftpWatts * pct / 100m, MidpointRounding.AwayFromZero);
+
+    /// <summary>Ciclismo: cadência "85–95 rpm" / "90 rpm".</summary>
+    public static string FormatarCadencia(int min, int max) =>
+        min == max ? $"{min} rpm" : $"{Math.Min(min, max)}–{Math.Max(min, max)} rpm";
+
+    public const double PesPorMetro = 3.28084;
+
+    /// <summary>Ganho de elevação: "850 m" (km) / "2.789 ft" (milha). Banco em metros.</summary>
+    public static string FormatarElevacao(int metros, UnidadeDistancia unidade) =>
+        unidade == UnidadeDistancia.Milha
+            ? Math.Round(metros * PesPorMetro, MidpointRounding.AwayFromZero).ToString("N0", Cultura) + " ft"
+            : metros.ToString("N0", Cultura) + " m";
+
+    /// <summary>Valor da elevação na unidade do usuário (m ou ft), para preencher campo de formulário.</summary>
+    public static int ElevacaoParaUnidade(int metros, UnidadeDistancia unidade) =>
+        unidade == UnidadeDistancia.Milha ? (int)Math.Round(metros * PesPorMetro, MidpointRounding.AwayFromZero) : metros;
+
+    public static string SufixoElevacao(UnidadeDistancia unidade) => unidade == UnidadeDistancia.Milha ? "ft" : "m";
+
+    /// <summary>Lê "850", "850 m", "2789 ft" (sem sufixo = unidade do usuário: m ou ft) → metros.</summary>
+    public static bool TryParseElevacao(string? texto, UnidadeDistancia unidade, out int metros)
+    {
+        metros = 0;
+        if (string.IsNullOrWhiteSpace(texto)) return false;
+        var t = texto.Trim().ToLowerInvariant().Replace(" ", "").Replace(".", "");
+        var emPes = unidade == UnidadeDistancia.Milha;
+        if (t.EndsWith("ft")) { t = t[..^2]; emPes = true; }
+        else if (t.EndsWith('m')) { t = t[..^1]; emPes = false; }
+        if (!int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out var v)) return false;
+        metros = emPes ? (int)Math.Round(v / PesPorMetro, MidpointRounding.AwayFromZero) : v;
+        return true;
+    }
+
     /// <summary>Natação: pace por 100 m (ou 100 jardas quando a unidade é milha) → "1:50/100 m".</summary>
     public static string FormatarPace100(int segPor100m, UnidadeDistancia unidade) =>
         unidade == UnidadeDistancia.Milha

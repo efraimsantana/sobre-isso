@@ -2,7 +2,13 @@ using CnEndurance.Web.Domain.Units;
 
 namespace CnEndurance.Web.Domain.Zones;
 
-/// <summary>Faixa de pace/FC calculada para uma zona e um atleta.</summary>
+/// <summary>
+/// O que exibir de uma zona. Completa: tudo o que o modelo tiver (pace, potência, FC; tela de zonas e corrida).
+/// Potencia: só %FTP/watts (alvo Zona no ciclismo). Fc: só bpm (alvo ZonaFc).
+/// </summary>
+public enum BaseZona { Completa, Potencia, Fc }
+
+/// <summary>Faixa de pace/potência/FC calculada para uma zona e um atleta.</summary>
 public sealed record ZonaResolvida(
     string Codigo,
     string Nome,
@@ -10,15 +16,24 @@ public sealed record ZonaResolvida(
     int? PaceLentoSegKm,
     int? FcMin,
     int? FcMax,
-    string Texto)
+    string Texto,
+    int? PotenciaMinW = null,
+    int? PotenciaMaxW = null,
+    decimal? PotenciaPctMin = null,
+    decimal? PotenciaPctMax = null)
 {
-    /// <summary>Atleta sem referências (pace de limiar / FC): mostrar só a zona e um aviso para o treinador preencher.</summary>
-    public bool SemReferencias => PaceRapidoSegKm is null && PaceLentoSegKm is null && FcMin is null && FcMax is null;
+    /// <summary>Atleta sem referências (pace de limiar / FTP / FC): mostrar só a zona e um aviso para o treinador preencher.</summary>
+    public bool SemReferencias => PaceRapidoSegKm is null && PaceLentoSegKm is null && FcMin is null && FcMax is null
+        && PotenciaMinW is null && PotenciaMaxW is null;
+
+    /// <summary>Zona com faixa de potência no modelo, mas atleta sem FTP (mostrar "cadastre o FTP para ver os watts").</summary>
+    public bool SemFtp => (PotenciaPctMin is not null || PotenciaPctMax is not null) && PotenciaMinW is null && PotenciaMaxW is null;
 }
 
 /// <summary>
 /// Resolve zonas na exibição (§4.7 b): o treino guarda "Z4" e aqui viramos "Z4 · 4:35–4:50/km · 162–171 bpm"
-/// usando o AthleteZones ATUAL do atleta. Puro, sem acesso a banco.
+/// (corrida) ou "Z4 · 228–263 W" (ciclismo, base potência) usando o AthleteZones ATUAL do atleta.
+/// Puro, sem acesso a banco.
 /// </summary>
 public static class ZoneResolver
 {
@@ -29,9 +44,12 @@ public static class ZoneResolver
     /// <param name="zonas">Referências do atleta (pode ser null = sem cadastro).</param>
     /// <param name="modeloTreinador">Modelo padrão do treinador; se null usa <see cref="ModeloZonas.Padrao"/>. A sobrescrita do atleta (AthleteZones.Zonas) tem prioridade.</param>
     /// <param name="unidade">Unidade de exibição do usuário que está vendo.</param>
-    public static ZonaResolvida? Resolver(string valorZona, AthleteZones? zonas, ModeloZonas? modeloTreinador, UnidadeDistancia unidade)
+    /// <param name="modalidade">Modalidade do treino/zonas: define o modelo efetivo (<see cref="ModeloEfetivo"/>).</param>
+    /// <param name="baseZona">O que entra no texto (<see cref="BaseZona"/>).</param>
+    public static ZonaResolvida? Resolver(string valorZona, AthleteZones? zonas, ModeloZonas? modeloTreinador, UnidadeDistancia unidade,
+        Modalidade modalidade = Modalidade.Corrida, BaseZona baseZona = BaseZona.Completa)
     {
-        var modelo = ModeloEfetivo(zonas, modeloTreinador);
+        var modelo = ModeloEfetivo(zonas, modeloTreinador, modalidade);
         var codigos = valorZona.Split('-', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         if (codigos.Length is 0 or > 2) return null;
 
@@ -54,25 +72,44 @@ public static class ZoneResolver
             paceLento = combinada.PacePctMax is decimal max ? Arredondar(limiar * max / 100m) : null;
         }
 
+        int? potMin = null, potMax = null;
+        if (zonas?.FtpWatts is int ftp and > 0)
+        {
+            potMin = combinada.PotenciaPctMin is decimal a ? UnitFormatter.WattsDoFtp(ftp, a) : null;
+            potMax = combinada.PotenciaPctMax is decimal b ? UnitFormatter.WattsDoFtp(ftp, b) : null;
+        }
+
         var (fcMin, fcMax) = ResolverFc(combinada, zonas);
 
         var partes = new List<string> { codigo };
-        if (FormatarPace(paceRapido, paceLento, unidade) is string p) partes.Add(p);
-        if (FormatarFc(fcMin, fcMax) is string f) partes.Add(f);
+        if (baseZona == BaseZona.Completa && FormatarPace(paceRapido, paceLento, unidade) is string p) partes.Add(p);
+        if (baseZona != BaseZona.Fc)
+        {
+            if (FormatarFaixa(potMin, potMax, " W") is string w) partes.Add(w);
+            else if (baseZona == BaseZona.Potencia && FormatarPotenciaPct(combinada.PotenciaPctMin, combinada.PotenciaPctMax) is string pct) partes.Add(pct);
+        }
+        if (baseZona != BaseZona.Potencia && FormatarFaixa(fcMin, fcMax, " bpm") is string f) partes.Add(f);
 
-        return new ZonaResolvida(codigo, nome, paceRapido, paceLento, fcMin, fcMax, string.Join(" · ", partes));
+        return new ZonaResolvida(codigo, nome, paceRapido, paceLento, fcMin, fcMax, string.Join(" · ", partes),
+            potMin, potMax, combinada.PotenciaPctMin, combinada.PotenciaPctMax);
     }
 
     /// <summary>Tabela completa de zonas do atleta (tela "Minhas zonas").</summary>
-    public static IReadOnlyList<ZonaResolvida> Tabela(AthleteZones? zonas, ModeloZonas? modeloTreinador, UnidadeDistancia unidade) =>
-        ModeloEfetivo(zonas, modeloTreinador).Zonas
-            .Select(z => Resolver(z.Codigo, zonas, modeloTreinador, unidade)!)
+    public static IReadOnlyList<ZonaResolvida> Tabela(AthleteZones? zonas, ModeloZonas? modeloTreinador, UnidadeDistancia unidade,
+        Modalidade modalidade = Modalidade.Corrida) =>
+        ModeloEfetivo(zonas, modeloTreinador, modalidade).Zonas
+            .Select(z => Resolver(z.Codigo, zonas, modeloTreinador, unidade, modalidade)!)
             .ToList();
 
-    public static ModeloZonas ModeloEfetivo(AthleteZones? zonas, ModeloZonas? modeloTreinador) =>
+    /// <summary>
+    /// Modelo usado para a modalidade: sobrescrita do atleta (AthleteZones.Zonas da linha da modalidade) &gt; modelo do
+    /// treinador &gt; padrão. No ciclismo o modelo do treinador (de corrida, CoachProfile.ModeloZonasPadrao) é ignorado
+    /// e o padrão é <see cref="ModeloZonas.PadraoCiclismo"/> (modelo de bike do treinador fica para a C2).
+    /// </summary>
+    public static ModeloZonas ModeloEfetivo(AthleteZones? zonas, ModeloZonas? modeloTreinador, Modalidade modalidade = Modalidade.Corrida) =>
         zonas?.Zonas is { Zonas.Count: > 0 } sobrescrita ? sobrescrita
-        : modeloTreinador is { Zonas.Count: > 0 } ? modeloTreinador
-        : ModeloZonas.Padrao();
+        : modalidade != Modalidade.Ciclismo && modeloTreinador is { Zonas.Count: > 0 } ? modeloTreinador
+        : ModeloZonas.PadraoDe(modalidade);
 
     private static (int? Min, int? Max) ResolverFc(DefinicaoZona z, AthleteZones? zonas)
     {
@@ -106,6 +143,8 @@ public static class ZoneResolver
             FcPctMax = MaxOuAberto(defs.Select(d => d.FcPctMax)),
             FcMaxPctMin = MinOuAberto(defs.Select(d => d.FcMaxPctMin)),
             FcMaxPctMax = MaxOuAberto(defs.Select(d => d.FcMaxPctMax)),
+            PotenciaPctMin = MinOuAberto(defs.Select(d => d.PotenciaPctMin)),
+            PotenciaPctMax = MaxOuAberto(defs.Select(d => d.PotenciaPctMax)),
         };
 
         static decimal? MinOuAberto(IEnumerable<decimal?> v) => v.Any(x => x is null) ? null : v.Min();
@@ -120,11 +159,19 @@ public static class ZoneResolver
         _ => null,
     };
 
-    private static string? FormatarFc(int? min, int? max) => (min, max) switch
+    private static string? FormatarFaixa(int? min, int? max, string sufixo) => (min, max) switch
     {
-        (int a, int b) => $"{a}–{b} bpm",
-        (null, int b) => $"< {b} bpm",
-        (int a, null) => $"≥ {a} bpm",
+        (int a, int b) => $"{a}–{b}{sufixo}",
+        (null, int b) => $"< {b}{sufixo}",
+        (int a, null) => $"≥ {a}{sufixo}",
+        _ => null,
+    };
+
+    private static string? FormatarPotenciaPct(decimal? min, decimal? max) => (min, max) switch
+    {
+        (decimal a, decimal b) => UnitFormatter.FormatarFaixaPotenciaPct((int)a, (int)b),
+        (null, decimal b) => $"< {b:0}% FTP",
+        (decimal a, null) => $"≥ {a:0}% FTP",
         _ => null,
     };
 

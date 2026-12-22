@@ -11,6 +11,8 @@ public class EstruturaTreino
 {
     public List<PassoTreino> Passos { get; set; } = [];
     public string? Observacoes { get; set; }
+    /// <summary>Ciclismo: treino no rolo/indoor. Nulo = não informado (rua).</summary>
+    public bool? Indoor { get; set; }
 }
 
 public enum TipoPasso { Aquecimento, Corrida, Tiro, Recuperacao, Repeticao, Desaquecimento, Descanso, Exercicio, Outro }
@@ -27,6 +29,9 @@ public class PassoTreino
     public string? Observacao { get; set; }
     /// <summary>Séries, repetições, carga e descanso. Só em <see cref="TipoPasso.Exercicio"/> (modalidade Fortalecimento).</summary>
     public ExercicioPrescrito? Exercicio { get; set; }
+    /// <summary>Ciclismo: faixa de cadência em rpm, além do alvo principal (ex.: Z4 @ 85–95 rpm). Min == Max = valor único.</summary>
+    public int? CadenciaMin { get; set; }
+    public int? CadenciaMax { get; set; }
 }
 
 /// <summary>Exercício de força prescrito (docs/PLANO-FORTALECIMENTO.md §3). Carga sempre em kg.</summary>
@@ -84,15 +89,20 @@ public class DuracaoPasso
     public int? Valor { get; set; }
 }
 
-/// <summary>Tipos de alvo. MVP: Zona, Pace, Fc, Rpe, Livre. Futuro: Potencia, Cadencia (ciclismo), Pace100m (natação).</summary>
-public enum TipoAlvo { Zona, Pace, Fc, Rpe, Livre, Potencia, Cadencia, Pace100m }
+/// <summary>
+/// Tipos de alvo (permitidos por modalidade em <see cref="ModalidadeInfo.AlvosPermitidos"/>).
+/// Zona: no ciclismo é zona de POTÊNCIA (Coggan Z1–Z7, exibe W); nas demais, zona de pace/FC.
+/// ZonaFc: zona de FREQUÊNCIA CARDÍACA (Z1–Z5, exibe só bpm), para prescrever bike por FC.
+/// Potencia: % do FTP. Cadencia fica reservado (cadência é campo do passo). Pace100m: natação (futuro).
+/// </summary>
+public enum TipoAlvo { Zona, Pace, Fc, Rpe, Livre, Potencia, Cadencia, Pace100m, ZonaFc }
 
 public class AlvoPasso
 {
     public TipoAlvo Tipo { get; set; }
-    /// <summary>Para zona: "Z4" ou faixa "Z1-Z2".</summary>
+    /// <summary>Para zona e zona de FC: "Z4" ou faixa "Z1-Z2".</summary>
     public string? Valor { get; set; }
-    /// <summary>Para pace (s/km), fc (bpm), rpe, potência: limite inferior.</summary>
+    /// <summary>Para pace (s/km), fc (bpm), rpe, potência (% do FTP): limite inferior.</summary>
     public int? Min { get; set; }
     public int? Max { get; set; }
 }
@@ -122,6 +132,28 @@ public class ModeloZonas
             new() { Codigo = "Z5", Nome = "VO2 / Anaeróbico", PacePctMin = null, PacePctMax = 99,  FcPctMin = 100,  FcPctMax = null, FcMaxPctMin = 90, FcMaxPctMax = 100 },
         ],
     };
+
+    /// <summary>
+    /// Ciclismo: 7 zonas Coggan por % do FTP (docs/PLANO-CICLISMO.md §3.1). FC (% da FC de limiar) só em Z1–Z5;
+    /// % da FC máx/reserva por aproximação usual. Z6/Z7 não têm faixa de FC.
+    /// </summary>
+    public static ModeloZonas PadraoCiclismo() => new()
+    {
+        Zonas =
+        [
+            new() { Codigo = "Z1", Nome = "Recuperação ativa",     PotenciaPctMin = null, PotenciaPctMax = 55,   FcPctMin = null, FcPctMax = 68,   FcMaxPctMin = 50, FcMaxPctMax = 60 },
+            new() { Codigo = "Z2", Nome = "Endurance",             PotenciaPctMin = 56,   PotenciaPctMax = 75,   FcPctMin = 69,   FcPctMax = 83,   FcMaxPctMin = 60, FcMaxPctMax = 70 },
+            new() { Codigo = "Z3", Nome = "Tempo",                 PotenciaPctMin = 76,   PotenciaPctMax = 90,   FcPctMin = 84,   FcPctMax = 94,   FcMaxPctMin = 70, FcMaxPctMax = 80 },
+            new() { Codigo = "Z4", Nome = "Limiar",                PotenciaPctMin = 91,   PotenciaPctMax = 105,  FcPctMin = 95,   FcPctMax = 105,  FcMaxPctMin = 80, FcMaxPctMax = 90 },
+            new() { Codigo = "Z5", Nome = "VO2máx",                PotenciaPctMin = 106,  PotenciaPctMax = 120,  FcPctMin = 106,  FcPctMax = null, FcMaxPctMin = 90, FcMaxPctMax = 100 },
+            new() { Codigo = "Z6", Nome = "Capacidade anaeróbica", PotenciaPctMin = 121,  PotenciaPctMax = 150 },
+            new() { Codigo = "Z7", Nome = "Neuromuscular",         PotenciaPctMin = 151,  PotenciaPctMax = null },
+        ],
+    };
+
+    /// <summary>Modelo padrão da modalidade (sem sobrescrita do atleta nem modelo do treinador).</summary>
+    public static ModeloZonas PadraoDe(Modalidade modalidade) =>
+        modalidade == Modalidade.Ciclismo ? PadraoCiclismo() : Padrao();
 }
 
 public class DefinicaoZona
@@ -137,6 +169,9 @@ public class DefinicaoZona
     /// <summary>% da FC máxima (MetodoFc.PercentualMax) ou da FC de reserva (MetodoFc.Karvonen).</summary>
     public decimal? FcMaxPctMin { get; set; }
     public decimal? FcMaxPctMax { get; set; }
+    /// <summary>Ciclismo: % do FTP. Nulo = aberto (Z1 sem mínimo, Z7 sem máximo).</summary>
+    public decimal? PotenciaPctMin { get; set; }
+    public decimal? PotenciaPctMax { get; set; }
 }
 
 public static class DomainJson

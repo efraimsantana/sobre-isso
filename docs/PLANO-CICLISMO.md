@@ -96,7 +96,14 @@ public class PassoTreino
 - **Alvo `Potencia`**: `Min`/`Max` em **% do FTP** (inteiros, 30–200). Faixa obrigatória ou valor único (`Min == Max`).
 - **Cadência como campo próprio**, não como alvo: no ciclismo é comum prescrever potência **e** cadência no mesmo
   passo, e `AlvoPasso` é um só. `TipoAlvo.Cadencia` continua reservado e não aparece no editor.
-- **Alvos permitidos no ciclismo:** Zona, Potência, FC, RPE, Livre. **Pace não se aplica** (validador recusa).
+- **Prescrição por potência ou por zona de FC** (confirmado em 22/12/2026): cada passo de bike escolhe a base.
+  - Por potência: alvo `Zona` = **zona de potência** (Coggan Z1–Z7, exibe "Z4 · 228–263 W"; sem FTP, "Z4 · 91–105%
+    FTP") ou alvo `Potencia` (% do FTP).
+  - Por FC: alvo novo `TipoAlvo.ZonaFc` = **zona de FC** (Z1–Z5, exibe só bpm: "Z2 · 114–137 bpm"), para quem não tem
+    potenciômetro; ou `Fc` em bpm.
+  - `ZoneResolver.Resolver(..., modalidade, BaseZona.Potencia | Fc | Completa)` monta o texto de cada caso.
+- **Alvos permitidos no ciclismo** (`ModalidadeInfo.AlvosPermitidos`): Zona de potência, Potência (%FTP), Zona de FC,
+  FC, RPE, Livre. **Pace não se aplica** (validador recusa).
 - **Tipos de passo:** os mesmos; só o rótulo muda por modalidade (`TipoPasso.Corrida` aparece como **"Pedal"** no
   ciclismo, igual ao "Circuito" do Fortalecimento em `PassoForm.Tipo(modalidade, t)`). `Exercicio` some do editor de bike.
 - **`EstruturaValidator`**: zona `Z1…Z7` (ou faixa crescente) quando a modalidade é Ciclismo, `Z1…Z5` nas demais;
