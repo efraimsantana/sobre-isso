@@ -4,24 +4,45 @@
 {
     <div class="alert alert-warning d-flex gap-2" role="alert">
         <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
-        <div>Ainda sem pace de limiar nem FC. Os treinos vão mostrar só a zona (Z1…Z5) até alguém preencher.</div>
+        @if (Model.Ciclismo)
+        {
+            <div>Ainda sem FTP nem FC. Os treinos vão mostrar só a zona e o % do FTP até alguém preencher.</div>
+        }
+        else
+        {
+            <div>Ainda sem pace de limiar nem FC. Os treinos vão mostrar só a zona (Z1…Z5) até alguém preencher.</div>
+        }
     </div>
+}
+else if (Model.Ciclismo && Model.SemFtp)
+{
+    <p class="small text-muted"><i class="bi bi-info-circle" aria-hidden="true"></i> Cadastre o FTP para ver os watts. Para treinar só por FC, ele não é necessário.</p>
 }
 <div class="card">
     <div class="card-body p-0">
         <table class="table table-sm mb-0 align-middle cn-num cn-tabela-zonas">
             <thead>
-                <tr><th class="ps-3">Zona</th><th>Pace</th><th class="pe-3">FC</th></tr>
+                <tr><th class="ps-3">Zona</th><th>@(Model.Ciclismo ? "Potência" : "Pace")</th><th class="pe-3">FC</th></tr>
             </thead>
             <tbody>
                 @foreach (var l in Model.Linhas)
                 {
                     <tr>
                         <td class="ps-3">
-                            <span class="cn-zone cn-zone-@l.Codigo.ToLowerInvariant()">@l.Codigo</span>
+                            <span class="cn-zone @ZonasModalidade.Css(l.Codigo)">@l.Codigo</span>
                             <span class="small text-muted d-block d-sm-inline ms-sm-1">@l.Nome</span>
                         </td>
-                        <td class="cn-pace text-nowrap">@l.Pace</td>
+                        @if (Model.Ciclismo)
+                        {
+                            <td class="text-nowrap">
+                                @if (!Model.SemFtp) { <span class="d-block">@l.Potencia</span> }
+                                <span class="d-block @(Model.SemFtp ? null : "small text-muted")">@l.PotenciaPct</span>
+                            </td>
+                        }
+                        else
+                        {
+                            <td class="cn-pace text-nowrap">@l.Pace</td>
+                        }
                         <td class="pe-3 text-nowrap">@l.Fc</td>
                     </tr>
                 }

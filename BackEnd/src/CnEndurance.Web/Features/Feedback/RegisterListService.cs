@@ -6,7 +6,8 @@ using Microsoft.EntityFrameworkCore;
 namespace CnEndurance.Web.Features.Feedback;
 
 public sealed record RegisterListItem(Guid Id, DateOnly Data, string Nome, TipoTreino Tipo, Modalidade Modalidade, WorkoutStatus Status,
-    string TreinadorNome, string TreinadorCor, int? DistanciaRealM, int? DuracaoRealSeg, int Fotos, bool TemAvaliacao);
+    string TreinadorNome, string TreinadorCor, int? DistanciaRealM, int? DuracaoRealSeg, int Fotos, bool TemAvaliacao,
+    int? PaceMedioSegKm, Dictionary<string, decimal>? Metricas);
 
 /// <summary>Treinos do atleta para a tela /registrar: pendentes (até hoje, sem registro) e registrados recentemente.</summary>
 public sealed class RegisterListService(AppDbContext db, LoadClock clock)
@@ -26,7 +27,9 @@ public sealed class RegisterListService(AppDbContext db, LoadClock clock)
                 w.CoachId != w.AthleteId && w.Coach.CoachProfile != null ? w.Coach.CoachProfile.CorNoCalendario : "#FD5602",
                 w.Execution != null ? w.Execution.DistanciaRealM : null,
                 w.Execution != null ? w.Execution.DuracaoRealSeg : null,
-                w.Photos.Count, w.Review != null))
+                w.Photos.Count, w.Review != null,
+                w.Execution != null ? w.Execution.PaceMedioSegKm : null,
+                w.Execution != null ? w.Execution.MetricasEspecificas : null))
             .ToListAsync(ct);
         var pendentes = itens.Where(i => i.Status == WorkoutStatus.Planned && i.Data >= hoje.AddDays(-DiasPendentes)).ToList();
         var recentes = itens.Where(i => i.Status != WorkoutStatus.Planned && i.Data >= hoje.AddDays(-DiasRecentes)).ToList();

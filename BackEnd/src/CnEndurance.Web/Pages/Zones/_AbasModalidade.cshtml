@@ -1,0 +1,12 @@
+@model CnEndurance.Web.Features.Zones.AbasModalidadeView
+@using CnEndurance.Web.Features.Zones
+@if (Model.Modalidades.Count > 1)
+{
+    <nav class="cn-seg btn-group w-100 mb-3" aria-label="Modalidade das zonas">
+        @foreach (var m in Model.Modalidades)
+        {
+            var ativa = m == Model.Atual;
+            <a href="@ZonasModalidade.Url(Model.UrlBase, m)" class="btn btn-outline-primary @(ativa ? "active" : null)" aria-current="@(ativa ? "page" : null)">@TiposTreino.RotuloModalidade(m)</a>
+        }
+    </nav>
+}

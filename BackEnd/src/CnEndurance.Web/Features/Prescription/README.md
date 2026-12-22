@@ -75,8 +75,14 @@ var view = await structureViews.ParaTreinoAsync(treino, currentUser.Unidade); //
 - Zonas resolvidas com as zonas ATUAIS do atleta + modelo do treinador que prescreveu (`ZoneResolver`):
   "Z4 · 4:27–4:44/km · 160–168 bpm"; unidade de quem vê (km/mi; tiros &lt; 1000 m ficam em metros).
 - Atleta sem referências → mostra só a zona e o aviso para o treinador preencher (`EstruturaView.AvisoSemZonas`).
+- **Ciclismo** (alvo de cada passo; as zonas são as da linha de ciclismo do atleta, sem o modelo do treinador):
+  - `Zona` = zona de potência: "Z4 · 228–263 W" (sem FTP, "Z4 · 91–105% FTP");
+  - `Potencia` = % do FTP: "88–94% FTP · 220–235 W" (sem FTP, só o %);
+  - `ZonaFc` = zona de FC: "Z2 · 114–137 bpm" (sem FC, "Z2 · zona de FC");
+  - a cadência do passo entra depois do alvo ("Z4 · 228–263 W · 85–95 rpm"); o passo `Corrida` aparece como "Pedal";
+  - etiqueta "Indoor" (`EstruturaView.Indoor`) e avisos `AvisoSemFtp` / `AvisoSemFc` só quando o treino usa esse alvo.
 - Inclui observações e a estimativa ("≈ 8,5 km · 52:00").
-- Versão pura, sem banco: `WorkoutStructureRenderer.Montar(estrutura, zonas, modelo, unidade, paraAtleta)`.
+- Versão pura, sem banco: `WorkoutStructureRenderer.Montar(estrutura, zonas, modelo, unidade, paraAtleta, modalidade)`.
 
 ## Páginas (papel Coach)
 

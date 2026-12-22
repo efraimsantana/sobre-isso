@@ -4,7 +4,7 @@
     Renderização da estrutura de um treino (feature Prescription). Reutilizável por Calendar/Today/Feedback:
       var view = await structureViews.ParaTreinoAsync(treino, CurrentUser.Unidade);   // IWorkoutStructureViewService
       <partial name="_WorkoutStructure" model="view" />
-    Zonas já vêm convertidas para o pace/FC do atleta (ZoneResolver) e na unidade de quem vê.
+    Zonas já vêm convertidas para o pace/potência/FC do atleta (ZoneResolver) e na unidade de quem vê.
     Quem já mostra a estimativa no cabeçalho do card passa view-data com "SemEstimativa" = true para não repeti-la.
 *@
 @{
@@ -61,6 +61,24 @@
             <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
             <span>Atleta sem pace de limiar/FC cadastrados: mostrando só a zona. Treinador, preencha as zonas para converter.</span>
         </div>
+    }
+    @if (Model.AvisoSemFtp)
+    {
+        <div class="alert alert-warning py-2 small d-flex gap-2 mb-2" role="alert">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <span>Cadastre o FTP para ver os watts: por enquanto a potência aparece só em % do FTP.</span>
+        </div>
+    }
+    @if (Model.AvisoSemFc)
+    {
+        <div class="alert alert-warning py-2 small d-flex gap-2 mb-2" role="alert">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <span>Cadastre a FC nas zonas de ciclismo para ver os bpm: por enquanto aparece só a zona.</span>
+        </div>
+    }
+    @if (Model.Indoor)
+    {
+        <p class="mb-1"><span class="badge text-bg-secondary"><i class="bi bi-house-door" aria-hidden="true"></i> Indoor</span></p>
     }
     @if (Model.Passos.Count > 0)
     {

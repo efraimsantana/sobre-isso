@@ -3,7 +3,7 @@
 @using System.Globalization
 @*
     Gráficos semanais em SVG gerado no servidor (sem JS, funciona offline e no tema claro/escuro via tokens).
-    Volume: planejado (contorno) × realizado (laranja), na unidade do usuário. Carga: sRPE semanal.
+    Volume: planejado (contorno) × realizado (laranja), na unidade do usuário ou em horas (ciclismo). Carga: sRPE semanal.
 *@
 @{
     var inv = CultureInfo.InvariantCulture;
@@ -16,13 +16,14 @@
     var passoRotulo = (int)Math.Ceiling(n / 7.0); // no máximo ~7 datas no eixo
     bool Rotulo(int i) => (semanas.Count - 1 - i) % passoRotulo == 0;
     string F(double v) => v.ToString("0.##", inv);
-    double Km(int metros) => UnitFormatter.MetrosParaUnidade(metros, Model.Unidade);
-    var maxVol = Math.Max(1, semanas.Max(s => Math.Max(Km(s.VolumePlanejado(Model.Modalidade)), Km(s.VolumeReal(Model.Modalidade)))));
+    double Plan(WeeklyLoad s) => Model.Escala(s.MedidaPlanejada(Model.Modalidade));
+    double Real(WeeklyLoad s) => Model.Escala(s.MedidaReal(Model.Modalidade));
+    var maxVol = Math.Max(1, semanas.Max(s => Math.Max(Plan(s), Real(s))));
     var maxCarga = Math.Max(1, semanas.Max(s => s.CargaSrpe));
     double Y(double v, double max) => base_ - (base_ - topo) * v / max;
-    var sufixo = UnitFormatter.Sufixo(Model.Unidade);
+    var sufixo = Model.Sufixo;
     var semanaAtual = LoadCalculator.InicioSemana(Model.Hoje);
-    var semVolume = semanas.All(s => s.VolumePlanejado(Model.Modalidade) == 0 && s.VolumeReal(Model.Modalidade) == 0);
+    var semVolume = semanas.All(s => Plan(s) == 0 && Real(s) == 0);
     var semCarga = semanas.All(s => s.CargaSrpe == 0);
 }
 <div class="cn-load-chart mb-3">
@@ -34,18 +35,18 @@
         <title id="vol-title">Volume semanal planejado e realizado das últimas @semanas.Count semanas</title>
         @if (!semVolume)
         {
-            @:<text x="2" y="12" class="cn-load-axis">@maxVol.ToString("0.#", UnitFormatter.Cultura)</text>
+            @:<text x="2" y="12" class="cn-load-axis">@Model.TextoEscala(maxVol)</text>
         }
         <line x1="0" x2="@W" y1="@base_" y2="@base_" class="cn-load-base" />
         @for (var i = 0; i < semanas.Count; i++)
         {
             var s = semanas[i];
             var x = 4 + i * larguraSemana;
-            var plan = Km(s.VolumePlanejado(Model.Modalidade));
-            var real = Km(s.VolumeReal(Model.Modalidade));
+            var plan = Plan(s);
+            var real = Real(s);
             var yPlan = Y(plan, maxVol); var yReal = Y(real, maxVol);
             <g class="@(s.Inicio == semanaAtual ? "cn-load-current" : "")">
-                <title>Semana de @s.Inicio.ToString("dd/MM"): planejado @plan.ToString("0.#", UnitFormatter.Cultura) @sufixo, realizado @real.ToString("0.#", UnitFormatter.Cultura) @sufixo</title>
+                <title>Semana de @s.Inicio.ToString("dd/MM"): planejado @Model.TextoEscala(plan) @sufixo, realizado @Model.TextoEscala(real) @sufixo</title>
                 <rect x="@F(x + larguraSemana * .1)" y="@F(yPlan)" width="@F(larguraSemana * .38)" height="@F(base_ - yPlan)" class="cn-load-plan" rx="2" />
                 <rect x="@F(x + larguraSemana * .5)" y="@F(yReal)" width="@F(larguraSemana * .38)" height="@F(base_ - yReal)" class="cn-load-real" rx="2" />
                 @if (Rotulo(i))
@@ -92,7 +93,7 @@
     <div class="table-responsive mt-2">
         <table class="table table-sm cn-num align-middle">
             <thead>
-                <tr><th>Semana</th><th class="text-end">Treinos</th><th class="text-end">Planejado</th><th class="text-end">Realizado</th><th class="text-end">Tempo</th><th class="text-end">sRPE</th></tr>
+                <tr><th>Semana</th><th class="text-end">Treinos</th><th class="text-end">Planejado</th><th class="text-end">Realizado</th>@if (Model.EmTempo) { <th class="text-end">Distância</th> }<th class="text-end">@(Model.EmTempo ? "Tempo total" : "Tempo")</th><th class="text-end">sRPE</th></tr>
             </thead>
             <tbody>
                 @foreach (var s in semanas.Reverse())
@@ -100,8 +101,9 @@
                     <tr>
                         <td>@s.Inicio.ToString("dd/MM")</td>
                         <td class="text-end">@s.TreinosRealizados/@s.TreinosPlanejados</td>
-                        <td class="text-end">@UnitFormatter.FormatarDistancia(s.VolumePlanejado(Model.Modalidade), Model.Unidade)</td>
-                        <td class="text-end">@UnitFormatter.FormatarDistancia(s.VolumeReal(Model.Modalidade), Model.Unidade)</td>
+                        <td class="text-end">@Model.Texto(s.MedidaPlanejada(Model.Modalidade))</td>
+                        <td class="text-end">@Model.Texto(s.MedidaReal(Model.Modalidade))</td>
+                        @if (Model.EmTempo) { <td class="text-end">@UnitFormatter.FormatarDistancia(s.DistanciaInformativa(Model.Modalidade), Model.Unidade)</td> }
                         <td class="text-end">@UnitFormatter.FormatarDuracao(s.DuracaoRealSeg)</td>
                         <td class="text-end">@s.CargaSrpe</td>
                     </tr>
@@ -109,5 +111,5 @@
             </tbody>
         </table>
     </div>
-    <p class="small text-muted">Planejado estimado pelos passos com distância definida. sRPE = esforço (0–10) × minutos; a carga soma todas as modalidades e todos os treinadores.</p>
+    <p class="small text-muted">@(Model.EmTempo ? "Volume em horas, com o planejado estimado pela estrutura do treino; a distância é só informativa e o tempo total soma todas as modalidades." : "Planejado estimado pelos passos com distância definida.") sRPE = esforço (0–10) × minutos; a carga soma todas as modalidades e todos os treinadores.</p>
 </details>

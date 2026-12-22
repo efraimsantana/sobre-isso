@@ -124,6 +124,8 @@ public class CiclismoDominioTests
     [InlineData("850 m", UnidadeDistancia.Milha, 850)]
     [InlineData("2789", UnidadeDistancia.Milha, 850)]
     [InlineData("2.789 ft", UnidadeDistancia.Km, 850)]
+    [InlineData("850.5", UnidadeDistancia.Km, 851)]
+    [InlineData("850,4 m", UnidadeDistancia.Km, 850)]
     public void TryParseElevacao(string texto, UnidadeDistancia unidade, int esperado)
     {
         Assert.True(UnitFormatter.TryParseElevacao(texto, unidade, out var m));

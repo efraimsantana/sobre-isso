@@ -152,22 +152,33 @@ public sealed class ExecutionService(
     }
 }
 
-/// <summary>Métrica específica de uma modalidade (gravada em WorkoutExecution.MetricasEspecificas).</summary>
-public sealed record MetricaDef(string Chave, string Rotulo, string Unidade, decimal Min, decimal Max);
+/// <summary>
+/// Métrica específica de uma modalidade (gravada em WorkoutExecution.MetricasEspecificas, sempre em unidade métrica).
+/// <paramref name="Prefixo"/> identifica o valor na linha resumida quando só a unidade não basta ("PN 225 W").
+/// </summary>
+public sealed record MetricaDef(string Chave, string Rotulo, string Unidade, decimal Min, decimal Max, string? Prefixo = null)
+{
+    public bool EhElevacao => Chave == MetricasModalidade.ElevacaoGanhoM;
+}
 
 /// <summary>
 /// Métricas específicas previstas por modalidade (§4.0). Corrida (MVP) não tem nenhuma; ciclismo e natação
-/// já ficam descritos para as Fases 8–9 — a tela mostra os campos só quando a modalidade prevê.
+/// são descritos aqui — a tela mostra os campos só quando a modalidade prevê.
 /// </summary>
 public static class MetricasModalidade
 {
+    /// <summary>Ganho de elevação: gravado em metros, lido e exibido em m ou ft (unidade de quem vê).</summary>
+    public const string ElevacaoGanhoM = "elevacaoGanhoM";
+
     private static readonly IReadOnlyDictionary<Modalidade, MetricaDef[]> Defs = new Dictionary<Modalidade, MetricaDef[]>
     {
         [Modalidade.Corrida] = [],
         [Modalidade.Ciclismo] =
         [
             new("potenciaMedia", "Potência média", "W", 0, 2500),
+            new("potenciaNormalizada", "Potência normalizada", "W", 0, 2500, "PN"),
             new("cadenciaMedia", "Cadência média", "rpm", 0, 250),
+            new(ElevacaoGanhoM, "Ganho de elevação", "m", 0, 10000, "elev."),
         ],
         [Modalidade.Natacao] =
         [

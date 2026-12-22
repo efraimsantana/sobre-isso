@@ -51,15 +51,17 @@
 }
 
 :root {
-  /* Zonas — sempre com o rótulo Z1…Z5 */
+  /* Zonas — sempre com o rótulo Z1…Z5 (Z6/Z7 só no ciclismo, Coggan) */
   --cn-z1: #94A3B8;
   --cn-z2: #3B82F6;
   --cn-z3: #22C55E;
   --cn-z4: #F59E0B;
   --cn-z5: #EF4444;
+  --cn-z6: #BE123C;
+  --cn-z7: #7E22CE;
   /* Modalidades */
   --cn-mod-corrida: #FD5602;
-  --cn-mod-ciclismo: #3B82F6;
+  --cn-mod-ciclismo: #D946EF;
   --cn-mod-natacao: #06B6D4;
 
   /* Estados do laranja (botão primário) e tintas: cor de status misturada à superfície,
@@ -457,6 +459,8 @@ a:not(.btn):focus-visible, summary:focus-visible {
 .cn-zone-z3 { background: var(--cn-z3); }
 .cn-zone-z4 { background: var(--cn-z4); }
 .cn-zone-z5 { background: var(--cn-z5); }
+.cn-zone-z6 { background: var(--cn-z6); }
+.cn-zone-z7 { background: var(--cn-z7); }
 
 /* Campos de limites por zona (modelo do treinador / limites do atleta): um bloco por zona,
    uma linha "de – até" por métrica no celular; as três métricas lado a lado a partir de md. */

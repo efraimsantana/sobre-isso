@@ -63,6 +63,10 @@
                                 @if (t.Fotos > 0) { <span> · <i class="bi bi-image" aria-hidden="true"></i> @t.Fotos<span class="visually-hidden"> foto(s)</span></span> }
                                 @if (t.TemAvaliacao) { <span> · <i class="bi bi-star-fill text-brand" aria-hidden="true"></i><span class="visually-hidden">avaliado pelo treinador</span></span> }
                             </div>
+                            @if (FeedbackUi.ResumoMetricas(t.Modalidade, t.PaceMedioSegKm, t.Metricas, unidade) is { } resumo)
+                            {
+                                <div class="small text-muted cn-num">@resumo</div>
+                            }
                         </div>
                         <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
                     </div>
