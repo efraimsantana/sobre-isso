@@ -13,6 +13,10 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+## [0.10.2] - 2026-12-22
+
+- Corrigido o erro "HTTP ERROR 400" ao salvar as zonas (corrida e ciclismo), tanto pelo atleta quanto pelo treinador.
+
 ## [0.10.1] - 2026-12-22
 
 - Cadastro de treino mais enxuto: primeiro você escolhe a modalidade (Corrida, Força, Ciclismo) e depois o tipo, em botões com a cor do calendário, só com os tipos daquela modalidade.
