@@ -40,7 +40,7 @@ public static partial class ZonasModalidade
     /// Z6 e Z7 (ciclismo) usam a da Z5, sempre com o rótulo ao lado. Null se não houver código de zona.
     /// </summary>
     public static string? Css(string? zona) =>
-        PrimeiraZonaRegex().Match(zona ?? "") is { Success: true } m ? $"cn-zone-z{Math.Min(m.Groups[1].Value[0] - '0', 5)}" : null;
+        PrimeiraZonaRegex().Match(zona ?? "") is { Success: true } m ? $"cn-zone-z{Math.Min(m.Groups[1].Value[0] - '0', 7)}" : null;
 
     [GeneratedRegex("[Zz]([1-9])")]
     private static partial Regex PrimeiraZonaRegex();

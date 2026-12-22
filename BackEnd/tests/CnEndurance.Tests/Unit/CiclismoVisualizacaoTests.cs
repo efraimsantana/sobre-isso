@@ -34,13 +34,13 @@ public class CiclismoVisualizacaoTests
     }
 
     [Theory]
-    [InlineData("Z6", "Z6 · 303–375 W")]
-    [InlineData("Z7", "Z7 · ≥ 378 W")]
-    public void Z6EZ7_UsamACorDaZ5(string zona, string texto)
+    [InlineData("Z6", "Z6 · 303–375 W", "cn-zone-z6")]
+    [InlineData("Z7", "Z7 · ≥ 378 W", "cn-zone-z7")]
+    public void Z6EZ7_TemCorPropria(string zona, string texto, string css)
     {
         var p = Montar(Bike(), Passo(TipoAlvo.Zona, zona)).Passos[0];
         Assert.Equal(texto, p.Alvo);
-        Assert.Equal("cn-zone-z5", p.ZonaCss);
+        Assert.Equal(css, p.ZonaCss);
     }
 
     [Fact]

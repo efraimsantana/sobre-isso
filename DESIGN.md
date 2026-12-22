@@ -28,6 +28,8 @@ colors:
   zona-z3: "#22C55E"
   zona-z4: "#F59E0B"
   zona-z5: "#EF4444"
+  zona-z6: "#BE123C"
+  zona-z7: "#7E22CE"
 typography:
   display:
     fontFamily: "Saira, Inter, system-ui, sans-serif"
@@ -193,7 +195,7 @@ Uma paleta quase monocromática de pretos e grafites, com um único acento quent
 
 ### Funcionais
 - **Status:** Sucesso (#34D27B; claro #167C3A, 4,6:1 ou mais nas superfícies claras) para treino concluído, Atenção (#F5B544; claro #B45309) para parcial e alertas de carga, Perigo (#F26B6B; claro #DC2626) para não realizado, dor e erros.
-- **Zonas:** Z1 #94A3B8, Z2 #3B82F6, Z3 #22C55E, Z4 #F59E0B, Z5 #EF4444. Z4 é âmbar para não se confundir com o laranja da marca.
+- **Zonas:** Z1 #94A3B8, Z2 #3B82F6, Z3 #22C55E, Z4 #F59E0B, Z5 #EF4444; só no ciclismo (7 zonas Coggan), Z6 #BE123C e Z7 #7E22CE. Z4 é âmbar para não se confundir com o laranja da marca.
 - **Tipos de treino** (etiqueta do calendário, definidos em `Domain/TiposTreino.cs`): Regenerativo #94A3B8, Rodagem #3B82F6, Longão #8B5CF6, Tempo Run #F59E0B, Intervalado #EF4444, Fartlek #EAB308, Subida #A16207, Prova #FD5602, Fortalecimento #14B8A6, Descanso #525252. Modalidade Fortalecimento, em tons de verde-água/verde/ciano para ser reconhecida de longe: Força #0D9488, Hipertrofia #059669, Resistência muscular #10B981, Potência #84CC16, Core #2DD4BF, Mobilidade #06B6D4, Funcional / Circuito #22C55E, Prevenção #5EEAD4. Modalidade Ciclismo, na família rosa/magenta/fúcsia para ser reconhecida de longe sem colidir com corrida nem com força (sempre com o rótulo ao lado — Rótulo Sempre Rule): Recuperação #F9A8D4, Endurance #EC4899, Longo #BE185D, Tempo #D946EF, Sweet Spot #C026D3, Limiar #DB2777, VO2máx #A21CAF, Sprint / Anaeróbico #F472B6, Prova #E11D48.
 - **Modalidades:** Corrida #FD5602, Ciclismo #D946EF (ícone `bi-bicycle`; antes reservada como #3B82F6, que já é a cor de Rodagem), Natação #06B6D4 (reservada para quando for ativada).
 - **Tintas de status** (`--cn-success-bg`, `--cn-warning-bg`, `--cn-danger-bg`, `--cn-brand-bg` e as bordas `--cn-*-line`): a cor de status misturada à superfície (14% no escuro, 10% no claro; borda a 45%), sem transparência. Fundo de alertas, badges de status, opção marcada em escolhas segmentadas, item ativo de lista e o dia de hoje no calendário.

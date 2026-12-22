@@ -419,6 +419,16 @@
           "#FDBFB9",
           "#FEE9E6"
         ]
+      },
+      "zona-z6": {
+        "role": "data",
+        "displayName": "Z6 Capacidade anaeróbica (ciclismo)",
+        "canonical": "#BE123C"
+      },
+      "zona-z7": {
+        "role": "data",
+        "displayName": "Z7 Neuromuscular (ciclismo)",
+        "canonical": "#7E22CE"
       }
     },
     "typographyMeta": {
