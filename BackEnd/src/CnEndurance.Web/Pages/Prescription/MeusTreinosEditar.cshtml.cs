@@ -36,7 +36,7 @@ public class MeusTreinosEditarModel(
         if (LerFormulario() is { } lido)
         {
             var (data, conteudo) = lido;
-            var r = await Prescricao.CustomizarAsync(Usuario.Id, Id, conteudo with { Modalidade = Treino.Modalidade }, null, data);
+            var r = await Prescricao.CustomizarAsync(Usuario.Id, Id, conteudo, null, data);
             if (r.Status == ResultadoStatus.NaoEncontrado) return NotFound();
             if (r.Ok)
             {

@@ -32,7 +32,7 @@ public abstract class TreinoAtletaPageBase(IAthleteZonesService zonas, ICurrentU
 
     protected async Task<EditorPassosView> EditorAsync(string? acao = null, string? caminho = null, TipoPasso? tipo = null, bool processar = false)
     {
-        var refs = await zonas.ObterAsync(AtletaId);
+        var refs = await zonas.ObterAsync(AtletaId, Input.Modalidade); // zonas de bike e de corrida são separadas
         var modelo = await zonas.ModeloDoTreinadorAsync(currentUser.Id);
         EstruturaView Previa(EstruturaTreino e) => WorkoutStructureRenderer.Montar(e, refs, modelo, currentUser.Unidade, modalidade: Input.Modalidade);
         return processar

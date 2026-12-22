@@ -26,6 +26,13 @@
         <div>@Model.NomeAtleta ainda não tem pace de limiar nem FC. Os treinos por zona aparecem sem pace. <a href="/atletas/@Model.AthleteId/zonas?editar=true">Preencher zonas</a></div>
     </div>
 }
+@if (Model.SemFtp)
+{
+    <div class="alert alert-warning d-flex gap-2" role="alert">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        <div>@Model.NomeAtleta ainda não tem FTP cadastrado. Os treinos de ciclismo por potência aparecem sem os watts. <a href="@CnEndurance.Web.Features.Zones.ZonasModalidade.Url($"/atletas/{Model.AthleteId}/zonas", Modalidade.Ciclismo, editar: true)">Preencher zonas de ciclismo</a></div>
+    </div>
+}
 
 <nav class="d-flex align-items-center justify-content-between mb-2" aria-label="Período">
     <a class="btn btn-sm btn-outline-secondary" href="@baseUrl?de=@Datas.Iso(Model.Inicio.AddDays(-WorkoutsModel.DiasPorPagina))" aria-label="Período anterior"><i class="bi bi-chevron-left"></i></a>

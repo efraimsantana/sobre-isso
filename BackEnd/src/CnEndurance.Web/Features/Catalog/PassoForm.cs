@@ -15,10 +15,13 @@ public class PassoForm
     public TipoDuracao DuracaoTipo { get; set; } = TipoDuracao.Tempo;
     public string? DuracaoValor { get; set; }
     public TipoAlvo AlvoTipo { get; set; } = TipoAlvo.Livre;
-    /// <summary>"Z2" ou "Z1-Z2".</summary>
+    /// <summary>"Z2" ou "Z1-Z2" (alvos Zona e ZonaFc).</summary>
     public string? Zona { get; set; }
+    /// <summary>Limites do alvo: pace ("4:30"), FC, RPE ou potência (% do FTP, inteiro). Potência só com o mínimo = valor único.</summary>
     public string? AlvoMin { get; set; }
     public string? AlvoMax { get; set; }
+    /// <summary>Ciclismo: cadência opcional em rpm, "90" ou "85-95".</summary>
+    public string? Cadencia { get; set; }
     public string? Observacao { get; set; }
     public List<PassoForm> Passos { get; set; } = [];
 
@@ -160,12 +163,18 @@ public static class PassoFormMapper
             { Tipo: TipoDuracao.Distancia, Valor: int m } => UnitFormatter.FormatarDistanciaPasso(m, unidade),
             _ => null,
         };
+        if ((p.CadenciaMin ?? p.CadenciaMax) is int rpm)
+            f.Cadencia = UnitFormatter.FormatarRepeticoes(rpm, p.CadenciaMax ?? rpm).Replace('–', '-');
         var alvo = p.Alvo ?? new AlvoPasso { Tipo = TipoAlvo.Livre };
         f.AlvoTipo = alvo.Tipo;
         switch (alvo.Tipo)
         {
-            case TipoAlvo.Zona:
+            case TipoAlvo.Zona or TipoAlvo.ZonaFc:
                 f.Zona = alvo.Valor;
+                break;
+            case TipoAlvo.Potencia:
+                f.AlvoMin = (alvo.Min ?? alvo.Max)?.ToString(CultureInfo.InvariantCulture);
+                f.AlvoMax = alvo.Max != alvo.Min && alvo.Min is not null ? alvo.Max?.ToString(CultureInfo.InvariantCulture) : null;
                 break;
             case TipoAlvo.Pace:
                 f.AlvoMin = alvo.Min is int a ? UnitFormatter.FormatarPace(a, unidade, false) : null;
@@ -236,11 +245,15 @@ public static class PassoFormMapper
                 lista.Add(new PassoTreino { Tipo = TipoPasso.Exercicio, Exercicio = LerExercicio(f, pos, erros), Observacao = obs });
                 continue;
             }
+            // Cadência só existe no ciclismo: em outra modalidade o campo não aparece no editor e é ignorado.
+            var (cadMin, cadMax) = modalidade == Modalidade.Ciclismo ? LerCadencia(f.Cadencia, pos, erros) : (null, null);
             lista.Add(new PassoTreino
             {
                 Tipo = f.Tipo,
                 Duracao = LerDuracao(f, pos, unidade, erros),
-                Alvo = LerAlvo(f, pos, unidade, erros),
+                Alvo = LerAlvo(f, pos, unidade, modalidade, erros),
+                CadenciaMin = cadMin,
+                CadenciaMax = cadMax,
                 Observacao = obs,
             });
         }
@@ -321,14 +334,38 @@ public static class PassoFormMapper
         }
     }
 
-    private static AlvoPasso LerAlvo(PassoForm f, string pos, UnidadeDistancia unidade, List<string> erros)
+    /// <summary>"90", "85-95" ou "85–95 rpm" → (min, max); vazio = sem cadência.</summary>
+    private static (int? Min, int? Max) LerCadencia(string? texto, string pos, List<string> erros)
+    {
+        if (string.IsNullOrWhiteSpace(texto)) return (null, null);
+        var t = texto.Trim().ToLowerInvariant();
+        if (t.EndsWith("rpm")) t = t[..^3];
+        if (UnitFormatter.TryParseRepeticoes(t, out var min, out var max)) return (min, max);
+        erros.Add($"{pos}: cadência inválida. Use 90 ou 85-95 (rpm).");
+        return (null, null);
+    }
+
+    private static AlvoPasso LerAlvo(PassoForm f, string pos, UnidadeDistancia unidade, Modalidade modalidade, List<string> erros)
     {
         switch (f.AlvoTipo)
         {
-            case TipoAlvo.Zona:
+            case TipoAlvo.Zona or TipoAlvo.ZonaFc:
+            {
                 var zona = f.Zona?.Trim().ToUpperInvariant().Replace(" ", "");
-                if (!EstruturaValidator.ZonaValida(zona)) erros.Add($"{pos}: escolha a zona.");
-                return new() { Tipo = TipoAlvo.Zona, Valor = zona };
+                var fc = f.AlvoTipo == TipoAlvo.ZonaFc;
+                if (string.IsNullOrEmpty(zona)) erros.Add($"{pos}: escolha a zona.");
+                else if (!(fc ? EstruturaValidator.ZonaFcValida(zona) : EstruturaValidator.ZonaValida(zona, modalidade)))
+                    erros.Add($"{pos}: a zona {zona} não vale aqui (use Z1 a Z{(fc ? ModalidadeInfo.ZonaFcMaxima : ModalidadeInfo.ZonaMaxima(modalidade))}).");
+                return new() { Tipo = f.AlvoTipo, Valor = zona };
+            }
+            case TipoAlvo.Potencia:
+            {
+                int? a = LerInteiro(f.AlvoMin?.Replace("%", "")), b = LerInteiro(f.AlvoMax?.Replace("%", ""));
+                if ((!string.IsNullOrWhiteSpace(f.AlvoMin) && a is null) || (!string.IsNullOrWhiteSpace(f.AlvoMax) && b is null))
+                    erros.Add($"{pos}: use números inteiros na potência (% do FTP), ex.: 88 e 94.");
+                // Um só campo preenchido = valor único.
+                return new() { Tipo = TipoAlvo.Potencia, Min = a ?? b, Max = b ?? a };
+            }
             case TipoAlvo.Pace:
             {
                 int? a = null, b = null;
@@ -364,8 +401,22 @@ public static class PassoFormMapper
     // ---------- Operações do editor ----------
 
     /// <summary>Passo novo com valores típicos do tipo e da modalidade.</summary>
-    public static PassoForm Novo(TipoPasso tipo, Modalidade modalidade) =>
-        modalidade == Modalidade.Fortalecimento ? NovoFortalecimento(tipo) : Novo(tipo);
+    public static PassoForm Novo(TipoPasso tipo, Modalidade modalidade) => modalidade switch
+    {
+        Modalidade.Fortalecimento => NovoFortalecimento(tipo),
+        Modalidade.Ciclismo => NovoCiclismo(tipo),
+        _ => Novo(tipo),
+    };
+
+    /// <summary>Bike: tudo por tempo; zonas são de potência (Coggan).</summary>
+    private static PassoForm NovoCiclismo(TipoPasso tipo) => tipo switch
+    {
+        TipoPasso.Aquecimento => new() { Tipo = tipo, DuracaoValor = "15:00", AlvoTipo = TipoAlvo.Zona, Zona = "Z1-Z2" },
+        TipoPasso.Tiro => new() { Tipo = tipo, DuracaoValor = "3:00", AlvoTipo = TipoAlvo.Zona, Zona = "Z5" },
+        TipoPasso.Recuperacao => new() { Tipo = tipo, DuracaoValor = "3:00", AlvoTipo = TipoAlvo.Zona, Zona = "Z1" },
+        TipoPasso.Repeticao => new() { Tipo = tipo, Vezes = 5, Passos = [NovoCiclismo(TipoPasso.Tiro), NovoCiclismo(TipoPasso.Recuperacao)] },
+        _ => Novo(tipo),
+    };
 
     private static PassoForm NovoFortalecimento(TipoPasso tipo) => tipo switch
     {

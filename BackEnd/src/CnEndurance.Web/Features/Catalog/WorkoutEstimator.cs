@@ -31,18 +31,90 @@ public static class WorkoutEstimator
     /// <summary>Limiar usado quando não há referências do atleta (catálogo): 5:00/km.</summary>
     public const int PaceLimiarReferenciaSegKm = 300;
 
-    /// <summary>Em <see cref="Modalidade.Fortalecimento"/> não há distância: só a duração é estimada.</summary>
+    /// <summary>Ciclismo: velocidade de referência (km/h) de Z1, Z2, Z3 e Z4 ou acima (docs/PLANO-CICLISMO.md §3.3).</summary>
+    private static readonly double[] VelocidadeBikeKmh = [22, 27, 30, 33];
+    /// <summary>Ciclismo: velocidade de passo sem zona nem potência (livre, FC, RPE).</summary>
+    public const double VelocidadeBikePadraoKmh = 27;
+
+    /// <summary>
+    /// Em <see cref="Modalidade.Fortalecimento"/> não há distância: só a duração é estimada. Em <see cref="Modalidade.Ciclismo"/>
+    /// tempo não vira distância (depende de terreno, vento e rolo); ver <see cref="SomarCiclismo"/>.
+    /// </summary>
     public static Estimativa Estimar(EstruturaTreino estrutura, AthleteZones? zonas = null, ModeloZonas? modelo = null,
         Modalidade modalidade = Modalidade.Corrida)
     {
+        if (modalidade == Modalidade.Ciclismo)
+        {
+            var (d, t, completaBike, soDistancia) = SomarCiclismo(estrutura.Passos, ZoneResolver.ModeloEfetivo(zonas, modelo, modalidade));
+            return new Estimativa(soDistancia ? Arredondar(d) : null, Arredondar(t), completaBike);
+        }
+
         var limiar = zonas?.PaceLimiarSegKm is int l and > 0 ? l : PaceLimiarReferenciaSegKm;
         var refs = new AthleteZones { PaceLimiarSegKm = limiar, Zonas = zonas?.Zonas };
         var (dist, dur, completa) = Somar(estrutura.Passos, refs, modelo);
         if (modalidade == Modalidade.Fortalecimento) dist = 0;
-        return new Estimativa(
-            dist > 0 ? (int)Math.Round(dist, MidpointRounding.AwayFromZero) : null,
-            dur > 0 ? (int)Math.Round(dur, MidpointRounding.AwayFromZero) : null,
-            completa);
+        return new Estimativa(Arredondar(dist), Arredondar(dur), completa);
+    }
+
+    private static int? Arredondar(double v) => v > 0 ? (int)Math.Round(v, MidpointRounding.AwayFromZero) : null;
+
+    /// <summary>
+    /// Ciclismo: passo por tempo soma só a duração; passo por distância soma a distância e estima o tempo pela velocidade
+    /// de referência da zona. A distância total só vale se todos os passos forem por distância (<c>SoDistancia</c>).
+    /// </summary>
+    private static (double Dist, double Dur, bool Completa, bool SoDistancia) SomarCiclismo(List<PassoTreino> passos, ModeloZonas modelo)
+    {
+        double dist = 0, dur = 0;
+        bool completa = true, soDistancia = true;
+        foreach (var p in passos)
+        {
+            if (p.Tipo == TipoPasso.Repeticao)
+            {
+                var (d, t, c, s) = SomarCiclismo(p.Passos ?? [], modelo);
+                var vezes = Math.Max(p.Vezes ?? 1, 1);
+                dist += d * vezes;
+                dur += t * vezes;
+                completa &= c;
+                soDistancia &= s;
+                continue;
+            }
+            switch (p.Duracao)
+            {
+                case { Tipo: TipoDuracao.Tempo, Valor: int seg and > 0 }:
+                    dur += seg;
+                    soDistancia = false;
+                    break;
+                case { Tipo: TipoDuracao.Distancia, Valor: int m and > 0 }:
+                    dist += m;
+                    dur += m * 3.6 / VelocidadeBike(p.Alvo, modelo);
+                    break;
+                default:
+                    completa = false;
+                    soDistancia = false;
+                    break;
+            }
+        }
+        return (dist, dur, completa, soDistancia);
+    }
+
+    /// <summary>
+    /// Velocidade de referência do passo em km/h: pela zona (média nas faixas "Z1-Z2"); alvo em % do FTP usa a zona do
+    /// modelo em que cai o meio da faixa; sem zona, <see cref="VelocidadeBikePadraoKmh"/>.
+    /// </summary>
+    public static double VelocidadeBike(AlvoPasso? alvo, ModeloZonas modelo)
+    {
+        var codigos = alvo switch
+        {
+            { Tipo: TipoAlvo.Zona or TipoAlvo.ZonaFc, Valor: string zona } => zona.Split('-', StringSplitOptions.TrimEntries),
+            { Tipo: TipoAlvo.Potencia } when (alvo.Min ?? alvo.Max) is int min =>
+                modelo.Zonas.LastOrDefault(z => (z.PotenciaPctMin ?? (z.PotenciaPctMax is null ? null : 0)) <= (min + (alvo.Max ?? min)) / 2m)
+                    is { } z ? [z.Codigo] : [],
+            _ => Array.Empty<string>(),
+        };
+        var velocidades = codigos
+            .Select(c => c.Length > 1 && int.TryParse(c.AsSpan(1), out var n) && n > 0 ? VelocidadeBikeKmh[Math.Min(n, VelocidadeBikeKmh.Length) - 1] : (double?)null)
+            .OfType<double>().ToList();
+        return velocidades.Count > 0 ? velocidades.Average() : VelocidadeBikePadraoKmh;
     }
 
     private static (double Dist, double Dur, bool Completa) Somar(List<PassoTreino> passos, AthleteZones refs, ModeloZonas? modelo)

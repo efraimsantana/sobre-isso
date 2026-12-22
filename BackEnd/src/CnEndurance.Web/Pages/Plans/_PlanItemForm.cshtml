@@ -60,7 +60,7 @@
                 <input class="form-control cn-num@(porTempo ? " cn-duracao" : "")" name="Avulso.Duracao" value="@Model.Avulso.Duracao"
                        placeholder="@(porTempo ? "45:00" : "8")" inputmode="@(porTempo ? "numeric" : "text")" autocomplete="off" aria-label="Duração ou distância" />
             </div>
-            <input class="form-control form-control-sm" name="Avulso.Zona" value="@Model.Avulso.Zona" placeholder="Zona (ex.: Z2; não vale para força)" aria-label="Zona" />
+            <input class="form-control form-control-sm" name="Avulso.Zona" value="@Model.Avulso.Zona" placeholder="@(Modalidades.EstaHabilitada(Modalidade.Ciclismo) ? "Zona (ex.: Z2; bike: potência, até Z7)" : "Zona (ex.: Z2; não vale para força)")" aria-label="Zona" />
             <input class="form-control form-control-sm" name="Avulso.Observacoes" value="@Model.Avulso.Observacoes" placeholder="Observações" maxlength="2000" aria-label="Observações" />
         </div>
         <div class="d-flex gap-1 cn-plan-acoes">

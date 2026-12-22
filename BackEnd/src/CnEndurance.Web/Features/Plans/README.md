@@ -9,7 +9,7 @@ Planos de N semanas e copiar semana (PLANO §4.2, Fase 3). Só o treinador dono 
 ## Serviços
 | Classe | Faz |
 |---|---|
-| `IPlansService` | CRUD do plano (1–104 semanas; reduzir semanas apaga itens excedentes), arquivar, duplicar; itens do catálogo ou avulsos (um bloco com duração/distância + zona) — sempre snapshot; copiar semana dentro do plano. `AplicarAsync`: um `PlanAssignment` por atleta (atletas + grupos via `ExpandirDestinatariosAsync`) + **`PrescreverAsync`** (vínculo, modalidade, uma notificação `NovoTreino` por atleta). `DesfazerAplicacaoAsync`: remove os `Planned`; sem restantes apaga a aplicação. |
+| `IPlansService` | CRUD do plano (1–104 semanas; reduzir semanas apaga itens excedentes), arquivar, duplicar; itens do catálogo ou avulsos (um bloco com duração/distância + zona; no ciclismo, zona de potência até Z7) — sempre snapshot; copiar semana dentro do plano. `AplicarAsync`: um `PlanAssignment` por atleta (atletas + grupos via `ExpandirDestinatariosAsync`) + **`PrescreverAsync`** (vínculo, modalidade, uma notificação `NovoTreino` por atleta). `DesfazerAplicacaoAsync`: remove os `Planned`; sem restantes apaga a aplicação. |
 | `ICopyWeekService` | Copia os treinos DESTE treinador na semana para outra semana / outros atletas / grupos via `PrescreverAsync` com `OrigemLote(CopiaSemana)` — desfazível em `/enviar/lote/{id}` (Prescription). |
 
 ## Páginas (papel Coach)

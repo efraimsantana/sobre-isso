@@ -9,6 +9,7 @@
     var sufixo = UnitFormatter.Sufixo(Model.Unidade);
     var mod = Model.Modalidade;
     var forca = Model.Fortalecimento;
+    var bike = Model.Ciclismo;
     string Id(string nome) => nome.Replace('[', '_').Replace(']', '_').Replace('.', '_');
 
     async Task MenuAdicionar(string? caminho, int nivel, string rotulo)
@@ -18,13 +19,13 @@
                 <i class="bi bi-plus-lg" aria-hidden="true"></i> @rotulo
             </button>
             <ul class="dropdown-menu">
-                @foreach (var t in RotulosPasso.TiposEditorPara(mod))
+                @foreach (var t in Model.TiposPasso)
                 {
                     if (t == TipoPasso.Repeticao && nivel > EstruturaValidator.MaxNivelRepeticao) { continue; }
                     <li>
                         <button type="button" class="dropdown-item" hx-post="@url"
                                 hx-vals='{"acao":"adicionar","caminho":"@caminho","tipo":"@t"}'>
-                            <i class="bi @RotulosPasso.Icone(t)" aria-hidden="true"></i> @RotulosPasso.Tipo(t, mod)
+                            <i class="bi @RotulosPasso.Icone(t, mod)" aria-hidden="true"></i> @RotulosPasso.Tipo(t, mod)
                         </button>
                     </li>
                 }
@@ -45,7 +46,7 @@
                     <span class="badge text-bg-secondary cn-num">@numero</span>
                     <select class="form-select form-select-sm cn-step-tipo" id="@Id(n + ".Tipo")" name="@(n).Tipo" aria-label="Tipo do passo @numero"
                             hx-post="@url" hx-trigger="change" hx-vals='{"acao":"atualizar"}'>
-                        @foreach (var t in RotulosPasso.TiposEditorPara(mod).Union([p.Tipo]))
+                        @foreach (var t in Model.TiposPasso.Union([p.Tipo]))
                         {
                             if (t == TipoPasso.Repeticao && p.Tipo != TipoPasso.Repeticao) { continue; }
                             if (t != TipoPasso.Repeticao && p.Tipo == TipoPasso.Repeticao) { continue; }
@@ -153,7 +154,7 @@
                                 }
                             </select>
                         </div>
-                        <div class="col-7 col-sm-3">
+                        <div class="col-7 @(bike ? "col-sm-2" : "col-sm-3")">
                             @if (p.DuracaoTipo != TipoDuracao.Livre)
                             {
                                 <input class="form-control form-control-sm cn-num@(p.DuracaoTipo == TipoDuracao.Tempo ? " cn-duracao" : "")" id="@Id(n + ".DuracaoValor")" name="@(n).DuracaoValor" value="@p.DuracaoValor"
@@ -161,21 +162,21 @@
                                        aria-label="@(p.DuracaoTipo == TipoDuracao.Tempo ? "Tempo (min:seg)" : $"Distância (m ou {sufixo})")" inputmode="@(p.DuracaoTipo == TipoDuracao.Tempo ? "numeric" : "text")" autocomplete="off" />
                             }
                         </div>
-                        <div class="col-5 col-sm-2">
+                        <div class="@(bike ? "col-12 col-sm-3" : "col-5 col-sm-2")">
                             <select class="form-select form-select-sm" id="@Id(n + ".AlvoTipo")" name="@(n).AlvoTipo" aria-label="Alvo"
                                     hx-post="@url" hx-trigger="change" hx-vals='{"acao":"atualizar"}'>
-                                @foreach (var a in RotulosPasso.AlvosPara(mod).Union([p.AlvoTipo]))
+                                @foreach (var a in Model.Alvos.Union([p.AlvoTipo]))
                                 {
-                                    <option value="@a" selected="@(a == p.AlvoTipo)">@RotulosPasso.Alvo(a)</option>
+                                    <option value="@a" selected="@(a == p.AlvoTipo)">@RotulosPasso.Alvo(a, mod)</option>
                                 }
                             </select>
                         </div>
-                        <div class="col-7 col-sm-4">
+                        <div class="col-7 col-sm-4@(bike && p.AlvoTipo == TipoAlvo.Livre ? " d-none d-sm-block" : "")">
                             @switch (p.AlvoTipo)
                             {
-                                case TipoAlvo.Zona:
-                                    <select class="form-select form-select-sm" id="@Id(n + ".Zona")" name="@(n).Zona" aria-label="Zona">
-                                        @foreach (var z in EditorPassosView.OpcoesZona)
+                                case TipoAlvo.Zona or TipoAlvo.ZonaFc:
+                                    <select class="form-select form-select-sm" id="@Id(n + ".Zona")" name="@(n).Zona" aria-label="@RotulosPasso.Alvo(p.AlvoTipo, mod)">
+                                        @foreach (var z in Model.OpcoesZona(p.AlvoTipo, p.Zona))
                                         {
                                             <option value="@z" selected="@(string.Equals(z, p.Zona, StringComparison.OrdinalIgnoreCase))">@z</option>
                                         }
@@ -189,6 +190,14 @@
                                         <span class="input-group-text">/@sufixo</span>
                                     </div>
                                     break;
+                                case TipoAlvo.Potencia:
+                                    <div class="input-group input-group-sm">
+                                        <input class="form-control cn-num" type="number" id="@Id(n + ".AlvoMin")" name="@(n).AlvoMin" value="@p.AlvoMin" min="@ModalidadeInfo.PotenciaPctMin" max="@ModalidadeInfo.PotenciaPctMax" placeholder="88" aria-label="Potência mínima (% do FTP)" inputmode="numeric" />
+                                        <span class="input-group-text">–</span>
+                                        <input class="form-control cn-num" type="number" id="@Id(n + ".AlvoMax")" name="@(n).AlvoMax" value="@p.AlvoMax" min="@ModalidadeInfo.PotenciaPctMin" max="@ModalidadeInfo.PotenciaPctMax" placeholder="94" aria-label="Potência máxima (% do FTP, opcional)" inputmode="numeric" />
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                    break;
                                 case TipoAlvo.Fc or TipoAlvo.Rpe:
                                     var fc = p.AlvoTipo == TipoAlvo.Fc;
                                     <div class="input-group input-group-sm">
@@ -200,6 +209,16 @@
                                     break;
                             }
                         </div>
+                        @if (bike)
+                        {
+                            <div class="col-5 col-sm-4">
+                                <div class="input-group input-group-sm">
+                                    <input class="form-control cn-num" id="@Id(n + ".Cadencia")" name="@(n).Cadencia" value="@p.Cadencia" maxlength="12"
+                                           placeholder="Cadência" aria-label="Cadência em rpm (opcional), ex.: 90 ou 85-95" autocomplete="off" />
+                                    <span class="input-group-text">rpm</span>
+                                </div>
+                            </div>
+                        }
                     </div>
                 }
                 <input class="form-control form-control-sm mt-2" id="@Id(n + ".Observacao")" name="@(n).Observacao" value="@p.Observacao" maxlength="500"
@@ -215,6 +234,13 @@
             <ul class="mb-0 ps-3">
                 @foreach (var e in Model.Erros) { <li>@e</li> }
             </ul>
+        </div>
+    }
+    @if (bike)
+    {
+        <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" role="switch" id="@Id(Model.CampoIndoor)" name="@Model.CampoIndoor" value="true" checked="@Model.Indoor" />
+            <label class="form-check-label" for="@Id(Model.CampoIndoor)">Indoor/rolo</label>
         </div>
     }
     @if (Model.Passos.Count == 0)
