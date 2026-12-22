@@ -18,10 +18,33 @@ public sealed record EditorPassosView(
     string UrlHandler,
     EstruturaView? Previa,
     IReadOnlyList<string> Erros,
-    Modalidade Modalidade = Modalidade.Corrida)
+    Modalidade Modalidade = Modalidade.Corrida,
+    bool Indoor = false)
 {
     public bool Fortalecimento => Modalidade == Modalidade.Fortalecimento;
 
-    /// <summary>Opções do seletor de zona.</summary>
-    public static readonly string[] OpcoesZona = ["Z1", "Z1-Z2", "Z2", "Z2-Z3", "Z3", "Z3-Z4", "Z4", "Z4-Z5", "Z5"];
+    public bool Ciclismo => Modalidade == Modalidade.Ciclismo;
+
+    /// <summary>Nome do campo Indoor/rolo, irmão da lista de passos ("Input.Passos" → "Input.Indoor").</summary>
+    public string CampoIndoor => Prefixo[..(Prefixo.LastIndexOf('.') + 1)] + nameof(TreinoForm.Indoor);
+
+    /// <summary>Tipos de passo do menu. No ciclismo não há passo Exercício.</summary>
+    public IReadOnlyList<TipoPasso> TiposPasso => Ciclismo
+        ? RotulosPasso.TiposEditor.Where(t => t != TipoPasso.Exercicio).ToList()
+        : RotulosPasso.TiposEditorPara(Modalidade);
+
+    /// <summary>Alvos do seletor: os permitidos na modalidade (em Fortalecimento, só RPE e livre).</summary>
+    public IReadOnlyList<TipoAlvo> Alvos => Fortalecimento ? RotulosPasso.AlvosFortalecimento : ModalidadeInfo.AlvosPermitidos(Modalidade);
+
+    /// <summary>
+    /// Opções do seletor de zona: "Z1", "Z1-Z2", "Z2"… até a maior zona do alvo (Z7 na zona de potência, Z5 nas demais).
+    /// O valor atual entra mesmo fora da lista (ex.: Z6 ao trocar de bike para corrida), para não virar Z1 sem aviso.
+    /// </summary>
+    public IReadOnlyList<string> OpcoesZona(TipoAlvo alvo, string? atual = null)
+    {
+        var maxima = alvo == TipoAlvo.ZonaFc ? ModalidadeInfo.ZonaFcMaxima : ModalidadeInfo.ZonaMaxima(Modalidade);
+        var opcoes = Enumerable.Range(1, maxima).SelectMany(z => z < maxima ? new[] { $"Z{z}", $"Z{z}-Z{z + 1}" } : [$"Z{z}"]).ToList();
+        if (!string.IsNullOrWhiteSpace(atual) && !opcoes.Contains(atual, StringComparer.OrdinalIgnoreCase)) opcoes.Add(atual);
+        return opcoes;
+    }
 }

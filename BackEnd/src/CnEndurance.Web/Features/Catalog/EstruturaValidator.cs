@@ -51,7 +51,8 @@ public static partial class EstruturaValidator
 
             if (p.Passos is { Count: > 0 }) erros.Add($"{pos}: só repetições têm sub-passos.");
             ValidarDuracao(p.Duracao, pos, erros);
-            ValidarAlvo(p.Alvo, pos, erros);
+            ValidarAlvo(p.Alvo, pos, modalidade, erros);
+            ValidarCadencia(p, pos, modalidade, erros);
             if (modalidade == Modalidade.Fortalecimento) ValidarFortalecimento(p, pos, erros);
             else if (p.Exercicio is not null) erros.Add($"{pos}: séries e carga só valem em treinos de fortalecimento.");
         }
@@ -126,15 +127,34 @@ public static partial class EstruturaValidator
         }
     }
 
-    private static void ValidarAlvo(AlvoPasso? a, string pos, List<string> erros)
+    private static void ValidarAlvo(AlvoPasso? a, string pos, Modalidade modalidade, List<string> erros)
     {
         if (a is null) return;
+        if (!ModalidadeInfo.AlvosPermitidos(modalidade).Contains(a.Tipo))
+        {
+            erros.Add(a.Tipo switch
+            {
+                TipoAlvo.Pace => $"{pos}: pace não se aplica ao ciclismo (use potência, FC ou RPE).",
+                TipoAlvo.Potencia or TipoAlvo.ZonaFc => $"{pos}: potência (%FTP) e zona de FC só valem em treinos de ciclismo.",
+                _ => $"{pos}: tipo de alvo ainda não disponível.",
+            });
+            return;
+        }
         switch (a.Tipo)
         {
             case TipoAlvo.Livre:
                 return;
             case TipoAlvo.Zona:
-                if (!ZonaValida(a.Valor)) erros.Add($"{pos}: zona inválida (use Z1…Z5 ou uma faixa como Z1-Z2).");
+                if (!ZonaValida(a.Valor, modalidade))
+                    erros.Add($"{pos}: zona inválida (use Z1…Z{ModalidadeInfo.ZonaMaxima(modalidade)} ou uma faixa como Z1-Z2).");
+                return;
+            case TipoAlvo.ZonaFc:
+                if (!ZonaFcValida(a.Valor))
+                    erros.Add($"{pos}: zona de FC inválida (use Z1…Z{ModalidadeInfo.ZonaFcMaxima} ou uma faixa como Z1-Z2).");
+                return;
+            case TipoAlvo.Potencia:
+                if (a.Min is null && a.Max is null) erros.Add($"{pos}: informe a potência alvo (% do FTP).");
+                else FaixaComLimites(a.Min, a.Max, ModalidadeInfo.PotenciaPctMin, ModalidadeInfo.PotenciaPctMax, "potência", "% do FTP", pos, erros);
                 return;
             case TipoAlvo.Pace:
                 Faixa(a, 60, 1200, "pace", pos, erros);
@@ -151,6 +171,22 @@ public static partial class EstruturaValidator
         }
     }
 
+    /// <summary>Cadência (rpm) é opcional e só existe no ciclismo.</summary>
+    private static void ValidarCadencia(PassoTreino p, string pos, Modalidade modalidade, List<string> erros)
+    {
+        if (p.CadenciaMin is null && p.CadenciaMax is null) return;
+        if (modalidade != Modalidade.Ciclismo) { erros.Add($"{pos}: cadência em rpm só vale em treinos de ciclismo."); return; }
+        FaixaComLimites(p.CadenciaMin, p.CadenciaMax, ModalidadeInfo.CadenciaMin, ModalidadeInfo.CadenciaMax, "cadência", "rpm", pos, erros);
+    }
+
+    private static void FaixaComLimites(int? min, int? max, int piso, int teto, string nome, string unidade, string pos, List<string> erros)
+    {
+        if (min is int x && (x < piso || x > teto) || max is int y && (y < piso || y > teto))
+            erros.Add($"{pos}: {nome} fora do esperado ({piso} a {teto} {unidade}).");
+        else if (min is int mn && max is int mx && mn > mx)
+            erros.Add($"{pos}: na {nome} o mínimo não pode passar do máximo.");
+    }
+
     private static void Faixa(AlvoPasso a, int piso, int teto, string nome, string pos, List<string> erros)
     {
         if (a.Min is null && a.Max is null) { erros.Add($"{pos}: informe o {nome} alvo."); return; }
@@ -160,13 +196,21 @@ public static partial class EstruturaValidator
             erros.Add($"{pos}: no {nome} o mínimo não pode passar do máximo.");
     }
 
-    /// <summary>"Z4" ou faixa crescente "Z1-Z2".</summary>
-    public static bool ZonaValida(string? valor)
+    /// <summary>"Z4" ou faixa crescente "Z1-Z2", até a maior zona da modalidade (Z7 no ciclismo, Z5 nas demais).</summary>
+    public static bool ZonaValida(string? valor, Modalidade modalidade = Modalidade.Corrida) =>
+        ZonaAte(valor, ModalidadeInfo.ZonaMaxima(modalidade));
+
+    /// <summary>Zona de FC (alvo <see cref="TipoAlvo.ZonaFc"/>): "Z2" ou faixa crescente, até Z5.</summary>
+    public static bool ZonaFcValida(string? valor) => ZonaAte(valor, ModalidadeInfo.ZonaFcMaxima);
+
+    private static bool ZonaAte(string? valor, int maxima)
     {
         if (string.IsNullOrWhiteSpace(valor)) return false;
         var m = ZonaRegex().Match(valor.Trim());
         if (!m.Success) return false;
-        return !m.Groups[2].Success || int.Parse(m.Groups[1].Value) < int.Parse(m.Groups[2].Value);
+        var de = int.Parse(m.Groups[1].Value);
+        var ate = m.Groups[2].Success ? int.Parse(m.Groups[2].Value) : de;
+        return ate <= maxima && (!m.Groups[2].Success || de < ate);
     }
 
     [GeneratedRegex(@"^[Zz]([1-9])(?:\s*-\s*[Zz]([1-9]))?$")]

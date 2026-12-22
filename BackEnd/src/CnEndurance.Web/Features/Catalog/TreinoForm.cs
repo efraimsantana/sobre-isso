@@ -11,8 +11,10 @@ public class TreinoForm
     public string? Descricao { get; set; }
     public string? Observacoes { get; set; }
     public List<PassoForm> Passos { get; set; } = [];
+    /// <summary>Ciclismo: treino no rolo. Desmarcado = não informado (<see cref="EstruturaTreino.Indoor"/> nulo).</summary>
+    public bool Indoor { get; set; }
 
-    /// <summary>Derivada do tipo: os tipos de força só existem em Fortalecimento (<see cref="TiposTreino.ModalidadeDe"/>).</summary>
+    /// <summary>Derivada do tipo: os tipos de força só existem em Fortalecimento e os de bike, em Ciclismo (<see cref="TiposTreino.ModalidadeDe"/>).</summary>
     public Modalidade Modalidade => TiposTreino.ModalidadeDe(Tipo);
 
     public void PreencherDe(string nome, TipoTreino tipo, string? descricao, EstruturaTreino estrutura, UnidadeDistancia unidade)
@@ -21,28 +23,41 @@ public class TreinoForm
         Tipo = tipo;
         Descricao = descricao;
         Observacoes = estrutura.Observacoes;
+        Indoor = estrutura.Indoor == true;
         Passos = PassoFormMapper.ParaForm(estrutura, unidade);
     }
 
-    public EstruturaTreino Estrutura(UnidadeDistancia unidade, List<string> erros) =>
-        PassoFormMapper.ParaDominio(Passos, Observacoes, unidade, erros, Modalidade);
+    public EstruturaTreino Estrutura(UnidadeDistancia unidade, List<string> erros)
+    {
+        var estrutura = PassoFormMapper.ParaDominio(Passos, Observacoes, unidade, erros, Modalidade);
+        estrutura.Indoor = Indoor && Modalidade == Modalidade.Ciclismo ? true : null;
+        return estrutura;
+    }
 
     /// <summary>
     /// Estrutura inicial de um treino novo. Corrida: aquecimento, parte principal e desaquecimento.
-    /// Fortalecimento: aquecimento e um exercício.
+    /// Fortalecimento: aquecimento e um exercício. Ciclismo: aquecimento, pedal livre e desaquecimento.
     /// </summary>
-    public static List<PassoForm> PassosIniciais(Modalidade modalidade = Modalidade.Corrida) => modalidade == Modalidade.Fortalecimento
-        ?
+    public static List<PassoForm> PassosIniciais(Modalidade modalidade = Modalidade.Corrida) => modalidade switch
+    {
+        Modalidade.Fortalecimento =>
         [
             PassoFormMapper.Novo(TipoPasso.Aquecimento, modalidade),
             PassoFormMapper.Novo(TipoPasso.Exercicio, modalidade),
-        ]
-        :
+        ],
+        Modalidade.Ciclismo =>
+        [
+            PassoFormMapper.Novo(TipoPasso.Aquecimento, modalidade),
+            new() { Tipo = TipoPasso.Corrida, DuracaoTipo = TipoDuracao.Livre, AlvoTipo = TipoAlvo.Livre },
+            PassoFormMapper.Novo(TipoPasso.Desaquecimento, modalidade),
+        ],
+        _ =>
         [
             PassoFormMapper.Novo(TipoPasso.Aquecimento),
             PassoFormMapper.Novo(TipoPasso.Corrida),
             PassoFormMapper.Novo(TipoPasso.Desaquecimento),
-        ];
+        ],
+    };
 
     /// <summary>Passos ainda iguais aos iniciais de alguma modalidade (o usuário não mexeu): podem ser trocados ao mudar o tipo.</summary>
     public static bool SaoIniciais(List<PassoForm> passos)
@@ -82,6 +97,6 @@ public static class EditorPassos
         if (erros.Count == 0) erros.AddRange(EstruturaValidator.Validar(estrutura, form.Modalidade));
         EstruturaView? view = erros.Count == 0 && previa is not null ? previa(estrutura) : null;
         var lista = (mostrarErros ? erros : []).Concat(errosExtras ?? []).Distinct().ToList();
-        return new EditorPassosView(form.Passos, prefixo, unidade, urlHandler, view, lista, form.Modalidade);
+        return new EditorPassosView(form.Passos, prefixo, unidade, urlHandler, view, lista, form.Modalidade, form.Indoor);
     }
 }

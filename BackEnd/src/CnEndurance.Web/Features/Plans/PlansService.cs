@@ -32,7 +32,7 @@ public class ItemAvulsoForm
     /// <summary>"45:00" (tempo) ou "8" / "800 m" (distância na unidade de quem edita). Vazio = livre.</summary>
     public string? Duracao { get; set; }
     public TipoDuracao DuracaoTipo { get; set; } = TipoDuracao.Tempo;
-    /// <summary>"Z2", "Z1-Z2". Vazio = livre.</summary>
+    /// <summary>"Z2", "Z1-Z2" (no ciclismo, zona de potência até Z7). Vazio = livre.</summary>
     public string? Zona { get; set; }
     public string? Observacoes { get; set; }
 }
@@ -344,18 +344,18 @@ public sealed class PlansService(
                 else erros.Add("Duração inválida (ex.: 45:00).");
             }
         }
+        var modalidade = TiposTreino.ModalidadeDe(f.Tipo);
         var alvo = new AlvoPasso { Tipo = TipoAlvo.Livre };
         if (!string.IsNullOrWhiteSpace(f.Zona))
         {
             var z = f.Zona.Trim().ToUpperInvariant().Replace(" ", "");
-            if (System.Text.RegularExpressions.Regex.IsMatch(z, "^Z[1-5](-Z[1-5])?$")) alvo = new() { Tipo = TipoAlvo.Zona, Valor = z };
-            else erros.Add("Zona inválida (ex.: Z2 ou Z1-Z2).");
+            if (EstruturaValidator.ZonaValida(z, modalidade)) alvo = new() { Tipo = TipoAlvo.Zona, Valor = z };
+            else erros.Add($"Zona inválida (ex.: Z2 ou Z1-Z2, até Z{ModalidadeInfo.ZonaMaxima(modalidade)}).");
         }
         var estrutura = new EstruturaTreino
         {
             Observacoes = string.IsNullOrWhiteSpace(f.Observacoes) ? null : f.Observacoes.Trim(),
         };
-        var modalidade = TiposTreino.ModalidadeDe(f.Tipo);
         if (modalidade == Modalidade.Fortalecimento)
         {
             // Força não tem distância nem zona: um bloco por tempo (ou livre); os exercícios ficam no editor completo.
@@ -366,7 +366,7 @@ public sealed class PlansService(
         else if (f.Tipo != TipoTreino.Descanso)
             estrutura.Passos.Add(new PassoTreino
             {
-                Tipo = f.Tipo == TipoTreino.Fortalecimento ? TipoPasso.Exercicio : TipoPasso.Corrida,
+                Tipo = f.Tipo == TipoTreino.Fortalecimento ? TipoPasso.Exercicio : TipoPasso.Corrida, // "Pedal" no ciclismo
                 Duracao = duracao,
                 Alvo = alvo,
             });
