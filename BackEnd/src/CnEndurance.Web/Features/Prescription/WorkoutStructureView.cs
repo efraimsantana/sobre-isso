@@ -1,8 +1,8 @@
-using System.Text.RegularExpressions;
 using CnEndurance.Web.Domain;
 using CnEndurance.Web.Domain.Units;
 using CnEndurance.Web.Domain.Zones;
 using CnEndurance.Web.Features.Catalog;
+using CnEndurance.Web.Features.Zones;
 
 namespace CnEndurance.Web.Features.Prescription;
 
@@ -13,7 +13,7 @@ public sealed record PassoView(
     string Icone,
     string? Duracao,
     string? Alvo,
-    // Classe CSS da zona ("cn-zone-z4") quando o alvo é zona.
+    // Classe CSS da zona ("cn-zone-z4") quando o alvo é zona (pace, potência ou FC).
     string? ZonaCss,
     string? ZonaCodigo,
     string? Observacao,
@@ -29,7 +29,13 @@ public sealed record EstruturaView(
     // Há alvo por zona e o atleta não tem referências → mostrar aviso para o treinador preencher (§4.7 b).
     bool AvisoSemZonas,
     // Renderizado para um atleta específico (zonas convertidas) ou genérico (catálogo).
-    bool ParaAtleta)
+    bool ParaAtleta,
+    // Ciclismo no rolo (EstruturaTreino.Indoor).
+    bool Indoor = false,
+    // Há alvo de potência (zona ou %FTP) e o atleta não tem FTP → "Cadastre o FTP para ver os watts".
+    bool AvisoSemFtp = false,
+    // Há zona de FC e o atleta não tem a FC que o método pede → mostrar aviso.
+    bool AvisoSemFc = false)
 {
     public bool Vazia => Passos.Count == 0 && string.IsNullOrWhiteSpace(Observacoes);
 }
@@ -39,18 +45,19 @@ public sealed record EstruturaView(
 /// na exibição, com as referências ATUAIS do atleta (§4.7 b). Para carregar zonas/modelo do banco use
 /// <see cref="IWorkoutStructureViewService"/>.
 /// </summary>
-public static partial class WorkoutStructureRenderer
+public static class WorkoutStructureRenderer
 {
     /// <param name="zonas">Referências do atleta (null = sem cadastro ou visualização genérica).</param>
     /// <param name="modeloTreinador">Modelo do treinador que prescreveu (null = padrão).</param>
     /// <param name="unidade">Unidade de quem está vendo.</param>
     /// <param name="paraAtleta">false = catálogo/visualização genérica (sem aviso de zonas).</param>
-    /// <param name="modalidade">Em Fortalecimento, exercício vira linha de planilha e repetição vira "N voltas".</param>
+    /// <param name="modalidade">Em Fortalecimento, exercício vira linha de planilha e repetição vira "N voltas"; em Ciclismo, zona é de potência (W).</param>
     public static EstruturaView Montar(EstruturaTreino estrutura, AthleteZones? zonas, ModeloZonas? modeloTreinador, UnidadeDistancia unidade,
         bool paraAtleta = true, Modalidade modalidade = Modalidade.Corrida)
     {
-        var temZona = false;
-        var passos = estrutura.Passos.Select(p => Passo(p, zonas, modeloTreinador, unidade, modalidade, ref temZona)).ToList();
+        var alvos = new HashSet<TipoAlvo>();
+        var passos = estrutura.Passos.Select(p => Passo(p, zonas, modeloTreinador, unidade, modalidade, alvos)).ToList();
+        var ciclismo = modalidade == Modalidade.Ciclismo;
         var semReferencias = zonas is null
             || (zonas.PaceLimiarSegKm is null && zonas.FcLimiar is null && zonas.FcMax is null);
         return new EstruturaView(
@@ -58,16 +65,29 @@ public static partial class WorkoutStructureRenderer
             estrutura.Observacoes,
             WorkoutEstimator.Estimar(estrutura, paraAtleta ? zonas : null, modeloTreinador, modalidade),
             unidade,
-            AvisoSemZonas: paraAtleta && temZona && semReferencias,
-            ParaAtleta: paraAtleta);
+            AvisoSemZonas: paraAtleta && !ciclismo && alvos.Contains(TipoAlvo.Zona) && semReferencias,
+            ParaAtleta: paraAtleta,
+            Indoor: estrutura.Indoor == true,
+            AvisoSemFtp: paraAtleta && zonas?.FtpWatts is null
+                && (alvos.Contains(TipoAlvo.Potencia) || ciclismo && alvos.Contains(TipoAlvo.Zona)),
+            AvisoSemFc: paraAtleta && alvos.Contains(TipoAlvo.ZonaFc) && !TemFc(zonas));
     }
 
-    private static PassoView Passo(PassoTreino p, AthleteZones? zonas, ModeloZonas? modelo, UnidadeDistancia unidade, Modalidade modalidade, ref bool temZona)
+    /// <summary>O atleta tem a FC que o método dele exige (mesma regra do ZoneResolver).</summary>
+    private static bool TemFc(AthleteZones? zonas) => zonas is not null && zonas.MetodoFc switch
+    {
+        MetodoFc.PercentualMax => zonas.FcMax is not null,
+        MetodoFc.Karvonen => zonas.FcMax is not null && zonas.FcRepouso is not null,
+        _ => zonas.FcLimiar is not null,
+    };
+
+    private static PassoView Passo(PassoTreino p, AthleteZones? zonas, ModeloZonas? modelo, UnidadeDistancia unidade, Modalidade modalidade,
+        HashSet<TipoAlvo> alvos)
     {
         if (p.Tipo == TipoPasso.Repeticao)
         {
             var filhos = new List<PassoView>();
-            foreach (var f in p.Passos ?? []) filhos.Add(Passo(f, zonas, modelo, unidade, modalidade, ref temZona));
+            foreach (var f in p.Passos ?? []) filhos.Add(Passo(f, zonas, modelo, unidade, modalidade, alvos));
             var vezes = p.Vezes ?? 1;
             var rotulo = modalidade == Modalidade.Fortalecimento ? $"{vezes} {(vezes == 1 ? "volta" : "voltas")}" : $"{vezes}×";
             return new PassoView(p.Tipo, rotulo, RotulosPasso.Icone(p.Tipo), null, null, null, null, p.Observacao, vezes, filhos);
@@ -83,15 +103,20 @@ public static partial class WorkoutStructureRenderer
         string? alvo = null;
         if (p.Alvo is { } a)
         {
-            if (a.Tipo == TipoAlvo.Zona && !string.IsNullOrWhiteSpace(a.Valor))
+            alvos.Add(a.Tipo);
+            if (a.Tipo is TipoAlvo.Zona or TipoAlvo.ZonaFc && !string.IsNullOrWhiteSpace(a.Valor))
             {
-                temZona = true;
                 zonaCodigo = a.Valor;
-                zonaCss = PrimeiraZonaRegex().Match(a.Valor) is { Success: true } m ? $"cn-zone-z{m.Groups[1].Value}" : null;
+                zonaCss = ZonasModalidade.Css(a.Valor);
             }
-            alvo = TextoAlvo(a, zonas, modelo, unidade);
+            alvo = TextoAlvo(a, zonas, modelo, unidade, modalidade);
         }
-        return new PassoView(p.Tipo, RotulosPasso.Tipo(p.Tipo), RotulosPasso.Icone(p.Tipo), TextoDuracao(p.Duracao, unidade),
+        if ((p.CadenciaMin ?? p.CadenciaMax) is int cadMin)
+        {
+            var cadencia = UnitFormatter.FormatarCadencia(cadMin, p.CadenciaMax ?? cadMin);
+            alvo = alvo is null ? cadencia : $"{alvo} · {cadencia}";
+        }
+        return new PassoView(p.Tipo, RotulosPasso.Tipo(p.Tipo, modalidade), RotulosPasso.Icone(p.Tipo, modalidade), TextoDuracao(p.Duracao, unidade),
             alvo, zonaCss, zonaCodigo, p.Observacao, null, []);
     }
 
@@ -103,11 +128,17 @@ public static partial class WorkoutStructureRenderer
         _ => null,
     };
 
-    /// <summary>Texto do alvo: zona → "Z4 · 4:27–4:44/km · 160–168 bpm" (ou só "Z4" sem referências); pace/FC/RPE fixos.</summary>
-    public static string? TextoAlvo(AlvoPasso a, AthleteZones? zonas, ModeloZonas? modelo, UnidadeDistancia unidade) => a.Tipo switch
+    /// <summary>Texto do alvo: zona → "Z4 · 4:27–4:44/km · 160–168 bpm" (ou só "Z4" sem referências); pace/FC/RPE fixos.
+    /// Ciclismo: zona de potência "Z4 · 228–263 W" (sem FTP, "Z4 · 91–105% FTP"), % do FTP "88–94% FTP · 220–235 W" e
+    /// zona de FC "Z2 · 114–137 bpm". Não inclui a cadência, que é do passo.</summary>
+    public static string? TextoAlvo(AlvoPasso a, AthleteZones? zonas, ModeloZonas? modelo, UnidadeDistancia unidade,
+        Modalidade modalidade = Modalidade.Corrida) => a.Tipo switch
     {
         TipoAlvo.Zona when !string.IsNullOrWhiteSpace(a.Valor) =>
-            ZoneResolver.Resolver(a.Valor, zonas, modelo, unidade)?.Texto ?? a.Valor,
+            ZoneResolver.Resolver(a.Valor, zonas, modelo, unidade, modalidade,
+                modalidade == Modalidade.Ciclismo ? BaseZona.Potencia : BaseZona.Completa)?.Texto ?? a.Valor,
+        TipoAlvo.ZonaFc when !string.IsNullOrWhiteSpace(a.Valor) => TextoZonaFc(a.Valor, zonas, modelo, unidade, modalidade),
+        TipoAlvo.Potencia when (a.Min ?? a.Max) is int min => TextoPotencia(min, a.Max ?? min, zonas?.FtpWatts),
         TipoAlvo.Pace => (a.Min, a.Max) switch
         {
             (int x, int y) when x != y => UnitFormatter.FormatarFaixaPace(x, y, unidade),
@@ -121,6 +152,20 @@ public static partial class WorkoutStructureRenderer
         _ => null,
     };
 
+    /// <summary>Sem FC cadastrada mostra "Z2 · zona de FC", para não ser lida como zona de potência.</summary>
+    private static string TextoZonaFc(string valor, AthleteZones? zonas, ModeloZonas? modelo, UnidadeDistancia unidade, Modalidade modalidade) =>
+        ZoneResolver.Resolver(valor, zonas, modelo, unidade, modalidade, BaseZona.Fc) is { } z && (z.FcMin ?? z.FcMax) is not null
+            ? z.Texto
+            : $"{valor} · zona de FC";
+
+    private static string TextoPotencia(int minPct, int maxPct, int? ftp)
+    {
+        var pct = UnitFormatter.FormatarFaixaPotenciaPct(minPct, maxPct);
+        return ftp is int w and > 0
+            ? $"{pct} · {UnitFormatter.FormatarFaixaPotencia(UnitFormatter.WattsDoFtp(w, minPct), UnitFormatter.WattsDoFtp(w, maxPct))}"
+            : pct;
+    }
+
     private static string? Faixa(int? min, int? max, string sufixo) => (min, max) switch
     {
         (int x, int y) when x != y => $"{x}–{y}{sufixo}",
@@ -128,7 +173,4 @@ public static partial class WorkoutStructureRenderer
         (null, int y) => $"{y}{sufixo}",
         _ => null,
     };
-
-    [GeneratedRegex(@"[Zz]([1-9])")]
-    private static partial Regex PrimeiraZonaRegex();
 }
