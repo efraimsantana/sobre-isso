@@ -44,7 +44,9 @@ public class LoadCalculatorTests
         Assert.Equal(660, semana.CargaSrpe);                       // carga soma todas as modalidades
         Assert.Equal(15000, semana.VolumeReal(Modalidade.Corrida)); // volume separado por modalidade
         Assert.Equal(24000, semana.VolumePlanejado(Modalidade.Corrida));
-        Assert.Equal(30000, semana.VolumeReal(Modalidade.Ciclismo));
+        Assert.Equal(0, semana.VolumeReal(Modalidade.Ciclismo));    // ciclismo é medido em tempo; km só informativo
+        Assert.Equal(3600, semana.MedidaReal(Modalidade.Ciclismo));
+        Assert.Equal(30000, semana.DistanciaInformativa(Modalidade.Ciclismo));
         Assert.Equal(9000, semana.DuracaoRealSeg);
     }
 

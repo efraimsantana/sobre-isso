@@ -15,15 +15,16 @@ public class ProgressModel(ILoadService load, LoadClock clock, IModalidades moda
 
     public int Semanas { get; private set; } = 12;
     public LoadChartsVm Graficos { get; private set; } = null!;
-    /// <summary>Volume é por distância: fortalecimento fica de fora do seletor (entra só em sessões, tempo e sRPE).</summary>
-    public IReadOnlyList<Modalidade> Modalidades => modalidades.Habilitadas.Where(ModalidadeInfo.TemDistancia).ToList();
+    public LoadFiltrosVm Filtros { get; private set; } = null!;
     public WeeklyLoad SemanaAtual => Graficos.Semanas[^1];
 
     public async Task OnGetAsync(int? semanas, Modalidade? modalidade, CancellationToken ct)
     {
         Semanas = semanas is int s && Periodos.Contains(s) ? s : 12;
-        var mod = modalidade is Modalidade m && Modalidades.Contains(m) ? m : Modalidades.FirstOrDefault();
         var dados = await load.WeeklyAsync(me.Id, Semanas, ct);
+        var disponiveis = LoadFiltrosVm.ComVolume(modalidades);
+        var mod = LoadFiltrosVm.Escolher(modalidade, disponiveis, dados);
+        Filtros = new LoadFiltrosVm(Semanas, mod, disponiveis);
         Graficos = new LoadChartsVm(dados, me.Unidade, mod, clock.Hoje());
     }
 }

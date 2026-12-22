@@ -36,7 +36,7 @@ public static class LoadAlertRules
     /// <summary>
     /// Aumento brusco: semana <paramref name="atual"/> &gt; média das <c>SemanasBase</c> anteriores × (1 + %).
     /// <paramref name="anteriores"/> são as semanas imediatamente anteriores (qualquer ordem).
-    /// Volume é comparado por modalidade; carga (sRPE) no total.
+    /// Volume é comparado por modalidade, em distância (corrida) ou em tempo (ciclismo); carga (sRPE) no total.
     /// </summary>
     public static IReadOnlyList<AlertCandidate> AumentoBrusco(WeeklyLoad atual, IReadOnlyCollection<WeeklyLoad> anteriores, LoadAlertOptions opt)
     {
@@ -52,9 +52,9 @@ public static class LoadAlertRules
                 atual.Inicio));
 
         // Volume por modalidade (1 km nadando ≠ 1 km correndo).
-        foreach (var modalidade in atual.VolumeRealM.Keys.OrderBy(m => m))
+        foreach (var modalidade in atual.VolumeRealM.Keys.Union(atual.DuracaoRealPorModalidade.Keys).OrderBy(m => m))
         {
-            if (Excede(atual.VolumeReal(modalidade), baseSemanas.Select(s => s.VolumeReal(modalidade)).ToList(), opt, out var pctVol))
+            if (Excede(atual.MedidaReal(modalidade), baseSemanas.Select(s => s.MedidaReal(modalidade)).ToList(), opt, out var pctVol))
                 result.Add(new AlertCandidate(LoadAlertTipo.AumentoBruscoVolume,
                     $"Volume de {NomeModalidade(modalidade)} da semana de {semana} está {pctVol}% acima da média das {opt.SemanasBase} semanas anteriores.",
                     atual.Inicio));
