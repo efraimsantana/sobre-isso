@@ -62,7 +62,9 @@ public class WorkoutModel(AppDbContext db, ICoachingAccess access, ExecutionServ
                 Tempo = e.DuracaoRealSeg is int s ? UnitFormatter.FormatarDuracao(s) : null,
                 FcMedia = e.FcMedia, Rpe = e.Rpe, Sensacao = e.Sensacao, TeveDor = e.TeveDor,
                 DorLocal = e.DorLocal, DorIntensidade = e.DorIntensidade, Comentario = e.Comentario, Link = e.LinkAtividadeExterna,
-                Metricas = e.MetricasEspecificas.ToDictionary(k => k.Key, k => (string?)k.Value.ToString(CultureInfo.InvariantCulture)),
+                Metricas = e.MetricasEspecificas.ToDictionary(k => k.Key, k => (string?)(k.Key == MetricasModalidade.ElevacaoGanhoM
+                    ? UnitFormatter.ElevacaoParaUnidade((int)k.Value, Unidade).ToString(CultureInfo.InvariantCulture)
+                    : k.Value.ToString(CultureInfo.InvariantCulture))),
             };
         }
         else if (Workout.Status == WorkoutStatus.Skipped)
@@ -93,6 +95,13 @@ public class WorkoutModel(AppDbContext db, ICoachingAccess access, ExecutionServ
         foreach (var (chave, texto) in Input.Metricas)
         {
             if (string.IsNullOrWhiteSpace(texto)) continue;
+            if (chave == MetricasModalidade.ElevacaoGanhoM)
+            {
+                // Campo em m ou ft (unidade do usuário); grava sempre em metros.
+                if (UnitFormatter.TryParseElevacao(texto, Unidade, out var elevacaoM)) input.Metricas[chave] = elevacaoM;
+                else ModelState.AddModelError($"Input.Metricas[{chave}]", $"Elevação inválida. Ex.: {UnitFormatter.ElevacaoParaUnidade(850, Unidade)} (em {UnitFormatter.SufixoElevacao(Unidade)}).");
+                continue;
+            }
             if (decimal.TryParse(texto.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var v)) input.Metricas[chave] = v;
             else ModelState.AddModelError($"Input.Metricas[{chave}]", "Número inválido.");
         }
@@ -109,11 +118,18 @@ public class WorkoutModel(AppDbContext db, ICoachingAccess access, ExecutionServ
                 return Redirect(FeedbackRoutes.Detalhe(id));
             }
             foreach (var (campo, erro) in r.Erros)
-                ModelState.AddModelError(campo == "" ? "" : CampoDoForm(campo), erro);
+                ModelState.AddModelError(campo == "" ? "" : CampoDoForm(campo), TextoDoErro(campo, erro));
         }
         if (!await CarregarAsync(id, ct)) return NotFound();
         return Page();
     }
+
+    /// <summary>Limite de métrica sai na unidade do usuário (ex.: elevação em ft); os demais erros vêm prontos do serviço.</summary>
+    private string TextoDoErro(string campo, string erro) =>
+        campo == "Metricas." + MetricasModalidade.ElevacaoGanhoM
+        && MetricasModalidade.Para(Modalidade.Ciclismo).FirstOrDefault(m => m.EhElevacao) is { } def
+            ? FeedbackUi.ErroLimite(def, Unidade)
+            : erro;
 
     /// <summary>Desfaz o registro (ex.: concluiu o treino errado): volta a "planejado".</summary>
     public async Task<IActionResult> OnPostDesfazerAsync(Guid id, CancellationToken ct)

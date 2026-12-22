@@ -7,6 +7,7 @@
     var w = Model.Workout;
     var sufixo = UnitFormatter.Sufixo(Model.Unidade);
     var restantes = WorkoutPhoto.MaxPorTreino - Model.Fotos.Count;
+    var ciclismo = w.Modalidade == Modalidade.Ciclismo;
     var comDistancia = ModalidadeInfo.TemDistancia(w.Modalidade);
 }
 <partial name="_StatusMessage" model="Model.StatusMessage" />
@@ -50,21 +51,21 @@
             @if (comDistancia)
             {
             <div class="col-6">
-                <label asp-for="Input.Distancia" class="form-label">Distância (@sufixo)</label>
-                <input asp-for="Input.Distancia" class="form-control cn-num" inputmode="decimal" placeholder="8,0" autocomplete="off" />
+                <label asp-for="Input.Distancia" class="form-label">Distância (@sufixo@(ciclismo ? ", opcional" : ""))</label>
+                <input asp-for="Input.Distancia" class="form-control cn-num" inputmode="decimal" placeholder="@(ciclismo ? "40,0" : "8,0")" autocomplete="off" />
                 <span asp-validation-for="Input.Distancia" class="text-danger small"></span>
             </div>
             }
             <div class="col-6">
                 <label asp-for="Input.Tempo" class="form-label">Tempo</label>
-                <input asp-for="Input.Tempo" class="form-control cn-num cn-duracao" inputmode="numeric" placeholder="45:00" autocomplete="off" />
+                <input asp-for="Input.Tempo" class="form-control cn-num cn-duracao" inputmode="numeric" placeholder="@(ciclismo ? "1:30:00" : "45:00")" autocomplete="off" />
                 <span asp-validation-for="Input.Tempo" class="text-danger small"></span>
             </div>
             @if (comDistancia)
             {
             <div class="col-6">
-                <span id="cn-fb-pace-rotulo" class="form-label d-block">Pace médio</span>
-                <output id="cn-fb-pace" class="cn-big-num d-block" aria-labelledby="cn-fb-pace-rotulo" aria-live="polite">@(Model.PaceCalculado ?? "–")</output>
+                <span id="cn-fb-pace-rotulo" class="form-label d-block">@FeedbackUi.RotuloRitmo(w.Modalidade)</span>
+                <output id="@(ciclismo ? "cn-fb-velocidade" : "cn-fb-pace")" class="cn-big-num d-block" aria-labelledby="cn-fb-pace-rotulo" aria-live="polite">@(Model.PaceCalculado ?? "–")</output>
             </div>
             }
             <div class="col-6">
@@ -127,8 +128,8 @@
                 @foreach (var m in Model.Metricas)
                 {
                     <div class="col-6">
-                        <label class="form-label" for="met-@m.Chave">@m.Rotulo @(m.Unidade.Length > 0 ? $"({m.Unidade})" : "")</label>
-                        <input class="form-control cn-num" id="met-@m.Chave" name="Input.Metricas[@m.Chave]" value="@Model.Input.Metricas.GetValueOrDefault(m.Chave)" inputmode="decimal" />
+                        <label class="form-label" for="met-@m.Chave">@m.Rotulo @(m.Unidade.Length > 0 ? $"({FeedbackUi.SufixoMetrica(m, Model.Unidade)})" : "")</label>
+                        <input class="form-control cn-num" id="met-@m.Chave" name="Input.Metricas[@m.Chave]" value="@Model.Input.Metricas.GetValueOrDefault(m.Chave)" inputmode="@(ciclismo ? "numeric" : "decimal")" autocomplete="off" />
                         <span asp-validation-for="Input.Metricas[m.Chave]" class="text-danger small"></span>
                     </div>
                 }
@@ -182,4 +183,32 @@
 </div>
 
 @section Head { <link rel="stylesheet" href="~/css/feedback.css" asp-append-version="true" /> }
-@section Scripts { <script src="~/js/feedback-register.js" asp-append-version="true"></script> }
+@section Scripts {
+    <script src="~/js/feedback-register.js" asp-append-version="true"></script>
+    @if (ciclismo)
+    {
+        @* Velocidade ao vivo: mesma conta do servidor (s/km arredondado → km/h ou mph), para bater com o valor salvo. *@
+        <script>
+            (function () {
+                const form = document.getElementById('cn-fb-form');
+                const out = document.getElementById('cn-fb-velocidade');
+                const dist = form?.querySelector('[name="Input.Distancia"]');
+                const tempo = form?.querySelector('[name="Input.Tempo"]');
+                if (!out || !dist || !tempo) return;
+                const milha = form.dataset.unidade === 'mi';
+                const calc = () => {
+                    const km = parseFloat(dist.value.replace(',', '.')) * (milha ? 1.609344 : 1);
+                    const partes = tempo.value.trim().split(':').map((x) => (/^\d+$/.test(x) ? parseInt(x, 10) : NaN));
+                    const seg = partes.length === 1 ? partes[0] * 60 : partes.length <= 3 ? partes.reduce((t, x) => t * 60 + x, 0) : NaN;
+                    const segKm = Math.round(seg / km);
+                    if (!(km > 0) || !(segKm > 0) || !isFinite(segKm)) { out.textContent = '–'; return; }
+                    const v = 3600 / segKm / (milha ? 1.609344 : 1);
+                    out.textContent = v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + (milha ? ' mph' : ' km/h');
+                };
+                dist.addEventListener('input', calc);
+                tempo.addEventListener('input', calc);
+                if (dist.value && tempo.value) calc();
+            })();
+        </script>
+    }
+}
