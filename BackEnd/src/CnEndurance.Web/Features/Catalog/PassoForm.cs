@@ -42,9 +42,17 @@ public enum MedidaExercicio { Repeticoes, Tempo }
 /// <summary>Rótulos e ícones de passos, durações e alvos.</summary>
 public static class RotulosPasso
 {
-    /// <summary>Em fortalecimento, repetição se chama "Circuito" (voltas).</summary>
-    public static string Tipo(TipoPasso t, Modalidade modalidade) =>
-        modalidade == Modalidade.Fortalecimento && t == TipoPasso.Repeticao ? "Circuito" : Tipo(t);
+    /// <summary>Em fortalecimento, repetição se chama "Circuito" (voltas); no ciclismo, o passo Corrida se chama "Pedal".</summary>
+    public static string Tipo(TipoPasso t, Modalidade modalidade) => (modalidade, t) switch
+    {
+        (Modalidade.Fortalecimento, TipoPasso.Repeticao) => "Circuito",
+        (Modalidade.Ciclismo, TipoPasso.Corrida) => "Pedal",
+        _ => Tipo(t),
+    };
+
+    /// <summary>Ícone do passo por modalidade (bicicleta no passo principal do ciclismo).</summary>
+    public static string Icone(TipoPasso t, Modalidade modalidade) =>
+        modalidade == Modalidade.Ciclismo && t == TipoPasso.Corrida ? "bi-bicycle" : Icone(t);
 
     public static string Tipo(TipoPasso t) => t switch
     {
@@ -78,6 +86,9 @@ public static class RotulosPasso
         TipoDuracao.Distancia => "Distância",
         _ => "Livre",
     };
+
+    /// <summary>Rótulo do alvo por modalidade ("Zona de potência", "Potência (%FTP)", "Zona de FC" no ciclismo).</summary>
+    public static string Alvo(TipoAlvo a, Modalidade modalidade) => ModalidadeInfo.RotuloAlvo(a, modalidade);
 
     public static string Alvo(TipoAlvo a) => a switch
     {
