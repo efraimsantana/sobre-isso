@@ -511,6 +511,9 @@ Ao encerrar um vínculo, o treinador **perde todo o acesso** aos dados do atleta
 - [ ] **Monetização**: assinatura do treinador por nº de atletas e/ou cobrança da mensalidade do aluno (Pix recorrente / Asaas / Stripe)
 
 ### Fase 8 — Ciclismo (≈3 semanas)
+
+> Plano detalhado em `docs/PLANO-CICLISMO.md` (zonas Coggan por FTP, potência em % do FTP, volume em tempo, marcação Indoor no lugar do tipo Rolo).
+
 - [ ] Habilitar `Ciclismo`; tipos de treino (Endurance, Tempo, Sweet Spot, Limiar, VO2, Sprint, Recuperação, Rolo/Indoor)
 - [ ] Zonas por **FTP** (potência, 7 zonas) e FC; teste de FTP como referência do atleta
 - [ ] Alvos `potencia` (W / %FTP) e `cadencia`; velocidade em km/h ou mph
