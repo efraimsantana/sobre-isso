@@ -52,6 +52,45 @@ document.addEventListener('change', (e) => {
   campo.placeholder = porTempo ? '45:00' : '8';
 });
 
+// Seletor modalidade → tipo ([data-cn-tipo-escolha]: formulário de treino e item avulso do plano). A modalidade
+// ([data-cn-modalidade], rádio ou select) mostra só o grupo de tipos dela ([data-cn-tipos-de]) e desabilita os demais
+// (campo desabilitado não é enviado). Descanso existe em todas: continua marcado ao trocar; senão, marca o primeiro tipo.
+// Trocar modalidade ou tipo aciona o editor de passos (#cn-editor-modalidade), quando houver.
+(function () {
+  const campos = (g) => g.matches('input, select') ? [g] : [...g.querySelectorAll('input, select')];
+  const valor = (g) => {
+    const c = campos(g);
+    return c[0] instanceof HTMLSelectElement ? c[0].value : c.find((i) => i.checked)?.value;
+  };
+  const marcar = (g, tipo) => {
+    const c = campos(g);
+    if (c[0] instanceof HTMLSelectElement) {
+      const s = c[0];
+      s.value = [...s.options].some((o) => o.value === tipo) ? tipo : s.options[0]?.value;
+    } else {
+      (c.find((i) => i.value === tipo) ?? c[0]).checked = true;
+    }
+  };
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement)) return;
+    const box = el.closest('[data-cn-tipo-escolha]');
+    if (!box) return;
+    const trocaModalidade = el.hasAttribute('data-cn-modalidade');
+    if (trocaModalidade) {
+      const anterior = [...box.querySelectorAll('[data-cn-tipos-de]')].find((g) => !g.hidden);
+      const manter = anterior && valor(anterior) === 'Descanso' ? 'Descanso' : null;
+      box.querySelectorAll('[data-cn-tipos-de]').forEach((g) => {
+        const ativo = g.dataset.cnTiposDe === el.value;
+        g.hidden = !ativo;
+        campos(g).forEach((c) => { c.disabled = !ativo; });
+        if (ativo) marcar(g, manter);
+      });
+    }
+    if (trocaModalidade || el.closest('[data-cn-tipos-de]')) document.getElementById('cn-editor-modalidade')?.click();
+  });
+})();
+
 // Confirmação de ações destrutivas: <form data-cn-confirm="Pergunta?" data-cn-confirm-acao="Excluir">.
 // Usa um <dialog> na própria página em vez de window.confirm(), que navegadores embutidos (link aberto a partir
 // do Strava, Instagram, WhatsApp…) costumam ignorar devolvendo false — o formulário nunca era enviado.

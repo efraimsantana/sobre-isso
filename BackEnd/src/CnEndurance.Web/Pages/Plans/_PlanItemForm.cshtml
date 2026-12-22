@@ -5,6 +5,8 @@
     var id = c.ElementId;
     var sufixo = UnitFormatter.Sufixo(c.Unidade);
     var grupos = TiposTreino.GruposFormulario(Modalidades.Habilitadas);
+    var escolhida = TiposTreino.ModalidadeDe(Model.Avulso.Tipo, Model.Avulso.Modalidade);
+    var modalidade = grupos.Any(g => g.Modalidade == escolhida) ? escolhida : grupos[0].Modalidade;
 }
 @inject IModalidades Modalidades
 @* data-cn-chaves: os itens da célula, escondidos enquanto o formulário está aberto, não contam como novos (site.js). *@
@@ -36,21 +38,27 @@
         </div>
         <div class="cn-plan-origem-avulso vstack gap-1">
             <input class="form-control form-control-sm" name="Avulso.Nome" value="@Model.Avulso.Nome" placeholder="Nome (ex.: Rodagem leve)" maxlength="120" aria-label="Nome" />
-            <select class="form-select form-select-sm" name="Avulso.Tipo" aria-label="Tipo">
+            @* Modalidade → tipos dela (um select por modalidade; os ocultos ficam desabilitados). Ver site.js [data-cn-tipo-escolha]. *@
+            <div class="vstack gap-1" data-cn-tipo-escolha>
+                @if (grupos.Count > 1)
+                {
+                    <select class="form-select form-select-sm" name="Avulso.Modalidade" aria-label="Modalidade" data-cn-modalidade>
+                        @foreach (var g in grupos) { <option value="@g.Modalidade" selected="@(g.Modalidade == modalidade)">@TiposTreino.RotuloModalidade(g.Modalidade)</option> }
+                    </select>
+                }
+                else
+                {
+                    <input type="hidden" name="Avulso.Modalidade" value="@modalidade" />
+                }
                 @foreach (var g in grupos)
-        {
-            if (grupos.Count > 1)
-            {
-                <optgroup label="@TiposTreino.RotuloModalidade(g.Modalidade)">
-                    @foreach (var t in g.Tipos) { <option value="@t" selected="@(t == Model.Avulso.Tipo)">@TiposTreino.Rotulo(t)</option> }
-                </optgroup>
-            }
-            else
-            {
-                foreach (var t in g.Tipos) { <option value="@t" selected="@(t == Model.Avulso.Tipo)">@TiposTreino.Rotulo(t)</option> }
-            }
-        }
-            </select>
+                {
+                    var aberta = g.Modalidade == modalidade;
+                    <select class="form-select form-select-sm" name="Avulso.Tipo" aria-label="Tipo" data-cn-tipos-de="@g.Modalidade"
+                            hidden="@(!aberta)" disabled="@(!aberta)">
+                        @foreach (var t in g.Tipos) { <option value="@t" selected="@(aberta && t == Model.Avulso.Tipo)">@TiposTreino.Rotulo(t)</option> }
+                    </select>
+                }
+            </div>
             <div class="input-group input-group-sm">
                 <select class="form-select" name="Avulso.DuracaoTipo" aria-label="Medida" style="max-width:6.5rem" data-cn-medida>
                     <option value="Tempo" selected="@(Model.Avulso.DuracaoTipo == TipoDuracao.Tempo)">Tempo</option>

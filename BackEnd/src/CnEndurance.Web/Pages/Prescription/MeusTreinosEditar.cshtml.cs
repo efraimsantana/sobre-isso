@@ -24,7 +24,7 @@ public class MeusTreinosEditarModel(
     public async Task<IActionResult> OnGetAsync()
     {
         if (!await PrepararAsync()) return NotFound();
-        Input.PreencherDe(Treino.Nome, Treino.Tipo, Treino.Descricao, Treino.Estrutura, Usuario.Unidade);
+        Input.PreencherDe(Treino.Nome, Treino.Tipo, Treino.Descricao, Treino.Estrutura, Usuario.Unidade, Treino.Modalidade);
         Input.Data = Datas.Iso(Treino.Data);
         await MontarAsync();
         return Page();

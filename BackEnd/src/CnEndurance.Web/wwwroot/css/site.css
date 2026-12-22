@@ -411,6 +411,20 @@ a:not(.btn):focus-visible, summary:focus-visible {
 .cn-topbar > a:first-child { min-height: var(--cn-touch); }
 /* Barra lateral na cor do tipo de treino: style="--cn-tipo: …" no elemento. */
 .cn-tipo-bar { border-left: 4px solid var(--cn-tipo, var(--cn-border)); }
+/* Grupo segmentado com opções de mesma largura (modalidade no formulário e no filtro do catálogo). */
+.cn-seg-igual > .btn { flex: 1 1 0; white-space: nowrap; padding-inline: .5rem; }
+/* Chips de tipo de treino (formulário de treino): pílulas com a bolinha da cor do calendário; a marcada segue a
+   escolha segmentada (tinta laranja). Só os tipos da modalidade escolhida aparecem (data-cn-tipos-de, site.js). */
+.cn-tipo-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cn-tipo-chip {
+  display: inline-flex; align-items: center; gap: .45rem;
+  min-height: var(--cn-touch); padding-inline: .85rem;
+  border-radius: 999px; font-weight: 500;
+}
+.cn-tipo-chip::before {
+  content: ""; flex: none; width: .65rem; height: .65rem; border-radius: 50%;
+  background: var(--cn-tipo, var(--cn-border-strong));
+}
 
 .form-control, .form-select {
   background-color: var(--cn-surface-2);

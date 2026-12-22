@@ -29,6 +29,8 @@ public class ItemAvulsoForm
 {
     public string? Nome { get; set; }
     public TipoTreino Tipo { get; set; } = TipoTreino.Rodagem;
+    /// <summary>Modalidade escolhida no formulário; só decide para tipo compartilhado (Descanso).</summary>
+    public Modalidade? Modalidade { get; set; }
     /// <summary>"45:00" (tempo) ou "8" / "800 m" (distância na unidade de quem edita). Vazio = livre.</summary>
     public string? Duracao { get; set; }
     public TipoDuracao DuracaoTipo { get; set; } = TipoDuracao.Tempo;
@@ -344,7 +346,7 @@ public sealed class PlansService(
                 else erros.Add("Duração inválida (ex.: 45:00).");
             }
         }
-        var modalidade = TiposTreino.ModalidadeDe(f.Tipo);
+        var modalidade = TiposTreino.ModalidadeDe(f.Tipo, f.Modalidade);
         var alvo = new AlvoPasso { Tipo = TipoAlvo.Livre };
         if (!string.IsNullOrWhiteSpace(f.Zona))
         {

@@ -97,9 +97,19 @@ public static class TiposTreino
         _ => Modalidade.Corrida,
     };
 
-    /// <summary>Tipos oferecidos no formulário de treino para a modalidade (Descanso fica só no grupo de Corrida).</summary>
+    /// <summary>Tipo que existe em todas as modalidades (Descanso): a modalidade vem da escolha do formulário, não do tipo.</summary>
+    public static bool EhCompartilhado(TipoTreino tipo) => tipo == TipoTreino.Descanso;
+
+    /// <summary>
+    /// Modalidade de um treino a partir do tipo e da modalidade escolhida no formulário. Tipo compartilhado (Descanso)
+    /// fica na modalidade escolhida (Corrida se nenhuma); os demais sempre na modalidade do próprio tipo.
+    /// </summary>
+    public static Modalidade ModalidadeDe(TipoTreino tipo, Modalidade? escolhida) =>
+        EhCompartilhado(tipo) ? escolhida ?? Modalidade.Corrida : ModalidadeDe(tipo);
+
+    /// <summary>Tipos oferecidos no formulário de treino para a modalidade: os próprios e os compartilhados (Descanso, por último).</summary>
     public static IEnumerable<TipoTreino> NoFormulario(Modalidade modalidade) =>
-        PorModalidade.TryGetValue(modalidade, out var tipos) ? tipos.Where(t => ModalidadeDe(t) == modalidade) : [];
+        PorModalidade.TryGetValue(modalidade, out var tipos) ? tipos.Where(t => ModalidadeDe(t) == modalidade || EhCompartilhado(t)) : [];
 
     /// <summary>Grupos (modalidade → tipos) do seletor de tipo, só das modalidades habilitadas que têm tipos próprios.</summary>
     public static IReadOnlyList<(Modalidade Modalidade, IReadOnlyList<TipoTreino> Tipos)> GruposFormulario(IEnumerable<Modalidade> habilitadas) =>
@@ -128,6 +138,22 @@ public static class TiposTreino
     {
         Modalidade.Natacao => "Natação",
         _ => modalidade.ToString(),
+    };
+
+    /// <summary>Rótulo curto para escolhas segmentadas no celular ("Força" em vez de "Fortalecimento").</summary>
+    public static string RotuloModalidadeCurto(Modalidade modalidade) => modalidade switch
+    {
+        Modalidade.Fortalecimento => "Força",
+        _ => RotuloModalidade(modalidade),
+    };
+
+    /// <summary>Ícone Bootstrap da modalidade (seletor de modalidade do formulário e filtros).</summary>
+    public static string IconeModalidade(Modalidade modalidade) => modalidade switch
+    {
+        Modalidade.Ciclismo => "bi-bicycle",
+        Modalidade.Fortalecimento => "bi-heart-pulse",
+        Modalidade.Natacao => "bi-water",
+        _ => "bi-person-walking",
     };
 
     /// <summary>Cor da etiqueta no calendário (§11.3). Força em tons de verde-água/verde/ciano (DESIGN.md).</summary>

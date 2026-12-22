@@ -18,22 +18,31 @@
         <input class="form-control" name="busca" value="@Model.Busca" placeholder="Buscar por nome" aria-label="Buscar" />
         <button class="btn btn-outline-secondary" type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
     </div>
+    @if (grupos.Count > 1)
+    {
+        @* Modalidade: trocar limpa o tipo (os tipos são da modalidade) e reenvia o filtro. *@
+        <div class="btn-group btn-group-sm w-100 mt-2 cn-seg-igual" role="group" aria-label="Modalidade">
+            <input type="radio" class="btn-check" name="modalidade" value="" id="f-mod-todas" checked="@(Model.Modalidade is null)"
+                   onchange="this.form.tipo.value='';this.form.submit()" />
+            <label class="btn btn-outline-primary" for="f-mod-todas">Todas</label>
+            @foreach (var g in grupos)
+            {
+                var id = $"f-mod-{g.Modalidade}";
+                <input type="radio" class="btn-check" name="modalidade" value="@g.Modalidade" id="@id" checked="@(g.Modalidade == Model.Modalidade)"
+                       onchange="this.form.tipo.value='';this.form.submit()" />
+                <label class="btn btn-outline-primary" for="@id"><i class="bi @TiposTreino.IconeModalidade(g.Modalidade)" aria-hidden="true"></i> @TiposTreino.RotuloModalidadeCurto(g.Modalidade)</label>
+            }
+        </div>
+    }
     <div class="d-flex gap-2 mt-2 flex-wrap">
+        @{
+            // Com uma modalidade escolhida, só os tipos dela; em "Todas", cada tipo uma vez (Descanso é compartilhado).
+            var tiposFiltro = (Model.Modalidade is Modalidade mf ? grupos.Where(g => g.Modalidade == mf) : grupos)
+                .SelectMany(g => g.Tipos).Distinct().ToList();
+        }
         <select class="form-select form-select-sm w-auto" name="tipo" aria-label="Tipo" onchange="this.form.submit()">
             <option value="">Todos os tipos</option>
-            @foreach (var g in grupos)
-        {
-            if (grupos.Count > 1)
-            {
-                <optgroup label="@TiposTreino.RotuloModalidade(g.Modalidade)">
-                    @foreach (var t in g.Tipos) { <option value="@t" selected="@(t == Model.Tipo)">@TiposTreino.Rotulo(t)</option> }
-                </optgroup>
-            }
-            else
-            {
-                foreach (var t in g.Tipos) { <option value="@t" selected="@(t == Model.Tipo)">@TiposTreino.Rotulo(t)</option> }
-            }
-        }
+            @foreach (var t in tiposFiltro) { <option value="@t" selected="@(t == Model.Tipo)">@TiposTreino.Rotulo(t)</option> }
         </select>
         @if (Model.Tags.Count > 0)
         {

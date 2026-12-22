@@ -13,6 +13,7 @@ public class IndexModel(ICatalogService catalog, ICurrentUser currentUser) : Pag
 {
     [BindProperty(SupportsGet = true)] public string? Busca { get; set; }
     [BindProperty(SupportsGet = true)] public string? Tag { get; set; }
+    [BindProperty(SupportsGet = true)] public Modalidade? Modalidade { get; set; }
     [BindProperty(SupportsGet = true)] public TipoTreino? Tipo { get; set; }
     [BindProperty(SupportsGet = true)] public bool Arquivados { get; set; }
     [TempData] public string? StatusMessage { get; set; }
@@ -22,7 +23,7 @@ public class IndexModel(ICatalogService catalog, ICurrentUser currentUser) : Pag
 
     public async Task OnGetAsync()
     {
-        Modelos = await catalog.ListarAsync(currentUser.Id, new FiltroCatalogo(Busca, Tag, Tipo, Arquivados));
+        Modelos = await catalog.ListarAsync(currentUser.Id, new FiltroCatalogo(Busca, Tag, Tipo, Arquivados, Modalidade));
         Tags = await catalog.TagsAsync(currentUser.Id);
     }
 }

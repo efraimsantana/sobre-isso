@@ -32,7 +32,7 @@ public class NewModel(
         {
             var t = await catalog.ObterAsync(Usuario.Id, id);
             if (t is null) return NotFound();
-            Input.PreencherDe(t.Nome, t.Tipo, t.Descricao, t.Estrutura, Usuario.Unidade);
+            Input.PreencherDe(t.Nome, t.Tipo, t.Descricao, t.Estrutura, Usuario.Unidade, t.Modalidade);
             Input.TemplateId = t.Id;
         }
         else

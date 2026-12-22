@@ -1,30 +1,52 @@
 @model CnEndurance.Web.Features.Catalog.TreinoForm
 @inject IModalidades Modalidades
-@{ var grupos = TiposTreino.GruposFormulario(Modalidades.Habilitadas); }
-@* Nome, tipo e descrição do treino (catálogo e treino do atleta). Nomes de campo com prefixo "Input.". *@
+@{
+    var grupos = TiposTreino.GruposFormulario(Modalidades.Habilitadas);
+    // Modalidade aberta: a do treino, ou a primeira habilitada se a do treino estiver desligada.
+    var atual = grupos.Any(g => g.Modalidade == Model.Modalidade) ? Model.Modalidade : grupos[0].Modalidade;
+}
+@* Nome, modalidade, tipo e descrição do treino (catálogo, prescrição e treino do atleta). Nomes de campo com prefixo "Input.". *@
 <div class="mb-3">
     <label class="form-label" for="Input_Nome">Nome</label>
     <input class="form-control" id="Input_Nome" name="Input.Nome" value="@Model.Nome" maxlength="120" required placeholder="Ex.: 6×800 m no limiar" />
 </div>
-<div class="mb-3">
-    <label class="form-label" for="Input_Tipo">Tipo</label>
-    @* Trocar de modalidade (ex.: Rodagem → Força) re-renderiza o editor de passos (exercícios em vez de zona/pace). *@
-    <select class="form-select" id="Input_Tipo" name="Input.Tipo"
-            hx-on:change="document.getElementById('cn-editor-modalidade')?.click()">
-        @foreach (var g in grupos)
-        {
-            if (grupos.Count > 1)
+@* Modalidade (escolha segmentada) → tipos dela em chips. Trocar modalidade ou tipo re-renderiza o editor de passos
+   (exercícios em vez de zona/pace, alvos de bike); ver site.js [data-cn-tipo-escolha]. *@
+<div class="mb-3" data-cn-tipo-escolha>
+    @if (grupos.Count > 1)
+    {
+        <div class="form-label" id="Input_Modalidade_rotulo">Modalidade</div>
+        <div class="btn-group w-100 mb-3 cn-seg-igual" role="group" aria-labelledby="Input_Modalidade_rotulo">
+            @foreach (var g in grupos)
             {
-                <optgroup label="@TiposTreino.RotuloModalidade(g.Modalidade)">
-                    @foreach (var t in g.Tipos) { <option value="@t" selected="@(t == Model.Tipo)">@TiposTreino.Rotulo(t)</option> }
-                </optgroup>
+                var id = $"Input_Modalidade_{g.Modalidade}";
+                <input type="radio" class="btn-check" name="Input.Modalidade" value="@g.Modalidade" id="@id"
+                       checked="@(g.Modalidade == atual)" data-cn-modalidade />
+                <label class="btn btn-outline-primary" for="@id">
+                    <i class="bi @TiposTreino.IconeModalidade(g.Modalidade)" aria-hidden="true"></i> @TiposTreino.RotuloModalidadeCurto(g.Modalidade)
+                </label>
             }
-            else
+        </div>
+    }
+    else
+    {
+        <input type="hidden" name="Input.Modalidade" value="@atual" />
+    }
+    <div class="form-label" id="Input_Tipo_rotulo">Tipo</div>
+    @foreach (var g in grupos)
+    {
+        var aberta = g.Modalidade == atual;
+        var marcado = g.Tipos.Contains(Model.Tipo) ? Model.Tipo : g.Tipos[0];
+        <div class="cn-tipo-chips" role="radiogroup" aria-labelledby="Input_Tipo_rotulo" data-cn-tipos-de="@g.Modalidade" hidden="@(!aberta)">
+            @foreach (var t in g.Tipos)
             {
-                foreach (var t in g.Tipos) { <option value="@t" selected="@(t == Model.Tipo)">@TiposTreino.Rotulo(t)</option> }
+                var id = $"Input_Tipo_{g.Modalidade}_{t}";
+                <input type="radio" class="btn-check" name="Input.Tipo" value="@t" id="@id"
+                       checked="@(aberta && t == marcado)" disabled="@(!aberta)" />
+                <label class="btn btn-outline-primary cn-tipo-chip" for="@id" style="--cn-tipo:@TiposTreino.Cor(t)">@TiposTreino.Rotulo(t)</label>
             }
-        }
-    </select>
+        </div>
+    }
 </div>
 <div class="mb-3">
     <label class="form-label" for="Input_Descricao">Descrição</label>

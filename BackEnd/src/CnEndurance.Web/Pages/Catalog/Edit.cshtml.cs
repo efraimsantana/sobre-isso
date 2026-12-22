@@ -30,7 +30,7 @@ public class EditModel(ICatalogService catalog, IAthleteZonesService zonas, ICur
         {
             Template = await catalog.ObterAsync(currentUser.Id, id);
             if (Template is null) return NotFound();
-            Input.PreencherDe(Template.Nome, Template.Tipo, Template.Descricao, Template.Estrutura, currentUser.Unidade);
+            Input.PreencherDe(Template.Nome, Template.Tipo, Template.Descricao, Template.Estrutura, currentUser.Unidade, Template.Modalidade);
             Input.Tags = string.Join(", ", Template.Tags);
         }
         else

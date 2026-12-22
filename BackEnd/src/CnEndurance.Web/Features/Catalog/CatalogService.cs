@@ -16,7 +16,7 @@ public sealed record TemplateInput(
     Modalidade Modalidade = Modalidade.Corrida);
 
 /// <summary>Filtro da lista do catálogo.</summary>
-public sealed record FiltroCatalogo(string? Busca = null, string? Tag = null, TipoTreino? Tipo = null, bool Arquivados = false);
+public sealed record FiltroCatalogo(string? Busca = null, string? Tag = null, TipoTreino? Tipo = null, bool Arquivados = false, Modalidade? Modalidade = null);
 
 /// <summary>Catálogo de treinos do treinador (§4.2 WorkoutTemplate). Somente o treinador dono enxerga e gerencia (§5).</summary>
 public interface ICatalogService
@@ -36,6 +36,7 @@ public sealed class CatalogService(AppDbContext db, IModalidades modalidades) : 
     public async Task<IReadOnlyList<WorkoutTemplate>> ListarAsync(Guid coachId, FiltroCatalogo filtro, CancellationToken ct = default)
     {
         var q = db.WorkoutTemplates.AsNoTracking().Where(t => t.CoachId == coachId && t.Arquivado == filtro.Arquivados);
+        if (filtro.Modalidade is Modalidade modalidade) q = q.Where(t => t.Modalidade == modalidade);
         if (filtro.Tipo is TipoTreino tipo) q = q.Where(t => t.Tipo == tipo);
         if (!string.IsNullOrWhiteSpace(filtro.Tag)) q = q.Where(t => t.Tags.Contains(filtro.Tag.Trim().ToLower()));
         if (!string.IsNullOrWhiteSpace(filtro.Busca))

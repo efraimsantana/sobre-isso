@@ -14,13 +14,24 @@ public class TreinoForm
     /// <summary>Ciclismo: treino no rolo. Desmarcado = não informado (<see cref="EstruturaTreino.Indoor"/> nulo).</summary>
     public bool Indoor { get; set; }
 
-    /// <summary>Derivada do tipo: os tipos de força só existem em Fortalecimento e os de bike, em Ciclismo (<see cref="TiposTreino.ModalidadeDe"/>).</summary>
-    public Modalidade Modalidade => TiposTreino.ModalidadeDe(Tipo);
+    private Modalidade? _modalidadeEscolhida;
 
-    public void PreencherDe(string nome, TipoTreino tipo, string? descricao, EstruturaTreino estrutura, UnidadeDistancia unidade)
+    /// <summary>
+    /// Modalidade do treino. Vem do tipo (os de força só existem em Fortalecimento e os de bike, em Ciclismo); só o tipo
+    /// compartilhado (Descanso) usa a modalidade escolhida no seletor do formulário (<see cref="TiposTreino.ModalidadeDe(TipoTreino, Modalidade?)"/>).
+    /// </summary>
+    public Modalidade Modalidade
+    {
+        get => TiposTreino.ModalidadeDe(Tipo, _modalidadeEscolhida);
+        set => _modalidadeEscolhida = value;
+    }
+
+    public void PreencherDe(string nome, TipoTreino tipo, string? descricao, EstruturaTreino estrutura, UnidadeDistancia unidade,
+        Modalidade modalidade = Modalidade.Corrida)
     {
         Nome = nome;
         Tipo = tipo;
+        Modalidade = modalidade;
         Descricao = descricao;
         Observacoes = estrutura.Observacoes;
         Indoor = estrutura.Indoor == true;
