@@ -209,12 +209,14 @@ public static class UnitFormatter
     {
         metros = 0;
         if (string.IsNullOrWhiteSpace(texto)) return false;
-        var t = texto.Trim().ToLowerInvariant().Replace(" ", "").Replace(".", "");
+        var t = texto.Trim().ToLowerInvariant().Replace(" ", "");
         var emPes = unidade == UnidadeDistancia.Milha;
         if (t.EndsWith("ft")) { t = t[..^2]; emPes = true; }
         else if (t.EndsWith('m')) { t = t[..^1]; emPes = false; }
-        if (!int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out var v)) return false;
-        metros = emPes ? (int)Math.Round(v / PesPorMetro, MidpointRounding.AwayFromZero) : v;
+        // "2.789" = separador de milhar (pt-BR); "850,5" / "850.5" = decimal, arredondado.
+        if (System.Text.RegularExpressions.Regex.IsMatch(t, @"^\d{1,3}(\.\d{3})+$")) t = t.Replace(".", "");
+        if (!TryParseNumero(t, out var v) || v < 0) return false;
+        metros = (int)Math.Round(emPes ? v / PesPorMetro : v, MidpointRounding.AwayFromZero);
         return true;
     }
 
