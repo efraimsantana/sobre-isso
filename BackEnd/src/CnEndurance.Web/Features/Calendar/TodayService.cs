@@ -85,6 +85,7 @@ public sealed class TodayService(
                 Cor = w.Coach.CoachProfile != null ? w.Coach.CoachProfile.CorNoCalendario : null,
                 TemExecucao = db.WorkoutExecutions.Any(e => e.ScheduledWorkoutId == w.Id),
                 DistanciaReal = w.Execution != null ? w.Execution.DistanciaRealM : null,
+                DuracaoReal = w.Execution != null ? w.Execution.DuracaoRealSeg : null,
             })
             .ToListAsync(ct);
 
@@ -93,7 +94,8 @@ public sealed class TodayService(
         var views = await estruturas.ParaTreinosAsync(daSemana.Select(x => x.Treino).ToList(), unidade, ct);
         var semana = ResumoSemanaRegras.Calcular(inicioSemana, daSemana.Select(x => new TreinoNaSemana(
             x.Treino.Tipo, x.Treino.Modalidade, x.Treino.Status,
-            views.GetValueOrDefault(x.Treino.Id)?.Estimativa.DistanciaM, x.DistanciaReal)));
+            views.GetValueOrDefault(x.Treino.Id)?.Estimativa.DistanciaM, x.DistanciaReal,
+            views.GetValueOrDefault(x.Treino.Id)?.Estimativa.DuracaoSeg, x.DuracaoReal)));
 
         var hojeLista = lista.Where(x => x.Treino.Data == hoje)
             .Select(x => new TreinoDoDia(x.Treino, x.Nome, x.Cor ?? "#FD5602", x.TemExecucao, views.GetValueOrDefault(x.Treino.Id))).ToList();
