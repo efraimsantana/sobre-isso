@@ -26,7 +26,8 @@ public sealed class DevSeeder(
 
     public async Task SemearAsync(CancellationToken ct = default)
     {
-        var treinador = await GarantirUsuarioAsync(TreinadorEmail, "Treinador Teste", [Roles.Coach], ct);
+        var treinador = await GarantirUsuarioAsync(TreinadorEmail, "Treinador Teste", [Roles.Coach], ct,
+            [Modalidade.Corrida, Modalidade.Ciclismo]);
         var atleta = await GarantirUsuarioAsync(AtletaEmail, "Atleta Teste", [Roles.Athlete], ct);
         // Admin direto no seed: o AdminBootstrapper roda antes, quando a conta ainda não existe.
         await GarantirUsuarioAsync(AdminEmail, "Admin Teste", [Roles.Admin, Roles.Athlete], ct);
@@ -48,12 +49,39 @@ public sealed class DevSeeder(
                 Status = CoachingStatus.Active,
                 Origem = CoachingOrigem.Convite,
                 Foco = "Corrida",
+                Modalidades = [Modalidade.Corrida, Modalidade.Ciclismo],
                 MensagemSolicitacao = "Vínculo de teste",
                 SolicitadoEm = agora,
                 RespondidoEm = agora,
             });
             await db.SaveChangesAsync(ct);
             logger.LogInformation("Seed de desenvolvimento: vínculo {Treinador} → {Atleta} criado", TreinadorEmail, AtletaEmail);
+        }
+
+        // Bancos de dev criados antes do ciclismo: acrescenta a modalidade ao vínculo existente.
+        var vinculoAtivo = await db.CoachingRelationships.FirstOrDefaultAsync(r =>
+            r.CoachId == treinador.Id && r.AthleteId == atleta.Id && r.Status == CoachingStatus.Active, ct);
+        if (vinculoAtivo is not null && !vinculoAtivo.Modalidades.Contains(Modalidade.Ciclismo))
+        {
+            vinculoAtivo.Modalidades = [.. vinculoAtivo.Modalidades, Modalidade.Ciclismo];
+            await db.SaveChangesAsync(ct);
+        }
+
+        // Zonas de ciclismo do atleta (docs/PLANO-CICLISMO.md §7): FTP 250 W e FC de limiar 165.
+        if (!await db.AthleteZones.AnyAsync(z => z.AthleteId == atleta.Id && z.Modalidade == Modalidade.Ciclismo, ct))
+        {
+            db.AthleteZones.Add(new AthleteZones
+            {
+                AthleteId = atleta.Id,
+                Modalidade = Modalidade.Ciclismo,
+                FtpWatts = 250,
+                FcLimiar = 165,
+                MetodoFc = MetodoFc.Limiar,
+                AtualizadoEm = clock.GetUtcNow().UtcDateTime,
+                AtualizadoPorId = treinador.Id,
+            });
+            await db.SaveChangesAsync(ct);
+            logger.LogInformation("Seed de desenvolvimento: zonas de ciclismo de {Atleta} criadas", AtletaEmail);
         }
 
         // Exemplo para a fila do admin. Qualquer solicitação já existente (mesmo decidida ou cancelada) conta: não recria.
