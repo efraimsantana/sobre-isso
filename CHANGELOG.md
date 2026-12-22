@@ -13,6 +13,12 @@ estiver em `0.x`, **MINOR** marca um conjunto de funcionalidades novas e **PATCH
 
 ## [Não lançado]
 
+## [0.10.1] - 2026-12-22
+
+- Cadastro de treino mais enxuto: primeiro você escolhe a modalidade (Corrida, Força, Ciclismo) e depois o tipo, em botões com a cor do calendário, só com os tipos daquela modalidade.
+- Descanso agora existe em todas as modalidades e fica registrado na modalidade escolhida.
+- O catálogo ganhou filtro por modalidade.
+
 ## [0.10.0] - 2026-12-22
 
 - Treinos de ciclismo: o treinador prescreve Recuperação, Endurance, Longo, Tempo, Sweet Spot, Limiar, VO2máx, Sprint e Prova, com marcação de treino no rolo (indoor). Liberado quando a modalidade for ligada.
